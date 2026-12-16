@@ -11,7 +11,6 @@
 | D03 | Blueprint 03–04, 16, 30 | Brand direction, signature concepts, exhibitions and refinement approved in principle. Final artwork and execution remain open. |
 | D04 | Owner initialization request | Analysis and Markdown only. Development, installations, production assets and deployment have no authorization. |
 | D15 | Owner approval, 16 December 2026 | Architecture, roadmap and M2 Spatial Z scope, test protocol and acceptance criteria approved. Resolves the planning portions of D05–06. D04 remains in force. |
-
 | D16 | Explicit Phase 02 authorization, 16 December 2026 | Supersedes D04 for M2 only. D05 conditionally approves stable audited pins on Node 24 with lockfile, strict resolution and build verification. D06 names i5-1235U, 8 GB, Intel graphics, Windows 11, Chrome and Edge plus a physical Pixel 6 Pro. D07 requires true thin circular frames and clear lenses, accepting natural foreshortening. Include running and contextual gestures. Stop before M3. |
 
 ## Earlier recommendations and remaining decisions

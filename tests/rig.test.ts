@@ -20,3 +20,16 @@ test('two unscaled transparent circular frames and character budget',()=>{
   expect(faces).toBeLessThan(20000)
   disposeTree(root)
 })
+test('dispose each shared geometry once',()=>{
+ const {root}=makeRig()
+ const disposed=new Map<string,number>()
+ root.traverse(o=>{
+   if(!(o instanceof Mesh)||disposed.has(o.geometry.uuid))return
+   const id=o.geometry.uuid
+   disposed.set(id,0)
+   o.geometry.addEventListener('dispose',()=>disposed.set(id,disposed.get(id)!+1))
+ })
+ disposeTree(root)
+ expect(disposed.size).toBe(5)
+ expect([...disposed.values()].every(n=>n===1)).toBe(true)
+})

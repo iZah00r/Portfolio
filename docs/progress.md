@@ -7,7 +7,7 @@
 | Stage | State | Evidence or next dependency |
 | --- | --- | --- |
 | M1 | Planning review and documentation audit complete. Device, dependency and content inputs open. | [Readiness evidence](readiness.md), [decisions](decisions.md), [plan](roadmap.md) |
-| M2 | In progress | D16 and [T1–T8](prototype.md) |
+| M2 | Local implementation and desktop verification complete. Physical Pixel and owner acceptance pending. | [T1–T8 results](phase-02.md) and [phone run sheet](phone-test.md) |
 | M3–M5 | Unstarted | Rig evidence, visual review, shell contracts |
 | M6–M8 | Unstarted | Representative material, rights, delivery choice |
 | M9–M10 | Unstarted | Integrated candidate, device results and release approval |
@@ -31,4 +31,6 @@ Keep confidential evidence out of public builds. Record only a safe reference fo
 
 Record date, milestone/task ID, FR and NFR references, build, device/browser, steps, expected and observed results, pass/fail/blocked, evidence location, defect owner, retest and approval. Mark checklist items only after applicable tests pass. Report remaining limitations at each handoff.
 
-16 December 2026 · Compared the original PDF with the grouped chapter text, checked route and requirement counts, reviewed the seven governance and planning files, calculated selected palette contrasts and inspected direct package metadata. See [audit evidence and limitations](readiness.md). No installation, resolved dependency tree, application tests, device trials, full accessibility audit, rights clearance or performance measurements. TC-001 through TC-020 remain unrun.
+Before D16 · 16 December 2026 · Compared the original PDF with the grouped chapter text, checked route and requirement counts, reviewed the seven governance and planning files, calculated selected palette contrasts and inspected direct package metadata. See [audit evidence and limitations](readiness.md). No installation, resolved dependency tree, application tests, device trials, full accessibility audit, rights clearance or performance measurements. TC-001 through TC-020 remain unrun.
+
+16 December 2026 · M2 checkpoint history. 320b165 covers T1–2, 0381f96 covers T3–4, e6f0dfe covers T5–6 and 2073da9 covers T7. T8 evidence is in the [review report](phase-02.md). All 14 unit checks, production build, type checks, scoped lint and Chrome/Edge interaction runs passed. Twenty Chrome teardowns and three timed desktop runs completed. Prototype coverage is partial for FR-003–008 and FR-023–026. Full portfolio scenarios remain outside M2. No M3 work authorized.

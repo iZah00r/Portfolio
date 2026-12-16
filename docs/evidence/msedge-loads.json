@@ -1,0 +1,92 @@
+[
+  {
+    "warm": false,
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00004628) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "html": 3100,
+    "core": 141427,
+    "scene": 249316,
+    "shell": 239,
+    "network": 393143,
+    "interactive": 777,
+    "dom": 29,
+    "late": [
+      "http://127.0.0.1:3000/_next/static/chunks/22bxwzqagwc_l.js",
+      "http://127.0.0.1:3000/_next/static/chunks/0iz_kbd342tst.js"
+    ]
+  },
+  {
+    "warm": true,
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00004628) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "html": 3100,
+    "core": 141427,
+    "scene": 249316,
+    "shell": 41,
+    "network": 0,
+    "interactive": 492,
+    "dom": 19,
+    "late": [
+      "http://127.0.0.1:3000/_next/static/chunks/22bxwzqagwc_l.js",
+      "http://127.0.0.1:3000/_next/static/chunks/0iz_kbd342tst.js"
+    ]
+  },
+  {
+    "warm": false,
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00004628) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "html": 3100,
+    "core": 141427,
+    "scene": 249316,
+    "shell": 95,
+    "network": 393143,
+    "interactive": 551,
+    "dom": 24,
+    "late": [
+      "http://127.0.0.1:3000/_next/static/chunks/22bxwzqagwc_l.js",
+      "http://127.0.0.1:3000/_next/static/chunks/0iz_kbd342tst.js"
+    ]
+  },
+  {
+    "warm": true,
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00004628) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "html": 3100,
+    "core": 141427,
+    "scene": 249316,
+    "shell": 34,
+    "network": 0,
+    "interactive": 484,
+    "dom": 21,
+    "late": [
+      "http://127.0.0.1:3000/_next/static/chunks/22bxwzqagwc_l.js",
+      "http://127.0.0.1:3000/_next/static/chunks/0iz_kbd342tst.js"
+    ]
+  },
+  {
+    "warm": false,
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00004628) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "html": 3100,
+    "core": 141427,
+    "scene": 249316,
+    "shell": 93,
+    "network": 393143,
+    "interactive": 556,
+    "dom": 42,
+    "late": [
+      "http://127.0.0.1:3000/_next/static/chunks/22bxwzqagwc_l.js",
+      "http://127.0.0.1:3000/_next/static/chunks/0iz_kbd342tst.js"
+    ]
+  },
+  {
+    "warm": true,
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00004628) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "html": 3100,
+    "core": 141427,
+    "scene": 249316,
+    "shell": 34,
+    "network": 0,
+    "interactive": 491,
+    "dom": 18,
+    "late": [
+      "http://127.0.0.1:3000/_next/static/chunks/22bxwzqagwc_l.js",
+      "http://127.0.0.1:3000/_next/static/chunks/0iz_kbd342tst.js"
+    ]
+  }
+]

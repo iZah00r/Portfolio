@@ -1,8 +1,8 @@
 # STROKE / SYNTAX · Pre-production
 
-**Zahoor Ullah · 16 December 2026 · Architecture, roadmap and prototype specification approved · Development 0%**
+**Zahoor Ullah · 16 December 2026 · Phase 02 · Spatial Z review**
 
-Read the [pre-development readiness report](readiness.md) first. The audit covers all 16 original files. Development remains unauthorized.
+See [startup and controls](../README.md), [Phase 02 evidence](phase-02.md) and [phone checks](phone-test.md). The [pre-development audit](readiness.md) is a historical snapshot before authorization D16.
 
 Start with the [decision log](decisions.md), [approved architecture](architecture.md), [milestones and acceptance tests](roadmap.md) and [first prototype](prototype.md). The [tracker](progress.md) records outstanding inputs. [Project instructions](../AGENTS.md) govern future work.
 
