@@ -2,7 +2,7 @@ import {Vector2} from 'three'
 import type {Gesture} from '../app/model'
 
 const step=1/120
-export const homeYaw=.135
+export const homeYaw=.065
 export class Motion {
   position=new Vector2()
   destination:Vector2|null=null

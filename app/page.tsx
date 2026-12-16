@@ -10,13 +10,13 @@ export default function Prototype() {
   const [panel, setPanel] = useState<Panel|null>(null)
   const [run,setRun] = useState(false)
   const [motion,setMotion] = useState('System')
-  const [system,setSystem] = useState(false)
+  const [system,setSystem] = useState<boolean|null>(null)
   const [lite,setLite] = useState(false)
   const [error,fail] = useState('')
   const [state,status] = useState('Loading')
   const controls = useRef<Controls|null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
-  const reduced = motion==='Reduced'||(motion==='System'&&system)
+  const reduced = motion==='Reduced'||(motion==='System'&&system===true)
   const offline = lite||!!error
   useEffect(()=>{
     const media=matchMedia('(prefers-reduced-motion: reduce)')
@@ -46,7 +46,7 @@ export default function Prototype() {
       <h1>Spatial Z<span>.</span></h1>
       <p>{offline?'Lightweight view':reduced?'Select a point to reposition Z.':'Click or tap the grid to move Z.'}</p>
     </section>
-    {!offline ? <div id="stage"><Stage controls={controls} options={{run,reduced,paused:panel!==null}} status={status} fail={fail}/></div> :
+    {!offline ? <div id="stage">{system!==null&&<Stage controls={controls} options={{run,reduced,paused:panel!==null}} status={status} fail={fail}/>}</div> :
       <section className="fallback"><h2>{error||'Destinations'}</h2>
         {marks.map(m=><p key={m.id}><b>{m.id} / {m.name}</b> — {m.text}</p>)}
         <button onClick={retry}>{error?'Retry 3D':'Return to 3D'}</button>
@@ -56,16 +56,16 @@ export default function Prototype() {
       <div className="dock" aria-label="Movement and gestures" role="group">
         {(['walk','run'] as const).map((name,i)=><button key={name} aria-pressed={run===!!i} onClick={()=>setRun(!!i)} disabled={reduced}><Icon name={name}/>{i?'Run':'Walk'}</button>)}
         <em/>
-        <button onClick={()=>controls.current?.gesture('Wave')}><Icon name="wave"/>Wave</button>
-        <button onClick={()=>controls.current?.gesture('Adjust')}><Icon name="glasses"/>Adjust</button>
+        <button disabled={state==='Loading'} onClick={()=>controls.current?.gesture('Wave')}><Icon name="wave"/>Wave</button>
+        <button disabled={state==='Loading'} onClick={()=>controls.current?.gesture('Adjust')}><Icon name="glasses"/>Adjust</button>
       </div>
-      <button className="reset" title={moving?'Stop movement':'Reset view'} aria-label={moving?'Stop movement':'Reset view'} onClick={()=>moving?controls.current?.cancel():controls.current?.reset()}><Icon name={moving?'stop':'center'}/></button>
+      <button disabled={state==='Loading'} className="reset" title={moving?'Stop movement':'Reset view'} aria-label={moving?'Stop movement':'Reset view'} onClick={()=>moving?controls.current?.cancel():controls.current?.reset()}><Icon name={moving?'stop':'center'}/></button>
     </>}
     <dialog ref={dialog} onClose={()=>setPanel(null)} aria-labelledby="title">
       <button className="close" aria-label="Close" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
       <h2 id="title">{panel}</h2>
       {panel==='Settings'&&<>
-        <label>Motion<select value={motion} onChange={e=>setMotion(e.target.value)}>
+        <label>Motion<select aria-label="Motion" value={motion} onChange={e=>setMotion(e.target.value)}>
           <option>System</option><option>Standard</option><option>Reduced</option>
         </select></label>
         <label>Lightweight view<input type="checkbox" checked={lite} onChange={e=>{if(e.target.checked)setLite(true);else retry()}}/></label>
@@ -79,7 +79,6 @@ export default function Prototype() {
       {panel==='Destinations'&&marks.map((m,i)=><article key={m.id}><strong>{m.id} / {m.name}</strong><p>{m.text}</p>
         {!offline&&<button disabled={state==='Loading'} onClick={()=>{dialog.current?.close();controls.current?.go(i)}}>Go to {m.id}</button>}</article>)}
     </dialog>
-    <noscript><section className="fallback">JavaScript is required for movement.{marks.map(m=><p key={m.id}>{m.id} — {m.text}</p>)}</section></noscript>
+    <noscript><style>{'.readout,.dock,.reset,nav,.intro p{display:none}'}</style><section className="fallback">JavaScript is required for movement.{marks.map(m=><p key={m.id}>{m.id} — {m.text}</p>)}</section></noscript>
   </main>
 }
-

@@ -4,7 +4,7 @@ export const radius=.317, frameRadius=.122
 // Axial scaling affects the shaft only. Shared hemispherical ends stay round.
 export function geometry() {
   const ink=new T.MeshStandardMaterial({color:0x141414,roughness:1})
-  const white=new T.MeshBasicMaterial({color:0xf9f9f6})
+  const white=new T.MeshBasicMaterial({toneMapped:false,color:0xf9f9f6})
   const outline=new T.MeshBasicMaterial({color:0x121212,side:T.BackSide})
   const lens=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.09,depthWrite:false})
   const shaft=new T.CylinderGeometry(1,1,1,12,1,true)

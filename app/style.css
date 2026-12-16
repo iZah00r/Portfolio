@@ -19,8 +19,8 @@ nav button,.reset{background:#ffffffa6;border:1px solid #0002}
 .kicker{gap:10px}
 .kicker:before{content:'';width:8px;height:8px;background:var(--accent)}
 .kicker span{color:#777}
-h1{font-size:clamp(60px,6.9vw,126px);letter-spacing:-.085em;line-height:1.06;margin:14px 0 16px -.055em;font-weight:600}
-h1 span{color:var(--accent)}
+h1{font-size:clamp(60px,6.9vw,126px);letter-spacing:-.072em;line-height:1.06;margin:14px 0 16px -.055em;font-weight:600}
+h1 span{display:inline-block;background:var(--accent);border-radius:50%;width:.124em;height:.124em;color:transparent;overflow:hidden;margin-left:.045em}
 p{line-height:1.55;color:#53534f;font-size:16px}
 .dock{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);padding:7px;border:1px solid #18181820;background:#ffffffed;border-radius:50px;gap:3px;box-shadow:0 6px 26px #2222,0 2px 4px #2221}
 .dock button{font-size:14px;font-weight:500;height:48px;gap:8px;padding:0 20px;border-radius:40px}
@@ -57,3 +57,8 @@ p{font-size:14px}
 @media(max-height:540px){header{top:4px}.intro{top:17%}.kicker{display:none}h1{font-size:32px;margin:0}.intro p{max-width:140px;font-size:12px}.dock{bottom:2%;padding:3px}.dock button{height:44px;flex-direction:row;width:auto;padding:0 10px}.dock svg{width:17px}.readout,.reset{bottom:3%}.fallback{top:42svh}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 #stage{position:absolute;inset:0}
+.pin{position:absolute;top:0;left:0;font:600 12px monospace;}
+.pin[hidden]{display:none}
+.pin span{border:1px solid #0003;background:#fff;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;box-shadow:0 2px 4px #0001}
+.pin:hover span{background:var(--ink);color:white}
+canvas:focus-visible{outline-offset:-5px}

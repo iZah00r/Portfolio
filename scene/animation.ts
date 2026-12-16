@@ -17,7 +17,7 @@ export function animate(rig:Rig,m:Motion,reduced:boolean){
   rig.root.rotation.y=m.yaw
   rig.pelvis.y=1.005+bounce
   rig.neck.set(.014*breath,1.885+bounce+.014*breath-.05*tilt,.08*weight+.14*sprint*weight)
-  rig.head.rotation.set(-.245+tilt*.08+.025*breath,.055*sin(t*1.05)*(1-weight),-.036+.026*breath+.08*tilt)
+  rig.head.rotation.set(-.245+tilt*.08+.025*breath,.03*sin(t*1.05)*(1-weight),-.036+.026*breath+.08*tilt)
   for(const {side:s,shoulder,elbow,hand,knee,foot} of rig.limbs){
     const f=(m.phase+(s===1?.5:0))%1
     const stride=.38+sprint*.21
