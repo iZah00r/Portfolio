@@ -46,7 +46,7 @@ export default function Prototype() {
       <h1>Spatial Z<span>.</span></h1>
       <p>{offline?'Lightweight view':reduced?'Select a point to reposition Z.':'Click or tap the grid to move Z.'}</p>
     </section>
-    {!offline ? <div id="stage"><Stage/></div> :
+    {!offline ? <div id="stage"><Stage controls={controls} options={{run,reduced,paused:panel!==null}} status={status} fail={fail}/></div> :
       <section className="fallback"><h2>{error||'Destinations'}</h2>
         {marks.map(m=><p key={m.id}><b>{m.id} / {m.name}</b> — {m.text}</p>)}
         <button onClick={retry}>{error?'Retry 3D':'Return to 3D'}</button>
