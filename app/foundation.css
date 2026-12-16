@@ -1,6 +1,6 @@
-@font-face{font-family:Space;src:url('/fonts/SpaceGrotesk/font.ttf');font-weight:300 700;font-display:swap}
-@font-face{font-family:Inter;src:url('/fonts/Inter/font.ttf');font-weight:100 900;font-display:swap}
-@font-face{font-family:Jet;src:url('/fonts/JetBrainsMono/font.ttf');font-weight:100 800;font-display:swap}
+@font-face{font-family:Space;src:url('/fonts/SpaceGrotesk/latin.woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:Inter;src:url('/fonts/Inter/latin.woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Jet;src:url('/fonts/JetBrainsMono/latin.woff2');font-weight:100 800;font-display:swap}
 :root{--origin:#f5f5f2;--line:#d4d4d4;--graphite:#737373;--charcoal:#262626;--ink:#101010;--paper:#f8f7f4;--violet:#6548f5;--red:#ff5436;--yellow:#f5cd47;--blue:#2667ff;--green:#20b486;--void:#09090b;--surface:#18181b;--cyan:#22d3ee;--success:#4ade80;--processing:#fbbf24;--error:#f87171;--intelligence:#a78bfa;--light:#f4f4f5;--bg:var(--origin);--fg:var(--ink);--border:1px solid var(--line);--gap:clamp(18px,4vw,72px);--motion:150ms;color-scheme:light}
 :root[data-theme=Dark]{--bg:var(--surface);--fg:var(--light);--line:#555;color-scheme:dark}
 @media(prefers-color-scheme:dark){:root:not([data-theme=Light]){--bg:var(--surface);--fg:var(--light);--line:#555;color-scheme:dark}}

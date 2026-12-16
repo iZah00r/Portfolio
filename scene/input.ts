@@ -23,7 +23,7 @@ export function bind(canvas:HTMLCanvasElement,camera:Camera,m:Motion,options:()=
     const k=e.key.toLowerCase()
     if(k==='escape'){clear();m.cancel()}
     if(k==='shift')shift=true
-    if(!Object.hasOwn(keys,k))return
+    if(options().manual===false||!Object.hasOwn(keys,k))return
     e.preventDefault()
     held.add(k);sync()
     m.destination=null

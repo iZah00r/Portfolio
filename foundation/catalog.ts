@@ -30,5 +30,18 @@ export interface Project extends Entry {
   study:{heading:string;text:string}[]
 }
 const fixture:Project={id:'fixture',title:'Case study preview',description:'Development fixture for checking case study layout and direct navigation.',slug:'layout-study',worlds:['stroke','syntax'],zones:['Interface','Render'],category:'Layout fixture',status:'experimental',role:'Test record',related:[],technologies:[],media:[],permission:'fixture',seo:{title:'Case study preview',description:'Local layout fixture.'},study:[{heading:'Reading layout',text:'Both world indexes resolve to this single case study URL.'}]}
-export const published:Project[]=[]
+export function approvedProjects(records:Project[]):Project[] {
+ const approved=records.filter(project=>project.permission==='approved')
+ const ids=new Set<string>(),slugs=new Set<string>()
+ for(const project of approved){
+   if(!project.id||ids.has(project.id)||slugs.has(project.slug)||project.slug===fixture.slug||!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(project.slug)) throw Error('Invalid or duplicate project identity')
+   if(!project.title||!project.role||!project.seo.title||!project.seo.description||!project.study.length) throw Error('Incomplete case study')
+   if(!project.media.length||project.media.some(asset=>!asset.alt||!asset.rights||!asset.src)) throw Error('Verified cover media required')
+   if(!project.zones.length||project.zones.some(zone=>!project.worlds.some(world=>(zones[world] as readonly string[]).includes(zone)))) throw Error('Invalid world and zone mapping')
+   ids.add(project.id);slugs.add(project.slug)
+ }
+ for(const project of approved) if(project.related.some(id=>!ids.has(id)||id===project.id)) throw Error('Invalid related project')
+ return approved
+}
+export const published=approvedProjects([])
 export function findProject(slug:string){return published.find(p=>p.permission==='approved'&&p.slug===slug)??(slug===fixture.slug?fixture:undefined)}

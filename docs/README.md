@@ -25,3 +25,4 @@ Master Blueprint v1.0, 15 December 2026, 30 pages. Source reviewed in Downloads 
 | [Production checklist](checklist.md) | 29 | Long-term inventory across releases |
 
 These references preserve chapter text and tables with line wrapping and repeated headers normalized. Read across documents by chapter number. In particular, game design includes the world and exhibition rules in 06–08 and 13–14. Creative review includes 04–05, 09–10, 13 and 16. UX includes 11 and 14–16. Product and engineering reviews include the requirements and delivery registers. Track later amendments separately so the original priorities remain auditable.
+Current milestone: [Phase 03 foundation and evidence](phase-03.md). D17 records prototype acceptance.

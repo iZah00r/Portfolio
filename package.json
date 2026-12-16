@@ -10,9 +10,9 @@
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
-    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters --noFallthroughCasesInSwitch --noImplicitReturns && git diff --check",
+    "lint": "tsc -p tsconfig.lint.json --noEmit --noUnusedLocals --noUnusedParameters --noFallthroughCasesInSwitch --noImplicitReturns && git diff --check",
     "test": "vitest run",
-    "e2e": "node tests/check.mjs && node tests/input.mjs && node tests/access.mjs && node tests/recovery.mjs"
+    "e2e": "node tests/foundation.mjs && node tests/foundation-cycles.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",

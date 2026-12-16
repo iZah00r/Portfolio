@@ -10,7 +10,7 @@ export type Controls = {
   reset():void
   gesture(name:Gesture):void
 }
-export type Options = {run:boolean, reduced:boolean, paused:boolean, quality?:string}
+export type Options = {run:boolean, reduced:boolean, paused:boolean, quality?:string, manual?:boolean}
 export type SceneProps = {
   controls: React.RefObject<Controls|null>
   options: Options

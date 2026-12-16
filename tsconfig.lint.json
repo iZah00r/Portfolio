@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["app/**/*.ts","app/**/*.tsx","scene/**/*.ts","scene/**/*.tsx","foundation/**/*.ts","foundation/**/*.tsx","tests/**/*.ts","proxy.ts","next.config.ts"],
+  "exclude": [".next","node_modules"],
+  "compilerOptions": {"incremental":false}
+}

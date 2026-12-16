@@ -1,3 +1,6 @@
+# STROKE / SYNTAX · Production foundation
+
+See [Phase 03 startup, architecture and verification](docs/phase-03.md). The current branch is foundation/phase-03. The preserved Spatial Z standalone prototype is on prototype/spatial-z. The instructions below refer to that archived branch.
 # STROKE / SYNTAX · Spatial Z
 
 Local Phase 02 study for owner review. No professional records, other worlds or production services.
