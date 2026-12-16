@@ -2,7 +2,7 @@ import {useEffect,useRef} from 'react'
 import {useFrame,useThree} from '@react-three/fiber'
 import type {Motion} from './controller'
 
-export function useMonitor(m:Motion,fail:(reason:string)=>void,paused:boolean){
+export function useMonitor(m:Motion,fail:(reason:string)=>void,paused:boolean,quality?:string){
   const {gl,setDpr}=useThree()
   const sample=useRef({seconds:0,frames:0,slow:0,fast:0})
   useEffect(()=>{
@@ -23,11 +23,11 @@ export function useMonitor(m:Motion,fail:(reason:string)=>void,paused:boolean){
     const ratio=gl.getPixelRatio()
     s.slow=fps<43?s.slow+1:0
     s.fast=fps>57?s.fast+1:0
-    if(s.slow>=2&&ratio>.75){
+    if((!quality||quality==="Auto")&&s.slow>=2&&ratio>.75){
       setDpr(Math.max(.75,ratio-.25))
       s.slow=0
     }
-    if(s.fast>=10&&ratio<Math.min(1.5,devicePixelRatio)){
+    if((!quality||quality==="Auto")&&s.fast>=10&&ratio<Math.min(1.5,devicePixelRatio)){
       setDpr(Math.min(ratio+.25,1.5,devicePixelRatio))
       s.fast=0
     }

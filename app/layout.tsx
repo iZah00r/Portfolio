@@ -1,9 +1,9 @@
-import './style.css'
-export const metadata = {
-  title: 'Spatial Z · STROKE / SYNTAX',
-  description: 'An interactive study of movement in three dimensions.',
-  robots: { index: false, follow: false }
-}
-export default function Layout({children}: {children: React.ReactNode}) {
-  return <html lang="en"><body>{children}</body></html>
+import Link from 'next/link'
+import './foundation.css'
+import {Mark} from '../foundation/ui'
+import {PreferencesProvider,Settings} from '../foundation/settings'
+import {metadataFor} from '../foundation/seo'
+export const metadata=metadataFor('/','Origin','Zahoor Ullah’s design and engineering portfolio.')
+export default function Layout({children}:{children:React.ReactNode}){
+ return <html lang="en"><body><PreferencesProvider><a className="skip" href="#content">Skip to content</a><header className="mast"><Link className="brand" href="/" aria-label="STROKE / SYNTAX home"><Mark/>STROKE / SYNTAX</Link><nav aria-label="Main"><Link href="/work">Selected work</Link><Link href="/about">About</Link><Link href="/lite">Index ↗</Link></nav><Settings/></header><main tabIndex={-1} id="content">{children}</main><footer><span>Zahoor Ullah</span><Link href="/contact">Contact ↗</Link></footer></PreferencesProvider></body></html>
 }

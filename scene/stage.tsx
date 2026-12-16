@@ -23,7 +23,7 @@ function Study({controls,options,status,fail,labels}:SceneProps & {labels:(HTMLB
   const {points,scale}=useMemo(()=>landmarks(size.width,size.height),[size.width,size.height])
   const anchors=useRef(points)
   useEffect(()=>{anchors.current=points},[points])
-  useMonitor(motion,fail,options.paused)
+  useMonitor(motion,fail,options.paused,options.quality)
   const settings=useRef(options)
   const input=useRef<ReturnType<typeof bind>|null>(null)
   const previous=useRef('')
@@ -73,7 +73,7 @@ function Study({controls,options,status,fail,labels}:SceneProps & {labels:(HTMLB
 }
 export default function Stage(props:SceneProps){
   const labels=useRef<(HTMLButtonElement|null)[]>([])
-  return <><Canvas dpr={[1,1.5]} frameloop={props.options.paused?'demand':'always'} camera={{position:[0,5.8,11],fov:31}} onCreated={({camera})=>camera.lookAt(0,1.2,0)}>
+  return <><Canvas dpr={props.options.quality==='Low'?.75:props.options.quality==='Medium'?1:[1,1.5]} frameloop={props.options.paused?'demand':'always'} camera={{position:[0,5.8,11],fov:31}} onCreated={({camera})=>camera.lookAt(0,1.2,0)}>
     <Study {...props} labels={labels.current}/>
   </Canvas>
   {marks.map((mark,i)=><button key={mark.id} className="pin" ref={el=>{labels.current[i]=el}}

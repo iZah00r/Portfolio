@@ -4,7 +4,7 @@
 
 Read [the index](docs/README.md), [decisions](docs/decisions.md) and [progress](docs/progress.md) before work. The owner's explicit instructions and approved amendments govern. Master Blueprint v1.0 is the primary specification. Resolve conflicts with the owner before changing approved direction. Chapter 30 distinguishes approval in principle from pending decisions.
 
-Current authorization covers Phase 02 only on prototype/spatial-z, including local setup, approved dependencies, code, procedural geometry and tests. No production worlds, portfolio pages, production assets, account systems, paid services or public deployment. Stop for owner review before Phase 03. Obtain approval before each further development milestone, major architecture change and significant dependency change. Record date, scope, rationale and owner response. Approval of a plan alone never starts development. Challenge weak proposals with evidence, costs and a practical alternative. Avoid unnecessary services, packages and fees.
+D17 authorizes Phase 03 Production Application Foundation on foundation/phase-03. Preserve prototype/spatial-z. Use approved dependencies and local services. Stop for owner review before Phase 04 or production character development.
 
 ## Creative invariants
 

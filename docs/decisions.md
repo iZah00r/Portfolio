@@ -33,3 +33,4 @@ The [readiness audit](readiness.md) supplies candidates and evidence for D05–0
 Current assessment is conditionally feasible. The most expensive failure would be authoring thirteen custom exhibitions before proving the rig and the shared exhibition template. Pilot one in each discipline. Mobile fill cost, thin-line aliasing and retained graphics resources need measurements. The full source risk register is in [chapter 27](delivery.md).
 
 For amendments append the date, ID, owner decision, alternatives, rationale, affected requirements, tests and superseded entry. Never infer approval from silence.
+D17 · The owner accepted Phase 02 and its visual checkpoint and explicitly authorized Phase 03 Production Application Foundation. This sequence takes precedence over the original roadmap numbering. Physical Pixel and human accessibility review remain open.
