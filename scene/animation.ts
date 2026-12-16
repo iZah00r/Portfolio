@@ -10,8 +10,10 @@ export function animate(rig:Rig,m:Motion,reduced:boolean){
   const sprint=smoothstep(m.speed,1.8,3.55)
   const breath=sin(t*2.35)*(1-weight)
   const bounce=weight*(.035+.04*sprint)*-cos(m.phase*4*PI)
-  const adjust=m.action==='Adjust'
-  const gesture=m.action?(reduced?1:smoothstep(m.elapsed,0,.44)*(1-smoothstep(m.elapsed,1.08,1.55))):0
+  const envelope=(time:number)=>smoothstep(time,0,.44)*(1-smoothstep(time,1.08,1.55))
+  const releasing=m.release>0 && !reduced
+  const adjust=(releasing?m.released:m.action)==='Adjust'
+  const gesture=releasing?m.release*envelope(m.releasedTime):m.action?(reduced?1:envelope(m.elapsed)):0
   const tilt=adjust?gesture:0
   rig.root.position.set(m.position.x,0,m.position.y)
   rig.root.rotation.y=m.yaw

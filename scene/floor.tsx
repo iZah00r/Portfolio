@@ -48,6 +48,7 @@ void main(){
 }`
 export function Floor({rig,motion,follow}:{rig:Rig,motion:Motion,follow:Follow}){
   const plane=useRef<T.Mesh>(null)
+  const shader=useRef<T.ShaderMaterial>(null)
   const p=useMemo(()=>new T.Vector3(),[])
   const uniforms=useMemo(()=>({
     focus:{value:follow.focus},root:{value:motion.position},
@@ -60,12 +61,12 @@ export function Floor({rig,motion,follow}:{rig:Rig,motion:Motion,follow:Follow})
       rig.root.localToWorld(p.copy(rig.limbs[i].foot))
       foot.value.set(p.x,p.z)
     }
-    uniforms.travel.value=motion.destination?1:0
+    shader.current!.uniforms.travel.value=motion.destination?1:0
     if(motion.destination) uniforms.target.value.copy(motion.destination)
   })
   return <mesh ref={plane} rotation-x={-Math.PI/2}>
     <planeGeometry args={[130,130]}/>
-    <shaderMaterial {...{uniforms,vertexShader,fragmentShader}}/>
+    <shaderMaterial ref={shader} {...{uniforms,vertexShader,fragmentShader}}/>
   </mesh>
 }
 

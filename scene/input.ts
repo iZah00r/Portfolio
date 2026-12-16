@@ -26,7 +26,7 @@ export function bind(canvas:HTMLCanvasElement,camera:Camera,m:Motion,options:()=
     if(!Object.hasOwn(keys,k))return
     e.preventDefault()
     held.add(k);sync()
-    m.destination=null;m.action=null
+    m.destination=null
   },config)
   canvas.addEventListener('keyup',e=>{
     if(e.key==='Shift')shift=false

@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters --noFallthroughCasesInSwitch --noImplicitReturns && git diff --check",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "node tests/check.mjs && node tests/input.mjs && node tests/access.mjs && node tests/recovery.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",

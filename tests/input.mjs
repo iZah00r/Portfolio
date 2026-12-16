@@ -4,7 +4,7 @@ const b=await chromium.launch({channel:process.env.BROWSER||'chrome'})
 try{
  const p=await b.newPage({hasTouch:true,viewport:{width:1100,height:750}})
  p.setDefaultTimeout(8000)
- await p.goto(process.env.URL||'http://127.0.0.1:3001')
+ await p.goto(process.env.URL||'http://127.0.0.1:3000')
  const button=name=>p.getByRole('button',{name,exact:true})
  const state=t=>p.getByRole('status').filter({hasText:t}).waitFor()
  await state('Idle')

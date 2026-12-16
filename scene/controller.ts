@@ -15,6 +15,9 @@ export class Motion {
   idle=0
   action:Gesture|null=null
   elapsed=0
+  release=0
+  released:Gesture|null=null
+  releasedTime=0
   private accumulator=0
   private turning=false
   private stopping=false
@@ -31,6 +34,11 @@ export class Motion {
     else this.destination=p.clone()
   }
   cancel(){
+    if(this.action){
+      this.released=this.action
+      this.releasedTime=this.elapsed
+      this.release=1
+    }
     this.action=null
     this.destination=null
     this.manual.set(0,0)
@@ -50,8 +58,14 @@ export class Motion {
     }
   }
   private tick(run:boolean,reduced:boolean){
+    this.release=reduced?0:Math.max(0,this.release-6*step)
     if(!reduced)this.age+=step
     if(this.manual.lengthSq()){
+      if(this.action){
+        this.released=this.action
+        this.releasedTime=this.elapsed
+        this.release=1
+      }
       this.destination=null
       this.action=null
     }

@@ -4,7 +4,7 @@ const browser=await chromium.launch({channel:process.env.BROWSER||'chrome'})
 try {
  const page=await browser.newPage()
  page.on('pageerror',console.error)
- const res=await page.goto('http://127.0.0.1:3000')
+ const res=await page.goto(process.env.URL||'http://127.0.0.1:3000')
  console.log('HTML bytes',(await res.body()).length)
  const button=name=>page.getByRole('button',{name,exact:true})
  await button('Destinations').click()

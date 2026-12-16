@@ -2,7 +2,7 @@ import {chromium} from '@playwright/test'
 import assert from 'node:assert/strict'
 const b=await chromium.launch({channel:process.env.BROWSER||'chrome'})
 try{
- const url=process.env.URL||'http://127.0.0.1:3001'
+ const url=process.env.URL||'http://127.0.0.1:3000'
  const p=await b.newPage({reducedMotion:'reduce'})
  p.setDefaultTimeout(10000)
  await p.goto(url)

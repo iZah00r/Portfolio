@@ -62,3 +62,4 @@ p{font-size:14px}
 .pin span{border:1px solid #0003;background:#fff;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;box-shadow:0 2px 4px #0001}
 .pin:hover span{background:var(--ink);color:white}
 canvas:focus-visible{outline-offset:-5px}
+#diagnostics{background:#191919ed;color:white;font:12px/1.65 monospace;position:absolute;top:12%;right:var(--edge);z-index:2;padding:16px;border-radius:12px;pointer-events:none}
