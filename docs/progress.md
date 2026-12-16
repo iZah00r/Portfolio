@@ -2,12 +2,12 @@
 
 [Planning index](README.md) · 16 December 2026
 
-**Architecture, roadmap and Spatial Z specification approved. Development 0%.** The workspace began empty without Git metadata. No repository initialized. Exact dependency versions, installation, reference devices and implementation remain open.
+**Phase 02 authorized.** Documentation checkpoint 84dcc22 on main. Isolated branch prototype/spatial-z. See D16.
 
 | Stage | State | Evidence or next dependency |
 | --- | --- | --- |
 | M1 | Planning review and documentation audit complete. Device, dependency and content inputs open. | [Readiness evidence](readiness.md), [decisions](decisions.md), [plan](roadmap.md) |
-| M2 | Awaiting explicit authorization | D05–07 and [T1–T8](prototype.md) |
+| M2 | In progress | D16 and [T1–T8](prototype.md) |
 | M3–M5 | Unstarted | Rig evidence, visual review, shell contracts |
 | M6–M8 | Unstarted | Representative material, rights, delivery choice |
 | M9–M10 | Unstarted | Integrated candidate, device results and release approval |

@@ -1,6 +1,6 @@
 # M2 · Spatial Z proof of concept
 
-**Scope, measurement protocol and acceptance criteria approved 16 December 2026. Implementation awaits authorization.** The question is whether one articulated line character can remain recognizable, responsive and grounded through a turn on a phone while a visitor can bypass the scene at any time.
+**Phase 02 authorized 16 December 2026, including running and contextual gestures under D16.** The question is whether one articulated line character can remain recognizable, responsive and grounded through a turn on a phone while a visitor can bypass the scene at any time.
 
 [Roadmap](roadmap.md) · [Decisions](decisions.md) · [Character and controls](game.md)
 
