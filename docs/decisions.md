@@ -1,0 +1,34 @@
+# Decision log
+
+[Planning index](README.md) · 16 December 2026
+
+## Established
+
+| ID | Authority | Decision |
+| --- | --- | --- |
+| D01 | Blueprint 05–10, 30 and owner | Preserve the three environments and one spatial Z with perfectly circular glasses. Fusion and echoes are temporary. |
+| D02 | Blueprint 02, 11–18 and owner | Preserve direct professional access, optional exploration, complete lightweight content, accessibility and responsive design. |
+| D03 | Blueprint 03–04, 16, 30 | Brand direction, signature concepts, exhibitions and refinement approved in principle. Final artwork and execution remain open. |
+| D04 | Owner initialization request | Analysis and Markdown only. Development, installations, production assets and deployment have no authorization. |
+| D15 | Owner approval, 16 December 2026 | Architecture, roadmap and M2 Spatial Z scope, test protocol and acceptance criteria approved. Resolves the planning portions of D05–06. D04 remains in force. |
+
+## Open decisions and recommendations
+
+The [readiness audit](readiness.md) supplies candidates and evidence for D05–07. The audit grants no new approvals. The original chapter 30 status describes the PDF's publication date. D15 governs the subsequent planning approval.
+
+| ID and timing | Issue | Recommendation and consequence |
+| --- | --- | --- |
+| D05 Before M2 | Stack and dependency approvals | Use the approved [architecture](architecture.md). Limit M2 runtime to Next.js, React/React DOM, Three.js and Fiber with TypeScript tooling. Review exact versions, transitive costs, test tools and licenses separately before installation. |
+| D06 Before M2 | Device and budget definitions | Name reference desktop and phone, agree browser versions and network conditions for the approved [measurement protocol](prototype.md). Without these, results are exploratory only. |
+| D07 Before M2 | Circular geometry versus projection | Preserve true circles and use flattering hero views. Oblique views naturally foreshorten. Confirm whether every on-screen angle must also read circular before selecting camera constraints. Never silently distort the rig. |
+| D08 Before M3 | Final identity and motion | Review vector marks, character proportions, frame visibility, font rights, palette contrast and clip allocation. Use accent colors selectively and verify text pairings. |
+| D09 Before M4 | Scope of initial zones and ambiguous priorities | Model all 13. Propose at least one verified exhibition per world for release, subject to owner selection. Keep unpopulated categories honest. Follow FR priorities for delivery even where concepts have high creative priority. Reserve Vision controls for the working feature. Confirm archive and lab entry timing. |
+| D10 Before M5 | Eight-second intro versus immediate access | Make POINT ZERO optional with Skip and direct links from frame one. Shorten on return, bypass on deep links and reduced motion. Never invent progress. |
+| D11 Before M6–8 | Evidence and permissions | Owner selects projects, confirms individual contributions, approved disclosures, rights, dates, biography, skills, services, resume, links and actual contact destination. Unverified material stays private. |
+| D12 Before M8 | Contact and privacy | Agree delivery provider, recipient, retention, abuse prevention, privacy language and costs. Keep analytics off pending a defined need. Static hosting alone needs a separate submission endpoint. |
+| D13 Before release | Name, domain, hosting and operations | Check naming conflicts and availability, confirm rights, costs, support matrix, monitoring and rollback. Require separate launch approval. |
+| D14 After M2 | Schedule | Re-estimate with actual rig, testing and content workload. No committed dates. |
+
+Current assessment is conditionally feasible. The most expensive failure would be authoring thirteen custom exhibitions before proving the rig and the shared exhibition template. Pilot one in each discipline. Mobile fill cost, thin-line aliasing and retained graphics resources need measurements. The full source risk register is in [chapter 27](delivery.md).
+
+For amendments append the date, ID, owner decision, alternatives, rationale, affected requirements, tests and superseded entry. Never infer approval from silence.
