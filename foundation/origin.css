@@ -1,0 +1,68 @@
+body:has(.origin){overflow:hidden;--bg:var(--origin);--fg:var(--ink);--line:#ccc;color-scheme:light}
+body:has(.origin) .mast{position:fixed;inset:0 0 auto;z-index:2;border:0;max-width:none;height:10dvh;font:500 14px Inter;min-height:60px}
+body:has(.origin) .mast nav a:last-child,body:has(.origin) footer{display:none}
+body:has(.origin) .tools{background:transparent}
+.origin{position:fixed;inset:0;background:var(--origin);isolation:isolate;overflow:hidden}
+@media(scripting:enabled){.origin-pending{animation:appear .1s 1s backwards}}
+.origin canvas{touch-action:none;cursor:crosshair}
+.origin canvas:focus-visible{outline-offset:-4px}
+.identity,.location,.seed,.hint,.bypass{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.identity,.location,.seed,span.hint{pointer-events:none}
+.identity{top:15%;text-align:center}
+.identity h1{margin:0;font-size:min(8.9dvh,10vw);letter-spacing:-.079em;font-weight:550}
+.identity p{margin:1.4dvh 0 0;font-size:clamp(13px,1.95dvh,23px);letter-spacing:-.025em}
+.identity p span{color:#6548f5}
+.location{top:max(30px,5dvh);transform:translate(-50%,-50%);display:flex;gap:9px;align-items:center;font:500 12px Jet;letter-spacing:.12em;text-transform:uppercase}
+.location i,.seed{width:8px;height:8px;background:var(--violet);border-radius:50%}
+.gate{position:absolute;left:0;top:0;width:calc(var(--radius)*2.25);height:calc(var(--radius)*2.25);padding:0;border:0;background:none;line-height:0}
+.gate svg{width:min(42px,var(--radius)*.55);height:auto;transition:transform .2s}
+.gate span{position:absolute;left:50%;transform:translateX(-50%);top:131%;font:650 clamp(16px,2.6dvh,32px)/1.1 Space;letter-spacing:-.04em;white-space:nowrap}
+.gate small{display:block;margin-top:6px;font:450 11px Jet;letter-spacing:.09em;text-transform:uppercase;color:#474747}
+.gate b{font:500 .8em Inter}
+.gate:hover svg,.gate:focus-visible svg{transform:scale(1.17)}
+.gate:hover,.gate:focus-visible{color:#5535dd}
+.dock{position:absolute;bottom:max(18px,4dvh);left:var(--gap);right:var(--gap);display:flex;align-items:center;gap:9px;font:500 14px Inter;pointer-events:none}
+.dock :is(button,a),.bypass{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:32px;pointer-events:auto;background:var(--origin)}
+.dock [aria-label]{font-size:24px;width:44px;padding:0}
+.dock a{margin-left:auto;background:#141414;color:white;padding:0 20px;height:46px}
+.dock a span{font-size:18px}
+.hint{font:400 12px Jet;color:#494949}
+.origin dialog form{display:grid;gap:8px}
+.origin dialog nav{display:flex;justify-content:space-between;margin:20px 0;text-decoration:underline}
+.seed{background:black;top:50%;animation:draw 2.7s both}
+.bypass{bottom:14%;z-index:1}
+.opening .identity{animation:arrive .84s 6s both}
+.opening .identity h1{animation:assemble .84s 6s both}
+@keyframes assemble{from{letter-spacing:.06em}to{letter-spacing:-.079em}}
+.opening .gate{animation:appear .7s 7s both}
+@keyframes arrive{from{opacity:0;transform:translate(-50%,18px);letter-spacing:.2em}to{opacity:1}}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@keyframes draw{0%,36%{width:10px;height:10px}60%{width:24vw;height:3px;transform:translate(-50%) rotate(-12deg)}76%{width:1px;height:30vh}100%{height:0;opacity:0}}
+@media(max-width:850px){
+ .hint{bottom:56px;font-size:11px}
+ .gate span{font-size:16px}
+ .gate small{font-size:9px}
+ .location{display:none}
+}
+@media(max-width:700px){
+ body:has(.origin) .mast nav{display:none}
+ .identity{top:17%}
+ .identity h1{font-size:min(12vw,9dvh)}
+ .identity p{font-size:clamp(12px,3.6vw,16px)}
+ .dock{font-size:13px;gap:6px}
+ .dock a{padding-inline:12px}
+ .gate span{top:138%}
+}
+@media(max-height:540px){
+ .identity{top:14%}
+ .identity h1{font-size:7dvh}
+ .identity p{margin:2px 0;font-size:11px}
+ .gate span{top:126%;font-size:14px}
+ .gate small,span.hint{display:none}
+ .dock{bottom:6px}
+ .hint{bottom:0}
+ .dock button.hint{font-size:10px;padding:0 6px}
+ .bypass{bottom:17%}
+}
+@media(prefers-reduced-motion:reduce){.gate svg{transition:none}}
+[data-motion=Reduced] .gate svg{transition:none}

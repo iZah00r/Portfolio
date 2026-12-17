@@ -32,6 +32,11 @@ void main(){
  float crossmark=1.-smoothstep(.25,.95,min(line.x,line.y));
  float crosshair=crossmark*(1.-smoothstep(3.,4.,max(line.x,line.y)));
  float shade=fade*(thin*.094+crosshair*.19);
+ float r=length(pos);
+ shade*=.35+.65*smoothstep(1.31,1.33,r);
+ shade+=.22*(1.-smoothstep(.001,.012,abs(r-1.32)));
+ shade+=.24*step(.55,fract(atan(pos.y,pos.x)*16.))*(1.-smoothstep(.001,.01,abs(r-1.42)));
+ shade+=.11*blob(vec2((r-1.32)*17.,0.))*step(1.32,r);
  vec2 d=pos-root;
  shade+=.16*blob((d-vec2(.17,-.08))*vec2(1.4,2.4));
  shade+=.34*(leg(pos-leftFoot)+leg(pos-rightFoot));
@@ -71,42 +76,4 @@ export function Floor({rig,motion,follow,dark}:{dark:boolean,rig:Rig,motion:Moti
     <planeGeometry args={[130,130]}/>
     <shaderMaterial ref={shader} {...{uniforms,vertexShader,fragmentShader}}/>
   </mesh>
-}
-
-function wire(i:number){
-  if(i!==1){
-    const form=i===0?new T.BoxGeometry(.76,.76,.76):new T.ConeGeometry(.61,.92,4)
-    const edges=new T.EdgesGeometry(form)
-    form.dispose()
-    return edges
-  }
-  const vertices:T.Vector3[]=[]
-  for(let k=0;k<6;k++){
-    for(let j=0;j<40;j++){
-      for(const angle of [j*Math.PI/20,(j+1)*Math.PI/20]){
-        vertices.push(new T.Vector3(.49*Math.cos(angle),.49*Math.sin(angle),0).applyAxisAngle(new T.Vector3(0,1,0),k*Math.PI/6))
-      }
-    }
-  }
-  for(const lat of [-.3,0,.3]){
-    const r=Math.sqrt(.49**2-lat**2)
-    for(let j=0;j<40;j++) for(const a of [j*Math.PI/20,(j+1)*Math.PI/20])vertices.push(new T.Vector3(r*Math.cos(a),lat,r*Math.sin(a)))
-  }
-  return new T.BufferGeometry().setFromPoints(vertices)
-}
-export function Landmark({i,at,scale,motion}:{i:number,at:T.Vector2,scale:number,motion:Motion}){
-  const geometry=useMemo(()=>wire(i),[i])
-  const group=useRef<T.Group>(null)
-  useFrame(()=>{group.current!.scale.setScalar(scale*T.MathUtils.smoothstep(motion.position.distanceTo(at),.45,1.2))})
-  return <group ref={group} position={[at.x,0,at.y]} scale={scale}>
-    <mesh rotation-x={-Math.PI/2} position-y={.004}>
-      <circleGeometry args={[.55,56]}/><meshBasicMaterial color="#242421" transparent opacity={.055}/>
-    </mesh>
-    <mesh rotation-x={-Math.PI/2} position-y={.008}>
-      <ringGeometry args={[.62,.635,80]}/><meshBasicMaterial color="#999994"/>
-    </mesh>
-    <lineSegments position-y={i===0?.54:.63} rotation-y={i===0?.52:.35} geometry={geometry}>
-      <lineBasicMaterial color="#464642" transparent opacity={i===1?.62:.93}/>
-    </lineSegments>
-  </group>
 }

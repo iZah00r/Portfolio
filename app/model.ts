@@ -1,7 +1,6 @@
 export const marks = [
-  {id:'A', name:'Cube', text:'A wireframe cube marks the left side of the grid.'},
-  {id:'B', name:'Sphere', text:'A sphere of intersecting circles marks the far side.'},
-  {id:'C', name:'Pyramid', text:'Four triangular faces meet at the nearest point of the course.'}
+  {id:'stroke', name:'STROKE', text:'Design'},
+  {id:'syntax', name:'SYNTAX', text:'Engineering'}
 ]
 export const forms = ['Origin','Creator','Engineer'] as const
 export type Form = typeof forms[number]
@@ -16,6 +15,8 @@ export type Controls = {
 export type Options = {form?:Form, run:boolean, reduced:boolean, paused:boolean, quality?:string, manual?:boolean}
 export type SceneProps = {
   controls: React.RefObject<Controls|null>
+  opening:number | null
+  enter:(index:number)=>void
   options: Options
   fail: (message:string)=>void
   status: (state:string)=>void

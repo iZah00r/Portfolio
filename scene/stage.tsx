@@ -1,20 +1,19 @@
 'use client'
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {useMemo,useEffect,useRef,useState} from 'react'
-import {Floor,Landmark} from './floor'
+import {Floor} from './floor'
+import {Portal} from './portal'
 import {Follow,landmarks} from './camera'
-import {marks} from '../app/model'
-import {Vector2,Vector3,PerspectiveCamera} from 'three'
+import {marks,type SceneProps} from '../app/model'
+import {Vector2,Vector3,PerspectiveCamera,Group,MathUtils} from 'three'
 import {makeRig} from './rig'
 import {Motion} from './controller'
 import {animate} from './animation'
 import {useMonitor} from './monitor'
 import {bind} from './input'
 import {disposeTree} from './geometry'
-import type {SceneProps} from '../app/model'
 
-
-function Study({controls,options,status,fail,labels}:SceneProps & {labels:(HTMLButtonElement|null)[]}){
+function Origin({controls,options,status,fail,labels,opening,enter}:SceneProps & {labels:(HTMLButtonElement|null)[]}){
   const [rig]=useState(makeRig)
   const [motion]=useState(()=>new Motion())
   const {gl,camera,size}=useThree()
@@ -26,10 +25,14 @@ function Study({controls,options,status,fail,labels}:SceneProps & {labels:(HTMLB
   useMonitor(motion,fail,options.paused,options.quality)
   const settings=useRef(options)
   const input=useRef<ReturnType<typeof bind>|null>(null)
-  useEffect(()=>rig.setForm(options.form??'Origin'),[rig,options.form])
-  const visit=useRef<Vector2|null>(null)
+  const visit=useRef<number|null>(null)
   const previous=useRef('')
   const pauseLatch=useRef(false)
+  const platform=useRef<Group>(null),gates=useRef<Group>(null),body=useRef<Group>(null)
+  const traced=useRef(false)
+  useEffect(()=>{
+    gl.domElement.setAttribute('aria-label',options.manual?'Movement grid. Use arrows or WASD, Shift to run and Escape to stop.':'Movement grid. Select a portal for guided travel. Escape stops movement.')
+  },[gl,options.manual])
   useEffect(()=>{
     settings.current=options
     if(options.reduced && motion.destination) motion.move(motion.destination,true)
@@ -39,9 +42,9 @@ function Study({controls,options,status,fail,labels}:SceneProps & {labels:(HTMLB
     input.current=io
     controls.current={
       jump:()=>{if(!settings.current.reduced)motion.jump()},
-      go:i=>{io.clear();visit.current=anchors.current[i];motion.move(anchors.current[i],settings.current.reduced)},
-      cancel:()=>{io.clear();motion.cancel()},
-      reset:()=>{io.clear();motion.move(new Vector2(),true)},
+      go:i=>{io.clear();visit.current=i;motion.move(anchors.current[i],settings.current.reduced)},
+      cancel:()=>{visit.current=null;io.clear();motion.cancel()},
+      reset:()=>{visit.current=null;io.clear();motion.move(new Vector2(),settings.current.reduced)},
       gesture:g=>{io.clear();motion.pose(g)}
     }
     return ()=>{io.dispose(); controls.current=null; disposeTree(rig.root)}
@@ -49,22 +52,39 @@ function Study({controls,options,status,fail,labels}:SceneProps & {labels:(HTMLB
   useFrame((_,dt)=>{
     if(options.paused){pauseLatch.current=true;return}
     if(pauseLatch.current){dt=0;pauseLatch.current=false}
+    const seconds=opening===null?8:(performance.now()-opening)/1000
+    platform.current!.visible=seconds>=5
+    platform.current!.scale.setScalar(MathUtils.smoothstep(seconds,5,5.9))
+    gates.current!.scale.setScalar(MathUtils.smoothstep(seconds,7,7.85))
+    body.current!.scale.setScalar(MathUtils.smoothstep(seconds,2,3))
+    for(let i=2;i<rig.head.children.length;i++)rig.head.children[i].visible=seconds>=3
+    if(opening!==null&&!traced.current&&seconds>=4&&seconds<5){
+      traced.current=true
+      motion.pose('Trace')
+    }
     motion.advance(dt,options.run||!!input.current?.running(),options.reduced)
-    if(visit.current && !motion.destination){
-      if(!options.reduced && motion.position.distanceToSquared(visit.current)<.000001)
-        motion.pose(options.form==='Origin'||!options.form?'Point':'Trace')
-      visit.current=null
+    if(visit.current!==null){
+      const index=visit.current,goal=points[index]
+      if(!motion.destination){
+        visit.current=null
+        if(!motion.manual.lengthSq() && motion.position.distanceToSquared(goal)<.000001)enter(index)
+      }else if(!motion.destination.equals(goal))visit.current=null
     }
     animate(rig,motion,options.reduced,options.form)
     follow.update(camera as PerspectiveCamera,motion,size.width,size.height,dt,options.reduced)
     points.forEach((point,i)=>{
       const button=labels[i]
       if(!button)return
-      project.set(point.x,1.17*scale,point.y).project(camera)
-      const x=(project.x+1)*size.width/2,y=(1-project.y)*size.height/2-24
-      button.hidden=project.z>1||x<24||x>size.width-24||y<76||y>size.height-100||motion.position.distanceTo(point)<.7
-      const transform='translate('+Math.round(x-22)+'px, '+Math.round(y-22)+'px)'
-      if(button.style.transform!==transform) button.style.transform=transform
+      project.set(point.x,1.32*scale,point.y)
+      const radius=Math.max(34,scale*size.height/(.555*camera.position.distanceTo(project)))
+      project.project(camera)
+      const x=(project.x+1)*size.width/2,y=(1-project.y)*size.height/2
+      const hide=seconds<7||x<42||x>size.width-42||y<80||y+radius*1.82>size.height-(size.height<540?50:75)||motion.position.distanceTo(point)<.85*scale
+      if(button.hidden!==hide)button.hidden=hide
+      const transform='translate('+Math.round(x)+'px, '+Math.round(y)+'px) translate(-50%,-50%)'
+      const value=Math.round(radius)+'px'
+      if(button.style.getPropertyValue('--radius')!==value)button.style.setProperty('--radius',value)
+      if(button.style.transform!==transform)button.style.transform=transform
     })
     if(previous.current!==motion.state){
       previous.current=motion.state
@@ -74,18 +94,22 @@ function Study({controls,options,status,fail,labels}:SceneProps & {labels:(HTMLB
   return <>
     <hemisphereLight intensity={2.1}/>
     <directionalLight position={[-4,7,4]} intensity={1.7}/>
-    <Floor dark={options.form==='Engineer'} rig={rig} motion={motion} follow={follow}/>
-    {points.map((point,i)=><Landmark key={i} i={i} at={point} scale={scale} motion={motion}/>)}
-    <primitive object={rig.root}/>
+    <group ref={platform}><Floor dark={false} rig={rig} motion={motion} follow={follow}/>
+      <group ref={gates}>{points.map((point,i)=><Portal key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
+    </group>
+    <group ref={body}><primitive object={rig.root}/></group>
   </>
 }
 export default function Stage(props:SceneProps){
   const labels=useRef<(HTMLButtonElement|null)[]>([])
   return <><Canvas dpr={props.options.quality==='Low'?.75:props.options.quality==='Medium'?1:[1,1.5]} frameloop={props.options.paused?'demand':'always'} camera={{position:[0,5.8,11],fov:31}} onCreated={({camera})=>camera.lookAt(0,1.2,0)}>
-    <Study {...props} labels={labels.current}/>
+    <Origin {...props} labels={labels.current}/>
   </Canvas>
-  {marks.map((mark,i)=><button key={mark.id} className="pin" ref={el=>{labels.current[i]=el}}
+  {marks.map((mark,i)=><button key={mark.id} className="gate" hidden ref={el=>{labels.current[i]=el}}
     aria-label={'Visit '+mark.name} onClick={()=>props.controls.current?.go(i)}>
-    <span>{mark.id}</span></button>)}
+    <svg aria-hidden="true" width="42" height="42" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+      {i?<path d="M13 12l-9 8 9 8m14-16 9 8-9 8M24 6l-8 28"/>:<g transform="rotate(-45 20 20)"><path d="M20 3L9 21l5 9h12l5-9L20 3v14M13 30v5h14v-5"/><circle cx="20" cy="20" r="3"/></g>}
+    </svg>
+    <span>{mark.name} <b>↗</b><small>{mark.text}</small></span></button>)}
   </>
 }

@@ -2,7 +2,7 @@ import {chromium} from '@playwright/test'
 import assert from 'node:assert/strict'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const base=process.env.URL||'http://127.0.0.1:3014'
-const dir='docs/evidence/03'
+const dir='docs/evidence/05/foundation'
 mkdirSync(dir,{recursive:true})
 const browser=await chromium.launch({channel:'chrome'})
 try{
@@ -38,21 +38,17 @@ try{
  await page.evaluate(()=>scrollTo(0,0))
  await page.screenshot({path:dir+'/origin.png',fullPage:true})
  const js=()=>page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.endsWith('.js')).reduce((a,r)=>a+r.encodedBodySize,0))
- const before=await js()
- assert.equal(await page.locator('canvas').count(),0)
+ await page.locator('.origin[data-state="Idle"]').waitFor()
+ results.criticalJS=await js()
  await button('Settings').click()
  await page.getByLabel('Navigation').selectOption('Explore')
  await page.keyboard.press('Escape')
  assert.equal(await page.locator(':focus').getAttribute('aria-label'),'Settings')
- await button(/Launch Spatial/).click()
- await page.getByRole('status').filter({hasText:'Idle'}).waitFor()
- results.criticalJS=before
- results.afterLaunchExtraJS=await js()-before
+ assert.equal(await page.locator('canvas').count(),1)
  await page.locator('canvas').evaluate(c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
  await page.getByText('Graphics connection lost').waitFor()
- await button('Retry scene').click()
- await page.getByRole('status').filter({hasText:'Idle'}).waitFor()
- await button('Close study').click()
+ await button('Retry 3D').click()
+ await page.locator('.origin[data-state="Idle"]').waitFor()
  results.lab=await page.evaluate(()=>window.metrics)
  await page.goto(base+'/lite')
  await button(/Use lightweight/).click()
@@ -61,7 +57,7 @@ try{
  assert.equal(await page.getByLabel('Navigation').inputValue(),'Explore')
  assert.equal(await page.getByLabel('lightweight').inputValue(),'On')
  await page.keyboard.press('Escape')
- assert.equal(await button(/Launch Spatial/).count(),0)
+ assert.equal(await page.locator('canvas').count(),0)
  for(const width of [320,768,1440,1920]){
   await page.setViewportSize({width,height:900})
   for(const path of ['/','/syntax','/lite','/work/layout-study']){

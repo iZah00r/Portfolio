@@ -21,13 +21,12 @@ try{
    }
  })
  await p.goto(process.env.URL||'http://127.0.0.1:3014')
- const btn=name=>p.getByRole('button',{name,exact:true})
  const rows=[]
  for(let i=1;i<=20;i++){
-   await p.getByRole('button',{name:/Launch Spatial/}).click()
-   await p.getByRole('status').filter({hasText:'Idle'}).waitFor()
+   if(i>1)await p.getByRole('link',{name:'STROKE / SYNTAX home'}).click()
+   await p.locator('.origin[data-state="Idle"]').waitFor()
    assert.equal(await p.locator('canvas').count(),1)
-   await btn('Close study').click()
+   await p.getByRole('link',{name:/Quick Access/}).click()
 
 
    await p.locator('canvas').waitFor({state:'detached'})

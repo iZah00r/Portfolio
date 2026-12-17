@@ -43,6 +43,7 @@ export function bind(canvas:HTMLCanvasElement,camera:Camera,m:Motion,options:()=
     ray.setFromCamera(new Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),camera)
     const hit=ray.ray.intersectPlane(plane,new Vector3())
     if(!hit||options().paused)return
+    hit.clampLength(0,8)
     clear()
     canvas.focus({preventScroll:true})
     m.move(new Vector2(hit.x,hit.z),options().reduced)
