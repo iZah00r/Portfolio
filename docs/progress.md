@@ -40,3 +40,5 @@ D18 · Phase 04 character review. Three forms, new poses and reusable strokes in
 Phase 05 · Origin ready for owner review. Typecheck, production build, 16 motion/rig/camera tests and tests/origin.mjs passed in headless Chrome (including touch emulation, reduced motion, loss and retry). Screenshots in docs/evidence/05. Physical Pixel testing and approved featured content remain open.
 
 Phase 06 · STROKE ready for review. Typecheck, 16 rig/motion/camera tests, one production build and tests/stroke.mjs passed. Chrome desktop and mobile emulation evidence in docs/evidence/06. Physical phone review pending.
+
+Phase 07 · SYNTAX ready for review. Typecheck, 16 rig/motion/camera tests, one production build and tests/syntax.mjs passed. Chrome desktop and touch emulation evidence in docs/evidence/07. Physical device review pending. Browser favicon request returns 404.

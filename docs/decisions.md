@@ -39,3 +39,5 @@ D18 · Owner accepted Phase 03 and authorized Phase 04 production character deve
 D19 · Owner approved Phase 04 and authorized Phase 05. Origin is the default supported homepage. STROKE and SYNTAX continue to use their preview routes.
 
 D20 · Owner approved Phase 05 and authorized STROKE only. Offset / 01 is a sample poster for the Composition exhibition, excluded from professional work.
+
+D21 · Owner approved Phase 06 and authorized SYNTAX. The Engine exhibition uses a labeled local API simulation with no live backend.

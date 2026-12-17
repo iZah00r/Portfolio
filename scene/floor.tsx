@@ -43,7 +43,7 @@ void main(){
  shade+=.16*blob((d-vec2(.17,-.08))*vec2(1.4,2.4));
  shade+=.34*(leg(pos-leftFoot)+leg(pos-rightFoot));
  vec3 c=mix(vec3(.961,.961,.949),vec3(.973,.969,.957),paper)-shade;
- c=mix(c,vec3(.085,.088,.10)+shade*.33,dark);
+ c=mix(c,vec3(.0353,.0353,.0431)+shade*.58,dark);
  if(travel>.001){
    vec2 path=target-root;
    float along=clamp(dot(d,path)/max(.0001,dot(path,path)),0.,1.);
@@ -51,7 +51,7 @@ void main(){
    float dash=step(.45,fract(along*length(path)*5.));
    float circle=abs(length(pos-target)-.21);
    float mark=max(1.-smoothstep(.009,.025,circle),1.-smoothstep(.04,.06,length(pos-target)));
-   c=mix(c,vec3(.93,.28,.14),max(mark,dash*(1.-smoothstep(.005,.018,dist))));
+   c=mix(c,mix(vec3(.93,.28,.14),vec3(.133,.827,.933),dark),max(mark,dash*(1.-smoothstep(.005,.018,dist))));
  }
  gl_FragColor=vec4(c,1.);
 }`
