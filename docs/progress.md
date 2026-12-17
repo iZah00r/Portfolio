@@ -38,3 +38,5 @@ D17 · Phase 02 and its visual checkpoint accepted. Phase 03 foundation delivere
 D18 · Phase 04 character review. Three forms, new poses and reusable strokes integrated. 16 targeted tests, type checking, production build and Chrome control/arrival checks passed. Rig with stroke: 10,704 triangles. Owner visual review and physical Pixel validation pending.
 
 Phase 05 · Origin ready for owner review. Typecheck, production build, 16 motion/rig/camera tests and tests/origin.mjs passed in headless Chrome (including touch emulation, reduced motion, loss and retry). Screenshots in docs/evidence/05. Physical Pixel testing and approved featured content remain open.
+
+Phase 06 · STROKE ready for review. Typecheck, 16 rig/motion/camera tests, one production build and tests/stroke.mjs passed. Chrome desktop and mobile emulation evidence in docs/evidence/06. Physical phone review pending.

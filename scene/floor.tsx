@@ -21,6 +21,7 @@ uniform vec2 rightFoot;
 uniform vec2 target;
 uniform float travel;
 uniform float dark;
+uniform float paper;
 float blob(vec2 v){return exp(-dot(v,v));}
 float leg(vec2 v){return blob(v*vec2(10.,7.));}
 void main(){
@@ -32,6 +33,7 @@ void main(){
  float crossmark=1.-smoothstep(.25,.95,min(line.x,line.y));
  float crosshair=crossmark*(1.-smoothstep(3.,4.,max(line.x,line.y)));
  float shade=fade*(thin*.094+crosshair*.19);
+ shade*=1.-.7*paper;
  float r=length(pos);
  shade*=.35+.65*smoothstep(1.31,1.33,r);
  shade+=.22*(1.-smoothstep(.001,.012,abs(r-1.32)));
@@ -40,7 +42,7 @@ void main(){
  vec2 d=pos-root;
  shade+=.16*blob((d-vec2(.17,-.08))*vec2(1.4,2.4));
  shade+=.34*(leg(pos-leftFoot)+leg(pos-rightFoot));
- vec3 c=vec3(.961,.961,.949)-shade;
+ vec3 c=mix(vec3(.961,.961,.949),vec3(.973,.969,.957),paper)-shade;
  c=mix(c,vec3(.085,.088,.10)+shade*.33,dark);
  if(travel>.001){
    vec2 path=target-root;
@@ -53,15 +55,15 @@ void main(){
  }
  gl_FragColor=vec4(c,1.);
 }`
-export function Floor({rig,motion,follow,dark}:{dark:boolean,rig:Rig,motion:Motion,follow:Follow}){
+export function Floor({rig,motion,follow,dark,paper=false}:{paper?:boolean,dark:boolean,rig:Rig,motion:Motion,follow:Follow}){
   const plane=useRef<T.Mesh>(null)
   const shader=useRef<T.ShaderMaterial>(null)
   const p=useMemo(()=>new T.Vector3(),[])
   const uniforms=useMemo(()=>({
     focus:{value:follow.focus},root:{value:motion.position},
     leftFoot:{value:new T.Vector2()},rightFoot:{value:new T.Vector2()},
-    target:{value:new T.Vector2()},travel:{value:0},dark:{value:0}
-  }),[follow,motion])
+    target:{value:new T.Vector2()},travel:{value:0},paper:{value:Number(paper)},dark:{value:0}
+  }),[follow,motion,paper])
   useFrame(()=>{
     plane.current!.position.set(follow.focus.x,0,follow.focus.y)
     for(const [i,foot] of [uniforms.leftFoot,uniforms.rightFoot].entries()){

@@ -2,6 +2,9 @@
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {useMemo,useEffect,useRef,useState} from 'react'
 import {Floor} from './floor'
+import {studios} from '../foundation/design'
+import {Core,Studio} from './studio'
+import {studiosLayout} from './studios'
 import {Portal} from './portal'
 import {Follow,landmarks} from './camera'
 import {marks,type SceneProps} from '../app/model'
@@ -13,15 +16,23 @@ import {useMonitor} from './monitor'
 import {bind} from './input'
 import {disposeTree} from './geometry'
 
-function Origin({controls,options,status,fail,labels,opening,enter}:SceneProps & {labels:(HTMLButtonElement|null)[]}){
+function World({design,controls,options,status,fail,labels,opening,enter}:SceneProps & {labels:(HTMLButtonElement|null)[]}){
   const [rig]=useState(makeRig)
   const [motion]=useState(()=>new Motion())
   const {gl,camera,size}=useThree()
   const [follow]=useState(()=>new Follow())
   const [project]=useState(()=>new Vector3())
-  const {points,scale}=useMemo(()=>landmarks(size.width,size.height),[size.width,size.height])
-  const anchors=useRef(points)
-  useEffect(()=>{anchors.current=points},[points])
+  const creative=!!design
+  const {points,scale,stops}=useMemo(()=>{
+    if(creative)return studiosLayout(size.width,size.height)
+    const layout=landmarks(size.width,size.height)
+    return {...layout,stops:layout.points}
+  },[creative,size.width,size.height])
+  const anchors=useRef(stops)
+  useEffect(()=>{
+    anchors.current=stops
+    if(creative&&visit.current!==null)motion.move(stops[visit.current],settings.current.reduced)
+  },[stops,creative,motion])
   useMonitor(motion,fail,options.paused,options.quality)
   const settings=useRef(options)
   const input=useRef<ReturnType<typeof bind>|null>(null)
@@ -31,7 +42,7 @@ function Origin({controls,options,status,fail,labels,opening,enter}:SceneProps &
   const platform=useRef<Group>(null),gates=useRef<Group>(null),body=useRef<Group>(null)
   const traced=useRef(false)
   useEffect(()=>{
-    gl.domElement.setAttribute('aria-label',options.manual?'Movement grid. Use arrows or WASD, Shift to run and Escape to stop.':'Movement grid. Select a portal for guided travel. Escape stops movement.')
+    gl.domElement.setAttribute('aria-label',options.manual?'Movement grid. Use arrows or WASD, Shift to run and Escape to stop.':'Movement grid. Select a destination for guided travel. Escape stops movement.')
   },[gl,options.manual])
   useEffect(()=>{
     settings.current=options
@@ -52,34 +63,43 @@ function Origin({controls,options,status,fail,labels,opening,enter}:SceneProps &
   useFrame((_,dt)=>{
     if(options.paused){pauseLatch.current=true;return}
     if(pauseLatch.current){dt=0;pauseLatch.current=false}
-    const seconds=opening===null?8:(performance.now()-opening)/1000
+    const elapsed=opening===null?8:(performance.now()-opening)/1000
+    const seconds=creative?8:elapsed
     platform.current!.visible=seconds>=5
     platform.current!.scale.setScalar(MathUtils.smoothstep(seconds,5,5.9))
-    gates.current!.scale.setScalar(MathUtils.smoothstep(seconds,7,7.85))
+    gates.current!.scale.setScalar(creative?MathUtils.smoothstep(elapsed,.12,1.4):MathUtils.smoothstep(seconds,7,7.85))
     body.current!.scale.setScalar(MathUtils.smoothstep(seconds,2,3))
+    if(design&&design.active>=0&&points[design.active].x<0&&motion.action==='Trace')rig.root.scale.x=-1
+    else rig.root.scale.x=1
     for(let i=2;i<rig.head.children.length;i++)rig.head.children[i].visible=seconds>=3
-    if(opening!==null&&!traced.current&&seconds>=4&&seconds<5){
+    if(opening!==null&&!traced.current&&(creative?elapsed>=0&&elapsed<1.4:seconds>=4&&seconds<5)){
       traced.current=true
       motion.pose('Trace')
     }
     motion.advance(dt,options.run||!!input.current?.running(),options.reduced)
     if(visit.current!==null){
-      const index=visit.current,goal=points[index]
+      const index=visit.current,goal=stops[index]
       if(!motion.destination){
         visit.current=null
         if(!motion.manual.lengthSq() && motion.position.distanceToSquared(goal)<.000001)enter(index)
       }else if(!motion.destination.equals(goal))visit.current=null
+    }
+    if(design&&design.active>=0){
+      const stop=stops[design.active]
+      if(motion.destination||motion.manual.lengthSq()||motion.position.distanceToSquared(stop)>.00001)enter(-1)
     }
     animate(rig,motion,options.reduced,options.form)
     follow.update(camera as PerspectiveCamera,motion,size.width,size.height,dt,options.reduced)
     points.forEach((point,i)=>{
       const button=labels[i]
       if(!button)return
-      project.set(point.x,1.32*scale,point.y)
-      const radius=Math.max(34,scale*size.height/(.555*camera.position.distanceTo(project)))
+      project.set(point.x,(creative?1.12:1.32)*scale,point.y)
+      const radius=Math.max(creative?23:34,scale*size.height/(.555*camera.position.distanceTo(project)))
       project.project(camera)
       const x=(project.x+1)*size.width/2,y=(1-project.y)*size.height/2
-      const hide=seconds<7||x<42||x>size.width-42||y<80||y+radius*1.82>size.height-(size.height<540?50:75)||motion.position.distanceTo(point)<.85*scale
+      const hide=creative?
+        elapsed<1.15||design.active>=0||x<40||x>size.width-40||y<80||y+radius>size.height-62||motion.position.distanceTo(point)<.9*scale:
+        seconds<7||x<42||x>size.width-42||y<80||y+radius*1.82>size.height-(size.height<540?50:75)||motion.position.distanceTo(point)<.85*scale
       if(button.hidden!==hide)button.hidden=hide
       const transform='translate('+Math.round(x)+'px, '+Math.round(y)+'px) translate(-50%,-50%)'
       const value=Math.round(radius)+'px'
@@ -94,8 +114,8 @@ function Origin({controls,options,status,fail,labels,opening,enter}:SceneProps &
   return <>
     <hemisphereLight intensity={2.1}/>
     <directionalLight position={[-4,7,4]} intensity={1.7}/>
-    <group ref={platform}><Floor dark={false} rig={rig} motion={motion} follow={follow}/>
-      <group ref={gates}>{points.map((point,i)=><Portal key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
+    <group ref={platform}><Floor paper={creative} dark={false} rig={rig} motion={motion} follow={follow}/>
+      <group ref={gates}>{creative&&<Core/>}{points.map((point,i)=>design?<Studio key={i} index={i} point={point} scale={scale} motion={motion} finished={design.finished[i]} active={design.active} reduced={options.reduced}/>:<Portal key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
     </group>
     <group ref={body}><primitive object={rig.root}/></group>
   </>
@@ -103,9 +123,11 @@ function Origin({controls,options,status,fail,labels,opening,enter}:SceneProps &
 export default function Stage(props:SceneProps){
   const labels=useRef<(HTMLButtonElement|null)[]>([])
   return <><Canvas dpr={props.options.quality==='Low'?.75:props.options.quality==='Medium'?1:[1,1.5]} frameloop={props.options.paused?'demand':'always'} camera={{position:[0,5.8,11],fov:31}} onCreated={({camera})=>camera.lookAt(0,1.2,0)}>
-    <Origin {...props} labels={labels.current}/>
+    <World {...props} labels={labels.current}/>
   </Canvas>
-  {marks.map((mark,i)=><button key={mark.id} className="gate" hidden ref={el=>{labels.current[i]=el}}
+  {props.design?studios.map((studio,i)=><button key={studio.name} className="gate zone" hidden ref={el=>{labels.current[i]=el}}
+    aria-label={'Visit '+studio.name} onClick={()=>props.controls.current?.go(i)}>
+    <span><small>0{i+1}</small>{studio.name}{props.design?.finished[i]?' ✓':''}</span></button>):marks.map((mark,i)=><button key={mark.id} className="gate" hidden ref={el=>{labels.current[i]=el}}
     aria-label={'Visit '+mark.name} onClick={()=>props.controls.current?.go(i)}>
     <svg aria-hidden="true" width="42" height="42" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
       {i?<path d="M13 12l-9 8 9 8m14-16 9 8-9 8M24 6l-8 28"/>:<g transform="rotate(-45 20 20)"><path d="M20 3L9 21l5 9h12l5-9L20 3v14M13 30v5h14v-5"/><circle cx="20" cy="20" r="3"/></g>}

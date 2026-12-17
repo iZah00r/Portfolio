@@ -6,12 +6,23 @@ import {useState,useRef,useEffect} from 'react'
 import {marks,type Controls} from '../app/model'
 import {Boundary} from '../app/boundary'
 import {useSettings} from './settings'
+import {studios,sample} from './design'
 import './origin.css'
+import './stroke.css'
 
 const Stage=dynamic(()=>import('../scene/stage'),{ssr:false})
-export function Preview({children}:{children:React.ReactNode}){
+export function Preview({children,design=false}:{children:React.ReactNode,design?:boolean}){
  const {prefs,ready}=useSettings()
  const router=useRouter()
+ const [active,select]=useState(-1)
+ const [finished,finish]=useState(()=>studios.map(()=>false))
+ const exhibition=useRef<HTMLDialogElement>(null)
+ function center(){select(-1);controls.current?.reset()}
+ function touch(){
+   if(!reduced)controls.current?.gesture('Trace')
+   finish(old=>old.map((value,i)=>i===active?!value:value))
+ }
+ const title=design?'STROKE':'Origin'
  const [error,fail]=useState(''),[state,status]=useState('Loading')
  const [hidden,setHidden]=useState(false),[system,setSystem]=useState(false)
  const [opening,start]=useState<number|null>(null)
@@ -31,46 +42,83 @@ export function Preview({children}:{children:React.ReactNode}){
    const probe=document.createElement('canvas').getContext('webgl2')
    if(!probe){fail('WebGL unavailable');return}
    probe.getExtension('WEBGL_lose_context')?.loseContext()
-   try{if(!localStorage.getItem('origin.seen')){
+   if(!design)try{if(!localStorage.getItem('origin.seen')){
      start(performance.now())
      localStorage.setItem('origin.seen','1')
    }}catch{}
    status('Loading')
    const timer=setTimeout(()=>{if(!controls.current)fail('Scene loading timed out')},15000)
    return ()=>clearTimeout(timer)
- },[permitted,error])
+ },[permitted,error,design])
+ const expanded=useRef(false)
+ useEffect(()=>{
+   if(design&&state!=='Loading'&&!expanded.current){
+     expanded.current=true
+     if(!reduced)start(performance.now())
+   }
+ },[design,state,reduced])
  useEffect(()=>{
    if(opening===null)return
    if(reduced||!permitted||error){start(null);return}
    const skip=()=>start(null)
-   const timer=setTimeout(skip,Math.max(0,opening+8000-performance.now()))
+   const timer=setTimeout(skip,Math.max(0,opening+(design?1550:8000)-performance.now()))
    window.addEventListener('pointerdown',skip,true)
    window.addEventListener('keydown',skip,true)
    return ()=>{clearTimeout(timer);window.removeEventListener('pointerdown',skip,true);window.removeEventListener('keydown',skip,true)}
- },[opening,reduced,permitted,error])
+ },[opening,reduced,permitted,error,design])
  if(!permitted||error)return <div className={ready?'':'origin-pending'}>
    {error&&<aside role="status">{error}. Lightweight view. <button onClick={()=>fail('')}>Retry 3D</button></aside>}{children}</div>
  const intro=opening!==null&&!reduced
+ const assembling=design&&!reduced&&!expanded.current&&state==='Loading'
  const moving=['Running','Walking','Turning','Stopping'].includes(state)
- return <section className={'origin'+(intro?' opening':'')} aria-label="Origin" data-state={state}>
-   <Boundary fail={fail}><Stage controls={controls} status={status} fail={fail} opening={intro?opening:null}
-     enter={i=>router.push('/'+marks[i].id)}
-     options={{form:'Origin',run:false,reduced,paused:hidden,quality:prefs.quality,manual:prefs.mode==='Explore'}}/></Boundary>
-   {intro&&<><i className="seed"/><button className="bypass" onClick={()=>start(null)}>Skip intro →</button></>}
-   <div className="identity"><h1>Zahoor Ullah</h1><p>Creative Developer <span>&amp;</span> Software Engineer</p></div>
-   <div className="location"><i/> Origin</div>
-   <nav className="dock" aria-label="Origin controls">
-     <button onClick={()=>{controls.current?.cancel();worlds.current?.showModal()}}><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>Worlds</button>
-     <button disabled={state==='Loading'} aria-label="Return Z to center" title="Return to center" onClick={()=>controls.current?.reset()}>◎</button>
-     {moving?<button className="hint" onClick={()=>controls.current?.cancel()}>Stop movement ×</button>:prefs.hints==='On'&&<span className="hint">{state==='Loading'?'Opening Origin…':prefs.mode==='Explore'?'Focus the grid · WASD or arrow keys to move':'Tap to move · Select a portal to enter'}</span>}
+ return <section className={'origin'+(design?' design-world'+(intro?' expanding':''):intro?' opening':'')} aria-label={title} data-state={state}>
+   <Boundary fail={fail}><Stage controls={controls} status={status} fail={fail} opening={assembling?Infinity:intro?opening:null}
+     design={design?{active,finished}:undefined}
+     enter={design?select:i=>router.push('/'+marks[i].id)}
+     options={{form:design?'Creator':'Origin',run:false,reduced,paused:hidden,quality:prefs.quality,manual:prefs.mode==='Explore'}}/></Boundary>
+   {intro&&!design&&<><i className="seed"/><button className="bypass" onClick={()=>start(null)}>Skip intro →</button></>}
+   {design?<><div className="studio-heading" aria-live="polite">
+    <h1>{active<0?'STROKE':studios[active].name}<span aria-hidden="true">.</span></h1>
+    {active<0?<p>Creative Core</p>:<p>{studios[active].text}</p>}
+   </div>
+   {active>=0&&<div className="studio-tools">
+     <button onClick={center}>← Core</button>
+     <button aria-pressed={finished[active]} onClick={touch}>{finished[active]?'Undo touch':"Creator’s Touch"}</button>
+     {active===2&&<button onClick={()=>exhibition.current?.showModal()}>View sample ↗</button>}
+   </div>}
+   <dialog ref={exhibition} aria-label="Sample exhibition">
+     <small>Composition · Sample exhibition</small>
+     <h2>{sample.title}</h2>
+     <svg viewBox="0 0 128 170" height="260" role="img" aria-label={sample.description}>
+       <rect width="128" height="170" fill="#fffdf6"/>
+       {Array.from({length:9},(_,i)=><rect key={i} x={12+i*12} y="12" width="6.8" height="138" fill="#6548f5"/>)}
+       <circle cx="48" cy="64" r="48" fill="#ff5436"/><circle cx="106" cy="140" r="18" fill="#f5cd47"/>
+     </svg>
+     <p>{sample.description}</p>
+     <form method="dialog"><button>Close exhibition</button></form>
+   </dialog></>:<div className="identity"><h1>Zahoor Ullah</h1><p>Creative Developer <span>&amp;</span> Software Engineer</p></div>}
+   <div className="location"><i/> {design?'Design World':'Origin'}</div>
+   <nav className="dock" aria-label={title+' controls'}>
+     <button onClick={()=>{controls.current?.cancel();worlds.current?.showModal()}}><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>{design?'Zones':'Worlds'}</button>
+     <button disabled={state==='Loading'} aria-label="Return Z to center" title="Return to center" onClick={center}>◎</button>
+     {moving?<button className="hint" onClick={()=>controls.current?.cancel()}>Stop movement ×</button>:prefs.hints==='On'&&active<0&&<span className="hint">{state==='Loading'?'Opening '+title+'…':prefs.mode==='Explore'?'Focus the grid · WASD or arrow keys to move':design?'Tap to move · Select a zone':'Tap to move · Select a portal to enter'}</span>}
      <Link href="/lite">Quick Access <span>↗</span></Link>
    </nav>
-   <dialog ref={worlds} aria-label="Choose a world">
+   {design?<dialog ref={worlds} aria-label="Choose a zone">
+    <h2>Creative Core</h2>
+    <form method="dialog">
+     {studios.map((s,i)=><button key={s.name} disabled={state==='Loading'} onClick={()=>{select(-1);controls.current?.go(i)}}>0{i+1}　{s.name} →</button>)}
+     <button onClick={()=>{worlds.current?.close();exhibition.current?.showModal()}} type="button">Sample exhibition ↗</button>
+     <button onClick={center}>Return to core</button>
+     <Link className="textlink" href="/">← Origin</Link>
+     <button>Close</button>
+    </form>
+   </dialog>:<dialog ref={worlds} aria-label="Choose a world">
     <h2>Choose a world</h2>
-    <form method="dialog"><button onClick={()=>controls.current?.reset()}>Origin · Center</button>
+    <form method="dialog"><button onClick={center}>Origin · Center</button>
     {marks.map((m,i)=><button key={m.id} disabled={state==='Loading'} onClick={()=>controls.current?.go(i)}>{m.name} · {m.text} →</button>)}</form>
     <nav><Link href="/about">About</Link><Link href="/resume">Resume</Link><Link href="/contact">Contact</Link></nav>
     <form method="dialog"><button>Close</button></form>
-   </dialog>
+   </dialog>}
  </section>
 }

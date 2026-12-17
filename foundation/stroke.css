@@ -1,0 +1,33 @@
+body:has(.design-world){--origin:#f8f7f4}
+.studio-heading,.studio-tools{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+.studio-heading{top:11%;pointer-events:none}
+.design-world[data-state=Loading] .studio-heading{visibility:hidden}
+.studio-heading h1{font:650 min(8.3dvh,10vw)/1 Space;letter-spacing:-.082em;margin:0}
+.studio-heading h1 span{color:var(--violet)}
+.studio-heading p{font:500 12px Jet;letter-spacing:.04em;margin:10px auto;width:max-content;max-width:86vw}
+.gate.zone{width:calc(var(--radius)*2);height:calc(var(--radius)*2)}
+.zone span{top:106%;background:#f8f7f4e6;border-radius:15px;padding:5px 10px;font:600 clamp(13px,1.85dvh,20px) Space;letter-spacing:-.035em}
+.zone small{display:inline;color:#593ad6;font:500 .72em Jet;margin-right:6px}
+.zone:hover span,.zone:focus-visible span{background:var(--ink);color:white}
+.zone:hover small,.zone:focus-visible small{color:#cfc3ff}
+.studio-tools{display:flex;gap:6px;bottom:14%;white-space:nowrap}
+.studio-tools button{font:500 14px Inter;border-radius:28px}
+.studio-tools button[aria-pressed]{background:#5737db;color:white;border:none}
+.design-world dialog svg{display:block;margin:auto;box-shadow:0 6px 22px #201e2922}
+.expanding .studio-heading{animation:arrive .7s .42s both}
+.expanding .zone{animation:appear .32s 1.1s both}
+@media(max-width:700px){
+ .studio-heading{top:10%}
+ .studio-heading h1{font-size:min(7dvh,11vw)}
+ .studio-heading p{font-size:11px;margin-top:4px}
+ .zone span{padding:3px 5px;font-size:12px}
+ .zone small{display:none}
+ .studio-tools button{font-size:12px;padding:6px 9px}
+}
+@media(max-height:540px){
+ .studio-heading{top:15%}
+ .studio-heading h1{font-size:6dvh}
+ .studio-heading p{font-size:10px;margin-top:2px}
+ .studio-tools{bottom:4px}
+ .zone span{top:95%;font-size:12px}
+}

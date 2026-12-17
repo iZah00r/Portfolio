@@ -37,3 +37,5 @@ D17 · The owner accepted Phase 02 and its visual checkpoint and explicitly auth
 D18 · Owner accepted Phase 03 and authorized Phase 04 production character development using the Spatial Z rig and existing scene.
 
 D19 · Owner approved Phase 04 and authorized Phase 05. Origin is the default supported homepage. STROKE and SYNTAX continue to use their preview routes.
+
+D20 · Owner approved Phase 05 and authorized STROKE only. Offset / 01 is a sample poster for the Composition exhibition, excluded from professional work.
