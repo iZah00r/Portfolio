@@ -71,3 +71,32 @@ test('planted foot is stable during steady forward walking and running',()=>{
    expect(samples).toBeGreaterThan(30)
  }
 })
+test('jump follows a continuous arc through landing',()=>{
+ const m=new Motion(), states=new Set<string>()
+ m.jump()
+ let peak=0
+ for(let i=0;i<120;i++){m.advance(1/120);states.add(m.state);peak=Math.max(peak,m.height)}
+ expect(peak).toBeCloseTo(.62,2)
+ expect([...states]).toEqual(['Jumping','Landing','Idle'])
+ expect(m.height).toBe(0)
+})
+test('seated pose holds until input and a line retracts on interruption',()=>{
+ const m=new Motion(),rig=makeRig()
+ m.pose('Sit')
+ for(let i=0;i<120;i++)m.advance(1/60)
+ expect(m.state).toBe('Sitting')
+ expect(m.seated).toBeGreaterThan(.99)
+ m.pose('Sit')
+ expect(m.state).toBe('Idle')
+ for(const form of ['Origin','Creator','Engineer'] as const){
+   rig.setForm(form)
+   m.pose('Trace')
+   for(let i=0;i<60;i++)m.advance(1/60)
+   animate(rig,m,false,form)
+   expect(rig.line.visible).toBe(true)
+   m.move(new Vector2(2,1))
+   for(let i=0;i<20;i++)m.advance(1/60)
+   animate(rig,m,false,form)
+   expect(rig.line.visible).toBe(false)
+ }
+})

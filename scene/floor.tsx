@@ -20,6 +20,7 @@ uniform vec2 leftFoot;
 uniform vec2 rightFoot;
 uniform vec2 target;
 uniform float travel;
+uniform float dark;
 float blob(vec2 v){return exp(-dot(v,v));}
 float leg(vec2 v){return blob(v*vec2(10.,7.));}
 void main(){
@@ -35,6 +36,7 @@ void main(){
  shade+=.16*blob((d-vec2(.17,-.08))*vec2(1.4,2.4));
  shade+=.34*(leg(pos-leftFoot)+leg(pos-rightFoot));
  vec3 c=vec3(.961,.961,.949)-shade;
+ c=mix(c,vec3(.085,.088,.10)+shade*.33,dark);
  if(travel>.001){
    vec2 path=target-root;
    float along=clamp(dot(d,path)/max(.0001,dot(path,path)),0.,1.);
@@ -46,14 +48,14 @@ void main(){
  }
  gl_FragColor=vec4(c,1.);
 }`
-export function Floor({rig,motion,follow}:{rig:Rig,motion:Motion,follow:Follow}){
+export function Floor({rig,motion,follow,dark}:{dark:boolean,rig:Rig,motion:Motion,follow:Follow}){
   const plane=useRef<T.Mesh>(null)
   const shader=useRef<T.ShaderMaterial>(null)
   const p=useMemo(()=>new T.Vector3(),[])
   const uniforms=useMemo(()=>({
     focus:{value:follow.focus},root:{value:motion.position},
     leftFoot:{value:new T.Vector2()},rightFoot:{value:new T.Vector2()},
-    target:{value:new T.Vector2()},travel:{value:0}
+    target:{value:new T.Vector2()},travel:{value:0},dark:{value:0}
   }),[follow,motion])
   useFrame(()=>{
     plane.current!.position.set(follow.focus.x,0,follow.focus.y)
@@ -61,6 +63,7 @@ export function Floor({rig,motion,follow}:{rig:Rig,motion:Motion,follow:Follow})
       rig.root.localToWorld(p.copy(rig.limbs[i].foot))
       foot.value.set(p.x,p.z)
     }
+    shader.current!.uniforms.dark.value=dark?1:0
     shader.current!.uniforms.travel.value=motion.destination?1:0
     if(motion.destination) uniforms.target.value.copy(motion.destination)
   })

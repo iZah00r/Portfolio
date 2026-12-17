@@ -21,9 +21,25 @@ export function makeRig(){
     head.position.copy(neck)
     head.position.y+=.279
   }
+  // One connected stroke, shared by drawing, pointing and connecting.
+  const line=new Group()
+  root.add(line)
+  const strokes=Array.from({length:4},()=>parts.segment(line,.012,parts.accent))
+  const knots=Array.from({length:5},()=>new V())
+  function trace(from:V,to:V,amount:number,curve:number){
+    line.visible=amount>.001
+    if(!line.visible)return
+    knots.forEach((k,i)=>{
+      const u=i/4*amount
+      k.lerpVectors(from,to,u)
+      k.y+=Math.sin(Math.PI*u)*curve
+      if(i)strokes[i-1](knots[i-1],k)
+    })
+  }
+  line.visible=false
   update()
   root.rotation.y=.28
   head.rotation.x=-.22
-  return {root,head,limbs,pelvis,neck,update}
+  return {root,head,limbs,pelvis,neck,update,trace,setForm:parts.setForm,line,tip:new V()}
 }
 export type Rig=ReturnType<typeof makeRig>

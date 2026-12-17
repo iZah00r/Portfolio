@@ -26,6 +26,8 @@ function Study({controls,options,status,fail,labels}:SceneProps & {labels:(HTMLB
   useMonitor(motion,fail,options.paused,options.quality)
   const settings=useRef(options)
   const input=useRef<ReturnType<typeof bind>|null>(null)
+  useEffect(()=>rig.setForm(options.form??'Origin'),[rig,options.form])
+  const visit=useRef<Vector2|null>(null)
   const previous=useRef('')
   const pauseLatch=useRef(false)
   useEffect(()=>{
@@ -36,7 +38,8 @@ function Study({controls,options,status,fail,labels}:SceneProps & {labels:(HTMLB
     const io=bind(gl.domElement,camera,motion,()=>settings.current)
     input.current=io
     controls.current={
-      go:i=>{io.clear();motion.move(anchors.current[i],settings.current.reduced)},
+      jump:()=>{if(!settings.current.reduced)motion.jump()},
+      go:i=>{io.clear();visit.current=anchors.current[i];motion.move(anchors.current[i],settings.current.reduced)},
       cancel:()=>{io.clear();motion.cancel()},
       reset:()=>{io.clear();motion.move(new Vector2(),true)},
       gesture:g=>{io.clear();motion.pose(g)}
@@ -47,7 +50,12 @@ function Study({controls,options,status,fail,labels}:SceneProps & {labels:(HTMLB
     if(options.paused){pauseLatch.current=true;return}
     if(pauseLatch.current){dt=0;pauseLatch.current=false}
     motion.advance(dt,options.run||!!input.current?.running(),options.reduced)
-    animate(rig,motion,options.reduced)
+    if(visit.current && !motion.destination){
+      if(!options.reduced && motion.position.distanceToSquared(visit.current)<.000001)
+        motion.pose(options.form==='Origin'||!options.form?'Point':'Trace')
+      visit.current=null
+    }
+    animate(rig,motion,options.reduced,options.form)
     follow.update(camera as PerspectiveCamera,motion,size.width,size.height,dt,options.reduced)
     points.forEach((point,i)=>{
       const button=labels[i]
@@ -66,7 +74,7 @@ function Study({controls,options,status,fail,labels}:SceneProps & {labels:(HTMLB
   return <>
     <hemisphereLight intensity={2.1}/>
     <directionalLight position={[-4,7,4]} intensity={1.7}/>
-    <Floor rig={rig} motion={motion} follow={follow}/>
+    <Floor dark={options.form==='Engineer'} rig={rig} motion={motion} follow={follow}/>
     {points.map((point,i)=><Landmark key={i} i={i} at={point} scale={scale} motion={motion}/>)}
     <primitive object={rig.root}/>
   </>

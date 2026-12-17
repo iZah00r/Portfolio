@@ -1,46 +1,68 @@
 import {MathUtils} from 'three'
+import type {Form} from '../app/model'
 import type {Rig} from './rig'
 import type {Motion} from './controller'
 
 const {smoothstep,lerp}=MathUtils
 const {sin,cos,PI}=Math
-export function animate(rig:Rig,m:Motion,reduced:boolean){
+export function animate(rig:Rig,m:Motion,reduced:boolean,form:Form='Origin'){
   const t=reduced?0:m.age
   const weight=reduced?0:smoothstep(m.speed,0,1.35)
   const sprint=smoothstep(m.speed,1.8,3.55)
-  const breath=sin(t*2.35)*(1-weight)
+  const breath=(sin(t*1.75)+.24*sin(t*3.5))*(1-weight)
   const bounce=weight*(.035+.04*sprint)*-cos(m.phase*4*PI)
   const envelope=(time:number)=>smoothstep(time,0,.44)*(1-smoothstep(time,1.08,1.55))
   const releasing=m.release>0 && !reduced
-  const adjust=(releasing?m.released:m.action)==='Adjust'
+  const action=releasing?m.released:m.action
+  const adjust=action==='Adjust'
   const gesture=releasing?m.release*envelope(m.releasedTime):m.action?(reduced?1:envelope(m.elapsed)):0
   const tilt=adjust?gesture:0
-  rig.root.position.set(m.position.x,0,m.position.y)
+  const sit=m.seated
+  const tuck=reduced?0:m.height*.32
+  const drop=sit*.78+m.compression+tuck*.35
+  rig.root.position.set(m.position.x,reduced?0:m.height,m.position.y)
   rig.root.rotation.y=m.yaw
-  rig.pelvis.y=1.005+bounce
-  rig.neck.set(.014*breath,1.885+bounce+.014*breath-.05*tilt,.08*weight+.14*sprint*weight)
+  rig.pelvis.y=1.035+bounce-drop
+  rig.neck.set((form==='Creator'?.026:.014)*breath-.085*m.turnLean,1.93-drop+bounce+.014*breath-.05*tilt,.08*weight+.14*sprint*weight)
   rig.head.rotation.set(-.245+tilt*.08+.025*breath,.03*sin(t*1.05)*(1-weight),-.036+.026*breath+.08*tilt)
   for(const {side:s,shoulder,elbow,hand,knee,foot} of rig.limbs){
     const f=(m.phase+(s===1?.5:0))%1
     const stride=.38+sprint*.21
     // Stance moves backwards at ground speed. Swing clears the floor.
     const reach=(f<.5?1-4*f:-cos((f-.5)*2*PI))*stride*weight
-    const lift=f<.5?0:sin((f-.5)*2*PI)*(.22+.23*sprint)*weight
+    const lift=f<.5?0:sin((f-.5)*2*PI)**2*(.22+.23*sprint)*weight
     foot.set(s*(.255-.155*weight),.039+lift,reach)
     knee.set(s*(.136-.054*weight),.53+lift*.57+bounce*.4,.028+reach*.49+lift*.85+.065*weight)
+    foot.y+=tuck
+    foot.z+=sit*.60
+    knee.y+=sit*.01-m.compression*.48+tuck*.6
+    knee.z+=sit*.43+m.compression*1.2+tuck*.75
     shoulder.copy(rig.neck).lerp(rig.pelvis,.26)
+    shoulder.x+=s*.048
     const swing=cos(f*2*PI)*weight
     elbow.set(s*(.26-.11*weight),shoulder.y-.302+.06*sprint*weight,shoulder.z-.05-.24*swing)
     hand.set(s*(.34-.17*weight+.012*breath),shoulder.y-.65+.12*swing*swing+.2*sprint*weight,shoulder.z+.016-.5*swing+.18*sprint*weight)
-    if(s===1 && gesture){
+    if(s===1 && gesture && (adjust||action==='Wave')){
       const wave=reduced?0:sin(m.elapsed*16)
       elbow.x=lerp(elbow.x,adjust?.49:.52,gesture)
       elbow.y=lerp(elbow.y,adjust?1.68:1.83,gesture)
       elbow.z=lerp(elbow.z,.25,gesture)
       hand.x=lerp(hand.x,adjust?.283:.59+.13*wave,gesture)
-      hand.y=lerp(hand.y,adjust?2.15+.025*sin(reduced?0:m.elapsed*10):2.25,gesture)
+      hand.y=lerp(hand.y,adjust?2.20+.025*sin(reduced?0:m.elapsed*10):2.25,gesture)
       hand.z=lerp(hand.z,adjust?.35:.25,gesture)
     }
+    if(s===1 && gesture && (action==='Point'||action==='Reach'||action==='Trace')){
+      const reach=action==='Point'?.70:.87
+      hand.x=lerp(hand.x,.45,gesture)
+      hand.y=lerp(hand.y,shoulder.y+.10,gesture)
+      hand.z=lerp(hand.z,reach,gesture)
+      elbow.x=lerp(elbow.x,.29,gesture)
+      elbow.y=lerp(elbow.y,shoulder.y-.10,gesture)
+      elbow.z=lerp(elbow.z,reach*.48,gesture)
+    }
   }
+  const hand=rig.limbs[1].hand
+  rig.tip.set(hand.x+.55,hand.y+.15,hand.z+.8)
+  rig.trace(hand,rig.tip,action==='Trace'?gesture:0,form==='Creator'?.32:0)
   rig.update()
 }

@@ -1,20 +1,31 @@
 import * as T from 'three'
+import type {Form} from '../app/model'
 
-export const radius=.317, frameRadius=.122
+export const radius=.31, frameRadius=.126
 // Axial scaling affects the shaft only. Shared hemispherical ends stay round.
 export function geometry() {
   const ink=new T.MeshStandardMaterial({color:0x141414,roughness:1})
   const white=new T.MeshBasicMaterial({toneMapped:false,color:0xf9f9f6})
   const outline=new T.MeshBasicMaterial({color:0x121212,side:T.BackSide})
   const lens=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.09,depthWrite:false})
+  const joint=ink.clone()
+  const accent=ink.clone()
+  function setForm(form:Form){
+    const engineer=form==='Engineer'
+    ink.color.set(engineer?0xf4f4f5:0x181818)
+    joint.color.set(engineer?0x83d6de:0x181818)
+    white.color.set(engineer?0x18181b:0xf9f9f6)
+    outline.color.set(engineer?0xf4f4f5:0x121212)
+    accent.color.set(form==='Creator'?0x6548f5:engineer?0x22d3ee:0x262626)
+  }
   const shaft=new T.CylinderGeometry(1,1,1,12,1,true)
   const ball=new T.SphereGeometry(1,12,8)
   const sphere=new T.SphereGeometry(1,36,24)
-  const ring=new T.TorusGeometry(frameRadius,.014,8,48)
+  const ring=new T.TorusGeometry(frameRadius,.0115,8,48)
   const glass=new T.CircleGeometry(frameRadius,48)
-  function segment(parent:T.Object3D,r=.032) {
-    const tube=new T.Mesh(shaft,ink)
-    const start=new T.Mesh(ball,ink), end=new T.Mesh(ball,ink)
+  function segment(parent:T.Object3D,r=.029,material=ink) {
+    const tube=new T.Mesh(shaft,material)
+    const start=new T.Mesh(ball,material===accent?accent:joint), end=new T.Mesh(ball,material===accent?accent:joint)
     start.scale.setScalar(r)
     end.scale.setScalar(r)
     parent.add(tube,start,end)
@@ -45,7 +56,7 @@ export function geometry() {
     segment(pivot,.012)(new T.Vector3(-.03,0,.351),new T.Vector3(.03,0,.351))
     return pivot
   }
-  return {segment,head}
+  return {segment,head,setForm,accent}
 }
 export function disposeTree(group:T.Object3D){
   const resources=new Set<T.Material|T.BufferGeometry>()

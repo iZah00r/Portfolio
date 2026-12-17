@@ -9,3 +9,4 @@
 @media(max-width:700px){.mast{flex-wrap:wrap;gap:6px;min-height:64px;padding-block:10px}.mast nav{order:3;width:100%;gap:18px;font-size:14px}.tools{margin-left:auto}.hero{grid-template-columns:1fr;padding:36px 0}.hero figure{max-width:210px;justify-self:end;width:50%;margin-top:-20px}.worlds{grid-template-columns:1fr}.card{min-height:155px}.pagehead .worldart{position:static;display:block;width:45%}.rows{grid-template-columns:1fr}.pagehead h1{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 [data-motion=Reduced] .card{transition:none;transform:none}
+.character-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-block:12px}.character-controls [aria-pressed=true]{background:var(--fg);color:var(--bg)}

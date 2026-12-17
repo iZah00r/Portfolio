@@ -34,3 +34,4 @@ Current assessment is conditionally feasible. The most expensive failure would b
 
 For amendments append the date, ID, owner decision, alternatives, rationale, affected requirements, tests and superseded entry. Never infer approval from silence.
 D17 · The owner accepted Phase 02 and its visual checkpoint and explicitly authorized Phase 03 Production Application Foundation. This sequence takes precedence over the original roadmap numbering. Physical Pixel and human accessibility review remain open.
+D18 · Owner accepted Phase 03 and authorized Phase 04 production character development using the Spatial Z rig and existing scene.

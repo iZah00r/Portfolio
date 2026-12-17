@@ -22,6 +22,7 @@ export function bind(canvas:HTMLCanvasElement,camera:Camera,m:Motion,options:()=
     if(e.ctrlKey||e.metaKey||e.altKey||options().paused)return
     const k=e.key.toLowerCase()
     if(k==='escape'){clear();m.cancel()}
+    if(e.code==='Space'&&options().manual!==false&&!options().reduced){e.preventDefault();if(!e.repeat)m.jump();return}
     if(k==='shift')shift=true
     if(options().manual===false||!Object.hasOwn(keys,k))return
     e.preventDefault()
