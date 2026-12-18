@@ -10,7 +10,7 @@ body:has(.design-world){--origin:#f8f7f4}
 .zone small{display:inline;color:#593ad6;font:500 .72em Jet;margin-right:6px}
 .zone:hover span,.zone:focus-visible span{background:var(--ink);color:white}
 .zone:hover small,.zone:focus-visible small{color:#cfc3ff}
-.studio-tools{display:flex;gap:6px;bottom:14%;white-space:nowrap}
+.studio-tools{display:flex;gap:6px;bottom:max(74px,14%);white-space:nowrap;width:max-content;max-width:98vw;flex-wrap:wrap;justify-content:center}
 .studio-tools button{font:500 14px Inter;border-radius:28px}
 .studio-tools button[aria-pressed]{background:#5737db;color:white;border:none}
 .design-world dialog svg{display:block;margin:auto;box-shadow:0 6px 22px #201e2922}
@@ -28,6 +28,7 @@ body:has(.design-world){--origin:#f8f7f4}
  .studio-heading{top:15%}
  .studio-heading h1{font-size:6dvh}
  .studio-heading p{font-size:10px;margin-top:2px}
- .studio-tools{bottom:4px}
+ .design-world .studio-tools{bottom:58px}
  .zone span{top:95%;font-size:12px}
+ .design-world .zone[aria-label^="Open "] span{top:50%;transform:translate(-50%,-50%)}
 }

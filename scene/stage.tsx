@@ -1,6 +1,6 @@
 'use client'
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
-import {useMemo,useEffect,useRef,useState} from 'react'
+import {useMemo,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {Echo} from './fusion'
 import {Display} from './unfold'
 import {Floor} from './floor'
@@ -49,10 +49,16 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
   const active=zone?.active??-1
   const event=[active,zone?.finished[active],options.vision,!!display].join('/')
   const anchors=useRef(stops)
-  useEffect(()=>{
+  useLayoutEffect(()=>{
+    const old=anchors.current
+    if(old===stops)return
     anchors.current=stops
     if(zoned&&visit.current!==null)motion.move(stops[visit.current],settings.current.reduced)
-  },[stops,zoned,motion])
+    else if(active>=0&&old[active]&&!motion.destination&&motion.position.distanceToSquared(old[active])<.00001){
+      motion.position.copy(stops[active])
+      follow.focus.copy(motion.position)
+    }
+  },[stops,zoned,motion,active,follow])
   useMonitor(motion,fail,options.paused,options.quality)
   const settings=useRef(options)
   const input=useRef<ReturnType<typeof bind>|null>(null)
@@ -87,7 +93,7 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
     intensity.current=MathUtils.clamp(goal,intensity.current-delta,intensity.current+delta)
     rig.vision(MathUtils.smoothstep(intensity.current,0,1))
     if(intensity.current!==goal)invalidate()
-    if(options.paused){pauseLatch.current=true;return}
+    if(options.paused){pauseLatch.current=true;if(!display&&previous.current)return}
     if(pauseLatch.current){dt=0;pauseLatch.current=false}
     const elapsed=opening===null?8:(performance.now()-opening)/1000
     const seconds=zoned?8:elapsed
@@ -146,7 +152,7 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
       if(display.fusion&&!options.reduced&&previousProgress<.62&&progress.current>=.62)motion.pose('Trace')
       const k=MathUtils.smoothstep(progress.current,0,1)
       lens.zoom=compact?1-.5*k:1
-      lens.setViewOffset(size.width,size.height,size.width*(display.fusion?(compact?.36:.40):compact?.32:.355)*k,size.height*(compact?.263:0)*k,size.width,size.height)
+      lens.setViewOffset(size.width,size.height,size.width*(display.fusion?(compact?.36:.40):compact?.32:.355)*k,size.height*(compact&&size.height>550?.263:0)*k,size.width,size.height)
       gates.current!.scale.setScalar(1-k)
     }else if(lens.view?.enabled){
       progress.current=0

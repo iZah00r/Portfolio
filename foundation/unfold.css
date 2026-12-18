@@ -54,4 +54,9 @@ body:has(.unfold[open]) .mast,
 .fusion-switch small{display:block;margin-bottom:8px}
 .fusion-switch button{border-radius:20px;padding:7px 14px;margin:0 5px 5px 0}
 .fusion-switch button[aria-current=true]{background:var(--accent);color:var(--bg)}
-.studio-tools:has(button:nth-child(4)){width:max-content;max-width:98vw;flex-wrap:wrap;justify-content:center}
+.origin .unfold header nav{margin:0;gap:4px}
+@media(max-height:550px) and (max-width:760px){
+ .unfold header{height:64px}
+ .unfold-view{height:calc(100dvh - 64px)}
+ .origin .unfold .lab-view svg{max-height:60dvh;margin-top:0}
+}

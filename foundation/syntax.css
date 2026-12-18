@@ -52,7 +52,7 @@ body:has(.origin.engineering){--origin:#09090b;--fg:#f4f4f5;--bg:#09090b;--line:
  .engineering .zone code{display:none}
  .engineering .zone[aria-label="Visit Engine"] span{top:84%;padding:2px 6px}
  .engineering .zone[aria-label="Visit Engine"] small{display:none}
- .engineering .studio-tools{bottom:15%}
+ .engineering .studio-tools{bottom:58px}
  .engineering .studio-heading p{font-size:10px}
  .engineering .zone span{font-size:11px}
  .engineering .studio-tools button{padding-inline:7px;font-size:11px}

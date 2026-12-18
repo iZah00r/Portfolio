@@ -101,23 +101,26 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    return ()=>clearTimeout(timer)
  },[permitted,error,zoned])
  useEffect(()=>{
-   if(!display)return
+   if(!display){
+     const opener=trigger.current
+     trigger.current=null
+     if(opener?.isConnected){
+       if(browseAfterClose.current)worlds.current?.showModal()
+       else opener.focus({preventScroll:true})
+     }
+     return
+   }
    const timer=setTimeout(()=>{
-     if(display.closing){
-       setDisplay(undefined)
-       requestAnimationFrame(()=>{
-         if(browseAfterClose.current)worlds.current?.showModal()
-         else trigger.current?.focus({preventScroll:true})
-       })
-     }else setReading(true)
+     if(display.closing)setDisplay(undefined)
+     else setReading(true)
    },reduced?50:display.fusion?(display.closing?740:2500):display.closing?420:1650)
    return ()=>clearTimeout(timer)
  },[!!display,display?.closing,display?.technical,display?.lab?display.step:-1,reduced])
  useEffect(()=>{
-   if(error||!permitted){setReading(false);setDisplay(undefined)}
+   if(error||!permitted){setReading(false);setDisplay(undefined);select(-1)}
  },[error,permitted])
  useEffect(()=>{
-   if(!permitted||error)return
+   if(!permitted||error||prefs.visionShortcut==='Off')return
    function shortcut(e:KeyboardEvent){
      if(e.defaultPrevented||e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.key.toLowerCase()!=='v')return
      if(document.querySelector('dialog[open]:not(.unfold)'))return
@@ -126,7 +129,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    }
    window.addEventListener('keydown',shortcut)
    return ()=>window.removeEventListener('keydown',shortcut)
- },[permitted,error,vision])
+ },[permitted,error,vision,prefs.visionShortcut])
  useEffect(()=>{
    if(!world||!permitted||reduced||error)return
    const home=document.querySelector('.mast .brand')
@@ -157,11 +160,12 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  const intro=opening!==null&&!reduced
  const assembling=zoned&&!reduced&&!expanded.current&&state==='Loading'
  const moving=['Running','Walking','Turning','Stopping'].includes(state)
- const visionButton=<button className="vision-toggle" aria-label="Vision Mode" aria-keyshortcuts="V"
-   aria-pressed={vision} title="Vision Mode (V)" onClick={toggleVision}>
+ const shortcutEnabled=prefs.visionShortcut==='On'
+ const visionButton=<button className="vision-toggle" aria-label="Vision Mode" aria-keyshortcuts={shortcutEnabled?'V':undefined}
+   aria-pressed={vision} title={shortcutEnabled?'Vision Mode (V)':'Vision Mode'} onClick={toggleVision}>
    <svg width="32" height="20" viewBox="0 0 54 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3">
      <circle cx="13" cy="12" r="10"/><circle cx="41" cy="12" r="10"/><path d="M23 11Q27 8 31 11"/>
-   </svg><span>Vision · V</span>
+   </svg><span>Vision{shortcutEnabled&&' · V'}</span>
  </button>
  return <section className={'origin'+(engineering?' engineering':'')+(zoned?' design-world'+(intro?' expanding':''):intro?' opening':'')} aria-label={title} data-state={state}>
    <Boundary fail={fail}><Stage controls={controls} status={status} fail={fail} opening={assembling?Infinity:intro?opening:null}

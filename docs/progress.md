@@ -56,3 +56,5 @@ Phase 09.2 · 18 focused tests, type checking, production build and Chrome tests
 - 09.4 · Curve loom and Signal sort ready for review. 20 focused tests, typecheck, one production build and Chrome lab/fusion suites passed, including reduced motion at 390×844. Physical phone untested.
 
 - 10.1 · [Benchmark conditions](evidence/phase10.md). 23 tests, typecheck, production build, Fusion, Lab, simulated suspension and 20 exits passed. Desktop median 60 FPS in all worlds. Physical Pixel and field vitals unverified. Awaiting owner review.
+
+- 10.2 · [Device evidence and Pixel procedure](evidence/phase10-2.md). 21 tests, typecheck, production build and browser checks passed. 42 axe scans with no reported violations. Physical phone and assistive technology review pending.
