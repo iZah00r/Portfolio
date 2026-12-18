@@ -3,11 +3,11 @@ import type {SkillName} from './profile'
 
 function concept<W extends keyof typeof zones>(
   world:W, zone:typeof zones[W][number], title:string, category:string,
-  description:string, process:string, skills:SkillName[], featured=false
+  description:string, process:string, skills:SkillName[], featured=false, creativeZone?:typeof zones.stroke[number]
 ):Project{
   const slug='demo-'+title.toLowerCase().replaceAll(' ','-')
   return {
-    id:slug,slug,title,category,description,featured,worlds:[world],zones:[zone],
+    id:slug,slug,title,category,description,featured,worlds:creativeZone?[world,'stroke']:[world],zones:creativeZone?[zone,creativeZone]:[zone],
     permission:'demo',status:'experimental',role:'',technologies:skills,related:[],media:[],
     seo:{title:title+' · Demonstration',description},
     study:[{heading:'Conceptual process',text:process}]
@@ -25,7 +25,7 @@ export const demos=[
   concept('syntax','Engine','CoreAPI','Backend and REST APIs','A resource API concept for a small catalog.','Define endpoints, sketch a database schema and outline request validation.',['Django','REST APIs','Postman','SQL']),
   concept('syntax','System','Atlas','Full-stack platform','A shared workspace concept for organizing project tasks.','Map the task flow from the React view through a Django API to storage.',['React','Django','MySQL','REST APIs'],true),
   concept('syntax','Intelligence','Neural','AI application','An AI concept for grouping related text notes.','Represent notes as vectors, compare similarity and sketch a review step.',['Python','AI','Machine learning'],true),
-  concept('syntax','Simulation','Velocity','3D racing game','A racing concept built around cornering and track visibility.','Block out a circuit, tune steering and place visual cues before turns.',['Unreal Engine','C++','Level design','2D/3D assets'],true),
+  concept('syntax','Simulation','Velocity','3D racing game','A racing concept built around cornering and track visibility.','Block out a circuit, tune steering and place visual cues before turns.',['Unreal Engine','C++','Level design','2D/3D assets'],true,'Play'),
   concept('syntax','Architecture','Grid','Microservices','A modular service network for routing independent tasks.','Define service boundaries, map messages and plan retry behavior.',['Go','Docker','REST APIs']),
   concept('syntax','Lab','Sandbox','Experimental software','An algorithm playground for visualizing sorting steps.','Generate a sequence and expose each comparison as a visual step.',['Python','JavaScript','Prototyping'])
 ]

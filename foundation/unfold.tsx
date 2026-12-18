@@ -7,7 +7,9 @@ import {palettes,processes} from './process'
 import {systems} from './systems'
 import './unfold.css'
 
-export function Unfold({visionButton,project,step,change,close,browse,closing,reduced}:{
+export function Unfold({perspective,switchView,visionButton,project,step,change,close,browse,closing,reduced}:{
+  perspective?:boolean
+  switchView?:(technical:boolean)=>void
   visionButton?:React.ReactNode
   project:Project
   step:number
@@ -18,9 +20,13 @@ export function Unfold({visionButton,project,step,change,close,browse,closing,re
   reduced:boolean
 }){
   const dialog=useRef<HTMLDialogElement>(null)
-  const zone=project.zones[0]
-  const technical=project.worlds.includes('syntax')
-  const stages=processes[zone]
+  const technical=perspective??project.worlds.includes('syntax')
+  const zone=project.zones[perspective===false?1:0]
+  const stages=perspective===false?[
+    'Sketch a racing line that reads clearly through the bend.',
+    'Use contrasting kerbs to define the track edges.',
+    'Place a visual cue before the apex to guide steering.'
+  ]:processes[zone]
   const flow=systems.find(s=>s.name===zone)?.flow.split(' → ')
   const labels=flow??['Explore','Compose','Refine']
   const colors=palettes[zone as keyof typeof palettes]
@@ -49,7 +55,11 @@ export function Unfold({visionButton,project,step,change,close,browse,closing,re
     <article className="unfold-copy">
       <small>Demonstration · {project.category}</small>
       <h2>{project.title}</h2>
-      <p>{project.description}</p>
+      {perspective!==undefined?<div className="fusion-switch" role="group" aria-label="Fusion · From Form to Function">
+        <small>Fusion · From Form to Function</small>
+        {['Creative','Technical'].map((name,i)=><button key={name} aria-current={perspective===!!i}
+          onClick={()=>switchView?.(!!i)}>{name}</button>)}
+      </div>:<p>{project.description}</p>}
       <h3>{technical?'Processing stages':'Design process'}</h3>
       <div className="timeline" role="group" aria-label="Project process">
         {labels.map((label,i)=><button key={label} aria-pressed={step===i} onClick={()=>change(i)}>{label}</button>)}

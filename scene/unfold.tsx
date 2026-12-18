@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as T from 'three'
+import {Track} from './fusion'
 import {Registration} from './vision'
 import {structure} from './circuit'
 
@@ -54,7 +55,8 @@ function Diagram({index,step,vision}:{index:number,step:number,vision:boolean}){
   </group>
 }
 
-export function Display({index,step,technical,progress,vision}:{
+export function Display({fusion,dark,reduced,index,step,technical,progress,vision}:{
+  fusion:boolean,dark:boolean,reduced:boolean
   vision:boolean
   index:number,step:number,technical:boolean,progress:React.RefObject<number>
 }){
@@ -62,20 +64,20 @@ export function Display({index,step,technical,progress,vision}:{
   useFrame(({camera,size})=>{
     const aspect=size.width/size.height
     const compact=size.width<=760||aspect<1.12
-    const k=progress.current
+    const k=fusion?T.MathUtils.smoothstep(progress.current,0,1):progress.current
     const height=6*2*Math.tan(31*Math.PI/360)
     const view=group.current!
     view.position.copy(camera.position)
     view.quaternion.copy(camera.quaternion)
     view.translateZ(-6)
     const zoom=compact?1-.50*k:1
-    view.translateX(height*aspect*(compact?.43:.232)*k/zoom)
+    view.translateX(height*aspect*(fusion?(compact?.36:.195):compact?.43:.232)*k/zoom)
     view.translateY(height*(compact?.038:.045)*k/zoom)
     view.rotateY((1-k)*Math.PI/2)
-    const width=compact?Math.min(aspect*.53,.37):Math.min(.337*aspect,.72)
+    const width=fusion?Math.min(aspect*(compact?.43:.246),compact?.37:.66):compact?Math.min(aspect*.53,.37):Math.min(.337*aspect,.72)
     view.scale.setScalar(height*width*k/(2*zoom))
   })
   return <group ref={group}>
-    {technical?<Diagram index={index} step={step} vision={vision}/>:<Artwork step={step} vision={vision}/>}
+    {fusion?<Track technical={technical} dark={dark} reduced={reduced} vision={vision} step={step}/>:technical?<Diagram index={index} step={step} vision={vision}/>:<Artwork step={step} vision={vision}/>}
   </group>
 }

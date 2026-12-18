@@ -49,3 +49,5 @@ D23 · Phase 08.2 approved. Phase 08.3 reuses the existing art and structures fo
 D24 · Phase 08.3 approved. Vision defaults off. Character interactions can be disabled independently.
 
 D25 · Owner approved Phase 09.1 and authorized Living Universe. Binary transformations use existing zone identifiers.
+
+- D26 · Owner approved 09.2 and authorized temporary Fusion and Other Self for 09.3. Velocity shares one demo case study across Play and Simulation.

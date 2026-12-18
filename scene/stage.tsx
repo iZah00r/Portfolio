@@ -1,6 +1,7 @@
 'use client'
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {useMemo,useEffect,useRef,useState} from 'react'
+import {Echo} from './fusion'
 import {Display} from './unfold'
 import {Floor} from './floor'
 import {systems} from '../foundation/systems'
@@ -138,12 +139,14 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
     const lens=camera as PerspectiveCamera
     if(display){
       const compact=size.width<=760||size.width/size.height<1.12
+      const previousProgress=progress.current
       const direction=display.closing?-1:1
       progress.current=options.reduced?Number(!display.closing):
-        MathUtils.clamp(progress.current+direction*dt/(display.closing?.38:.68),0,1)
+        MathUtils.clamp(progress.current+direction*dt/(display.fusion?(display.closing?.64:1.24):display.closing?.38:.68),0,1)
+      if(display.fusion&&!options.reduced&&previousProgress<.62&&progress.current>=.62)motion.pose('Trace')
       const k=MathUtils.smoothstep(progress.current,0,1)
       lens.zoom=compact?1-.5*k:1
-      lens.setViewOffset(size.width,size.height,size.width*(compact?.32:.355)*k,size.height*(compact?.263:0)*k,size.width,size.height)
+      lens.setViewOffset(size.width,size.height,size.width*(display.fusion?(compact?.36:.40):compact?.32:.355)*k,size.height*(compact?.263:0)*k,size.width,size.height)
       gates.current!.scale.setScalar(1-k)
     }else if(lens.view?.enabled){
       progress.current=0
@@ -187,7 +190,8 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
     <group ref={platform}><Floor paper={zoned&&!engineering} dark={engineering} rig={rig} motion={motion} follow={follow}/>
       <group ref={gates}>{engineering?<SystemCore/>:zoned&&<Core/>}{points.map((point,i)=>zone?<Station universe={universe} vision={!!options.vision} key={i} index={i} point={point} scale={scale} motion={motion} finished={zone.finished[i]} active={zone.active} reduced={options.reduced}/>:<Portal universe={universe} vision={!!options.vision} key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
     </group>
-    {display&&zone&&<Display vision={!!options.vision} index={zone.active} step={display.step} technical={engineering} progress={progress}/>}
+    {display?.fusion&&<Echo rig={rig} dark={engineering} progress={progress}/>}
+    {display&&zone&&<Display fusion={display.fusion} dark={engineering} reduced={options.reduced} vision={!!options.vision} index={zone.active} step={display.step} technical={display.technical} progress={progress}/>}
     <group ref={body}><primitive object={rig.root}/></group>
   </>
 }

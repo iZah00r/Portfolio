@@ -3,6 +3,7 @@ export const marks = [
   {id:'syntax', name:'SYNTAX', text:'Engineering'}
 ]
 export const forms = ['Origin','Creator','Engineer'] as const
+export type Presentation={step:number;closing:boolean;fusion:boolean;technical:boolean;projectIndex:number}
 export type Form = typeof forms[number]
 export type Gesture = 'Wave' | 'Adjust' | 'Sit' | 'Point' | 'Reach' | 'Trace'
 export type Controls = {
@@ -16,7 +17,7 @@ export type Options = {vision?:boolean, interactions?:boolean, form?:Form, run:b
 export type SceneProps = {
   controls: React.RefObject<Controls|null>
   zone?:{openProjects?:()=>void,active:number,finished:boolean[]}
-  display?:{step:number;closing:boolean}
+  display?:Presentation
   opening:number | null
   enter:(index:number)=>void
   options: Options

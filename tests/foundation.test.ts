@@ -55,15 +55,16 @@ test('provisional profile and skill inventory',()=>{
   expect(profile.resume).toBeNull()
 })
 
-test('one isolated demonstration per zone, with skill evidence and artwork',()=>{
+test('isolated demonstrations across zones, with skill evidence and artwork',()=>{
   const {projects,skills}=portfolio('demo')
   expect(projects).toHaveLength(13)
   expect(approvedProjects(projects)).toEqual([])
   expect(projects.filter(p=>p.featured).map(p=>p.title)).toEqual(['Forma','Monogram','Atlas','Neural','Velocity'])
   for(const world of ['stroke','syntax'] as const){
-    zones[world].forEach((_,i)=>{
+    zones[world].forEach((zone,i)=>{
       const records=zoneProjects(projects,world,i)
-      expect(records).toHaveLength(1)
+      expect(records).toHaveLength(zone==='Play'?2:1)
+      if(zone==='Play'||zone==='Simulation')expect(records).toContain(findProject('demo-velocity'))
       const project=records[0]
       expect(findProject(project.slug)).toBe(project)
       expect(portfolio().projects).not.toContain(project)

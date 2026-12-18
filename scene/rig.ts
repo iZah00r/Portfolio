@@ -1,6 +1,12 @@
 import {Group, Vector3 as V} from 'three'
 import {geometry} from './geometry'
 
+export function strokePoint(k:V,from:V,to:V,u:number,curve:number){
+  k.lerpVectors(from,to,u)
+  k.y+=Math.sin(Math.PI*u)*curve
+  return k
+}
+
 export function makeRig(){
   const root=new Group(), parts=geometry()
   const head=parts.head()
@@ -27,12 +33,12 @@ export function makeRig(){
   const strokes=Array.from({length:4},()=>parts.segment(line,.012,parts.accent))
   const knots=Array.from({length:5},()=>new V())
   function trace(from:V,to:V,amount:number,curve:number){
+    line.userData.amount=amount
     line.visible=amount>.001
     if(!line.visible)return
     knots.forEach((k,i)=>{
       const u=i/4*amount
-      k.lerpVectors(from,to,u)
-      k.y+=Math.sin(Math.PI*u)*curve
+      strokePoint(k,from,to,u,curve)
       if(i)strokes[i-1](knots[i-1],k)
     })
   }
