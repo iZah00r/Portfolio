@@ -6,7 +6,8 @@ import {useState,useRef,useEffect} from 'react'
 import {marks,type Controls} from '../app/model'
 import {Boundary} from '../app/boundary'
 import {useSettings} from './settings'
-import {portfolio,zoneProjects} from './catalog'
+import {profile} from './profile'
+import {portfolio,zoneProjects,type Mode} from './catalog'
 import {ProjectDetails} from './projects'
 import {systems} from './systems'
 import {ApiSample} from './api-sample'
@@ -16,7 +17,7 @@ import './origin.css'
 import './stroke.css'
 
 const Stage=dynamic(()=>import('../scene/stage'),{ssr:false})
-export function Preview({children,world,sampleMode=false}:{sampleMode?:boolean,children:React.ReactNode,world?:'stroke'|'syntax'}){
+export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,children:React.ReactNode,world?:'stroke'|'syntax'}){
  const engineering=world==='syntax'
  const studios=engineering?systems:creativeStudios
  const core=engineering?'System Core':'Creative Core'
@@ -91,12 +92,12 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:boolean,c
    {intro&&engineering&&<div aria-hidden="true" className="compiling">{['</>','01','{}','10','[]','=>','11'].map((token,i)=><i key={token} style={{'--i':i} as React.CSSProperties}>{token}</i>)}</div>}
    {zoned?<><div className="studio-heading" aria-live="polite">
     <h1>{active<0?title:studios[active].name}<span aria-hidden="true">{engineering?'_':'.'}</span></h1>
-    {active<0?<p className="core-name">{core}</p>:<p>{engineering&&finished[active]?systems[active].flow:studios[active].text}</p>}
+    {active<0?<p className="core-name">{core}{sampleMode==='demo'&&' · Demo'}</p>:<p>{engineering&&finished[active]?systems[active].flow:studios[active].text}</p>}
    </div>
    {active>=0&&<div className="studio-tools">
      <button onClick={center}>← Core</button>
      <button aria-pressed={finished[active]} onClick={touch}>{engineering?(finished[active]?'Disconnect':'Engineer’s Command'):finished[active]?'Undo touch':'Creator’s Touch'}</button>
-     {work.length>0&&<button onClick={()=>gallery.current?.showModal()}>{sampleMode?'Sample project':'Projects'} ({work.length})</button>}
+     {work.length>0&&<button onClick={()=>gallery.current?.showModal()}>{sampleMode==='demo'?'Demo':sampleMode?'Sample project':'Projects'} ({work.length})</button>}
      {active===(engineering?1:2)&&<button onClick={()=>exhibition.current?.showModal()}>View sample ↗</button>}
    </div>}
    {active>=0&&!work.length&&<p className="empty-zone">No published projects in {studios[active].name} yet.</p>}
@@ -118,8 +119,8 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:boolean,c
      </svg>
      <p>{sample.description}</p></>}
      <form method="dialog"><button>Close exhibition</button></form>
-   </dialog></>:<div className="identity"><h1>Zahoor Ullah</h1><p>Creative Developer <span>&amp;</span> Software Engineer</p></div>}
-   <div className="location"><i/> {engineering?'System Core':zoned?'Design World':'Origin'}</div>
+   </dialog></>:<div className="identity"><h1>{profile.name}</h1><p>{profile.title.split(' & ')[0]} <span>&amp;</span> {profile.title.split(' & ')[1]}</p></div>}
+   <div className="location"><i/> {engineering?'System Core':zoned?'Design World':'Origin'}{sampleMode==='demo'&&' · Demo'}</div>
    <nav className="dock" aria-label={title+' controls'}>
      <button onClick={()=>{controls.current?.cancel();worlds.current?.showModal()}}><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>{zoned?'Zones':'Worlds'}</button>
      <button disabled={state==='Loading'} aria-label="Return Z to center" title="Return to center" onClick={center}>◎</button>
@@ -128,6 +129,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:boolean,c
    </nav>
    {zoned?<dialog ref={worlds} aria-label="Choose a zone">
     <h2>{core}</h2>
+    {sampleMode==='demo'&&<Link className="textlink" href="/work?demo=1">Demonstration projects</Link>}
     <form method="dialog">
      {studios.map((s,i)=><button key={s.name} disabled={state==='Loading'} onClick={()=>{select(-1);controls.current?.go(i)}}>0{i+1}　{s.name} →</button>)}
      <button onClick={()=>{worlds.current?.close();exhibition.current?.showModal()}} type="button">Sample exhibition ↗</button>

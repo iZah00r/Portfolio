@@ -1,13 +1,18 @@
 import Link from 'next/link'
-import {portfolio,type Project} from './catalog'
+import {DemoArt} from './demo-art'
+import {groups} from './profile'
+import {portfolio,modeQuery,type Mode,type Project} from './catalog'
 
 export type Query=Record<string,string|string[]|undefined>
 
 export function ProjectDetails({project}:{project:Project}){
-  const data=portfolio(project.permission==='fixture')
+  const demo=project.permission==='demo'
+  const mode=demo?'demo':project.permission==='fixture'
+  const data=portfolio(mode)
   const evidence=data.skills.filter(skill=>skill.projects.includes(project.id))
   return <div className="project-details">
     {project.permission==='fixture'&&<strong>Sample · Verification only</strong>}
+    {demo&&<><strong>Demonstration · {project.category}</strong><DemoArt project={project}/></>}
     <p>{project.description}</p>
     {project.media.map(asset=>asset.kind==='video'?
       <figure key={asset.src}>
@@ -17,10 +22,10 @@ export function ProjectDetails({project}:{project:Project}){
         <figcaption>{asset.alt} · <a href={asset.src}>Open video</a></figcaption>
       </figure>:<img style={{width:'100%',objectFit:'contain'}} key={asset.src} loading="lazy" src={asset.src} alt={asset.alt}/>)}
     <dl>
-      <dt>Role</dt><dd>{project.role}</dd>
-      {!!project.technologies.length&&<><dt>Technologies</dt><dd>{project.technologies.join(', ')}</dd></>}
+      {project.role&&<><dt>Role</dt><dd>{project.role}</dd></>}
+      {!demo&&!!project.technologies.length&&<><dt>Technologies</dt><dd>{project.technologies.join(', ')}</dd></>}
       {!!evidence.length&&<><dt>Skills</dt><dd>{evidence.map(skill=>
-        <Link key={skill.id} href={'/skills'+(project.permission==='fixture'?'?sample=1':'')+'#'+skill.id}>{skill.title}</Link>)}</dd></>}
+        <Link key={skill.id} href={'/skills'+modeQuery(mode)+'#'+skill.id}>{skill.title}</Link>)}</dd></>}
     </dl>
     {project.outcomes?.map(outcome=><p key={outcome}><strong>Outcome</strong> · {outcome}</p>)}
     {project.links?.map(link=><a key={link.href} href={link.href}>{link.label} ↗</a>)}
@@ -29,22 +34,33 @@ export function ProjectDetails({project}:{project:Project}){
 
 export function ProjectLinks({projects}:{projects:Project[]}){
   return projects.map(p=><Link className="rowcard" key={p.id} href={'/work/'+p.slug}>
-    <small>{p.permission==='fixture'?'Sample · Verification only':p.category}</small>
+    <small>{p.permission==='demo'?'Demonstration · '+p.category:p.permission==='fixture'?'Sample · Verification only':p.category}</small>
     <h2>{p.title} ↗</h2>
   </Link>)
 }
 
-export function SkillIndex({sample}:{sample:boolean}){
+export function SkillIndex({sample}:{sample:Mode}){
   const {skills,projects}=portfolio(sample)
-  const groups=skills.map(skill=>({skill,work:projects.filter(p=>skill.projects.includes(p.id))})).filter(g=>g.work.length)
-  if(!groups.length)return <p>Skills will appear alongside published project evidence.</p>
-  return groups.map(({skill,work})=><section id={skill.id} key={skill.id}>
+  if(sample!==true)return <>
+    {sample==='demo'&&<p>Demonstration projects illustrate each linked skill.</p>}
+    {Object.keys(groups).map(group=><section key={group}>
+      <h2>{group}</h2>
+      <ul className="skill-list">{skills.filter(s=>s.description===group).map(s=>
+        <li key={s.id} id={s.id}>{s.title}
+          {projects.filter(p=>s.projects.includes(p.id)).map(p=>
+            <Link key={p.id} href={'/work/'+p.slug}>{sample==='demo'?'Demo · ':''}{p.title} ↗</Link>)}
+        </li>)}</ul>
+    </section>)}
+  </>
+  const rows=skills.map(skill=>({skill,work:projects.filter(p=>skill.projects.includes(p.id))})).filter(g=>g.work.length)
+  if(!rows.length)return <p>Skills will appear alongside published project evidence.</p>
+  return rows.map(({skill,work})=><section id={skill.id} key={skill.id}>
     <h2>{skill.title}</h2><p>{skill.description}</p><ProjectLinks projects={work}/>
   </section>)
 }
 
 export function WorkIndex({query}:{query:Query}){
-  const sample=query.sample==='1'
+  const sample=query.demo==='1'?'demo':query.sample==='1'
   const {projects,skills}=portfolio(sample)
   const value=(key:string)=>typeof query[key]==='string'?query[key]:''
   const terms=value('q').trim().toLowerCase().split(/\s+/)
@@ -64,15 +80,22 @@ export function WorkIndex({query}:{query:Query}){
     </select></label>
   }
   return <>
-    {sample&&<p>Sample records for verification only. <Link className="textlink" href="/work">Exit sample view</Link></p>}
+    {sample==='demo'&&<nav className="demo-links">
+      <strong>Demonstration mode</strong>
+      <Link href="/stroke?demo=1">STROKE ↗</Link>
+      <Link href="/syntax?demo=1">SYNTAX ↗</Link>
+      <Link href="/skills?demo=1">Skills ↗</Link>
+      <Link href="/work">Exit demonstration</Link>
+    </nav>}
+    {sample===true&&<p>Sample records for verification only. <Link className="textlink" href="/work">Exit sample view</Link></p>}
     <form className="work-search" role="search" action="/work" method="get" key={JSON.stringify(query)}>
-      {sample&&<input type="hidden" name="sample" value="1"/>}
+      {sample&&<input type="hidden" name={sample==='demo'?'demo':'sample'} value="1"/>}
       <label>Search projects<input type="search" name="q" defaultValue={value('q')}/></label>
       {filter('world','World',['stroke','syntax'])}
       {filter('category','Category',projects.map(p=>p.category))}
       {filter('technology','Technology',projects.flatMap(p=>p.technologies))}
       <label><input type="checkbox" name="featured" defaultChecked={!!value('featured')}/> Featured only</label>
-      <button>Search</button><Link className="textlink" href={sample?'/work?sample=1':'/work'}>Reset</Link>
+      <button>Search</button><Link className="textlink" href={'/work'+modeQuery(sample)}>Reset</Link>
     </form>
     {!matches.length&&<p role="status">{projects.length?'No matching projects. Try fewer filters.':'Projects will appear here after publication.'}</p>}
     {matches.some(p=>p.featured)&&<><h2>Featured</h2><ProjectLinks projects={matches.filter(p=>p.featured)}/></>}

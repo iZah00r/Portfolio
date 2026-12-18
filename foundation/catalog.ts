@@ -1,15 +1,17 @@
+import {groups,profile} from './profile'
+import {demos} from './demos'
 export const sections = {
   stroke:['STROKE','Design World','Imagination gives form to the undefined.'],
   syntax:['SYNTAX','Development World','Logic transforms possibilities into reality.'],
   work:['Selected work','Project index','Design and engineering case studies.'],
-  skills:['Skill constellation','Capabilities','Evidence and related work will accompany each published skill.'],
-  about:['Behind the line','About','Zahoor Ullah. Creative Developer & Software Engineer.'],
-  experience:['Journey line','Experience','The chronological record awaits verified roles and dates.'],
-  services:['Services','Professional index','Service descriptions await owner review.'],
-  resume:['Resume','Professional index','The web resume and approved PDF will appear together.'],
+  skills:['Skill constellation','Capabilities','Creative, engineering and production tools.'],
+  about:['Behind the line','About',profile.name+' · '+profile.title],
+  experience:['Journey line','Experience','Design and development roles.'],
+  services:['Services','Professional index','Areas of practice based on my current skills.'],
+  resume:['Resume','Professional index','Profile, education and experience.'],
   archive:['Archive','Work index','The archive will collect additional published work.'],
   lab:['Lab','Experiments','Experimental studies await selection.'],
-  contact:['Contact','Professional index','Contact details await verification.'],
+  contact:['Contact','Professional index',profile.location],
   lite:['Quick access','Lightweight index','Browse professional information directly.']
 } as const
 export type Section = keyof typeof sections
@@ -28,7 +30,7 @@ export interface Project extends Entry {
   outcomes?:string[]
   links?:{label:string;href:string}[]
   media:{src:string;alt:string;rights:string;kind?:'image'|'video';captions?:string;poster?:string}[]
-  permission:'draft'|'approved'|'fixture'
+  permission:'draft'|'approved'|'fixture'|'demo'
   seo:{title:string;description:string}
   study:{heading:string;text:string}[]
 }
@@ -37,7 +39,7 @@ export function approvedProjects(records:Project[]):Project[] {
  const approved=records.filter(project=>project.permission==='approved')
  const ids=new Set<string>(),slugs=new Set<string>()
  for(const project of approved){
-   if(!project.id||ids.has(project.id)||slugs.has(project.slug)||project.slug===fixture.slug||!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(project.slug)) throw Error('Invalid or duplicate project identity')
+   if(!project.id||ids.has(project.id)||slugs.has(project.slug)||project.slug.startsWith('demo-')||project.slug===fixture.slug||!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(project.slug)) throw Error('Invalid or duplicate project identity')
    if(!project.title||!project.role||!project.seo.title||!project.seo.description||!project.study.length) throw Error('Incomplete case study')
    if(!project.media.length||project.media.some(asset=>!asset.alt||!asset.rights||!asset.src)) throw Error('Verified cover media required')
    if(!project.zones.length||project.zones.some(zone=>!project.worlds.some(world=>(zones[world] as readonly string[]).includes(zone)))) throw Error('Invalid world and zone mapping')
@@ -48,10 +50,25 @@ export function approvedProjects(records:Project[]):Project[] {
  return approved
 }
 export const published=approvedProjects([])
-export function findProject(slug:string){return published.find(p=>p.permission==='approved'&&p.slug===slug)??(slug===fixture.slug?portfolio(true).projects[0]:undefined)}
-export const skills:Skill[]=[]
+export function findProject(slug:string){return published.find(p=>p.permission==='approved'&&p.slug===slug)??demos.find(p=>p.slug===slug)??(slug===fixture.slug?portfolio(true).projects[0]:undefined)}
+export const skills:Skill[]=Object.entries(groups).flatMap(([group,names])=>
+  names.map(title=>({
+    id:title.toLowerCase().replaceAll('+','plus').replace('#','sharp').replaceAll(/[^a-z0-9]+/g,'-'),
+    title,description:group,
+    projects:published.filter(p=>p.technologies.includes(title)).map(p=>p.id)
+  }))
+)
+export type Mode=boolean|'demo'
+export function modeQuery(mode:Mode){
+  if(mode==='demo')return '?demo=1'
+  return mode?'?sample=1':''
+}
 const sampleSkill:Skill={id:'sample',title:'Sample skill · Layout',description:'Verification only',projects:[fixture.id]}
-export function portfolio(sample=false){
+export function portfolio(sample:Mode=false){
+  if(sample==='demo')return {
+    projects:demos,
+    skills:skills.map(s=>({...s,projects:demos.filter(p=>p.technologies.includes(s.title)).map(p=>p.id)}))
+  }
   if(!sample)return {projects:published,skills}
   return {
     projects:[{...fixture,featured:true,media:[{src:'/glasses.svg',alt:'Sample circular glasses mark',rights:'Project mark'}]}],

@@ -1,7 +1,8 @@
 import {createElement} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {ProjectDetails} from '../foundation/projects'
-import {zoneProjects} from '../foundation/catalog'
+import {groups,experience,profile} from '../foundation/profile'
+import {portfolio,zoneProjects} from '../foundation/catalog'
 import {expect,test} from 'vitest'
 import {approvedProjects,findProject,zones,type Project} from '../foundation/catalog'
 import {parsePreferences} from '../foundation/settings'
@@ -43,4 +44,36 @@ test('exhibition renders authorized video, captions, outcome and project link',(
  const markup=renderToStaticMarkup(createElement(ProjectDetails,{project}))
  for(const token of ['<video','controls','/sample.vtt','Verification only','https://example.org/'])expect(markup).toContain(token)
  expect(()=>approvedProjects([{...project,links:[{label:'Demo',href:'javascript:void(0)'}]}])).toThrow()
+})
+
+test('provisional profile and skill inventory',()=>{
+  const {skills}=portfolio()
+  expect(skills).toHaveLength(Object.values(groups).flat().length)
+  expect(new Set(skills.map(s=>s.id)).size).toBe(33)
+  expect(experience).toHaveLength(5)
+  expect(profile.resume).toBeNull()
+})
+
+test('one isolated demonstration per zone, with skill evidence and artwork',()=>{
+  const {projects,skills}=portfolio('demo')
+  expect(projects).toHaveLength(13)
+  expect(approvedProjects(projects)).toEqual([])
+  expect(projects.filter(p=>p.featured).map(p=>p.title)).toEqual(['Forma','Monogram','Atlas','Neural','Velocity'])
+  for(const world of ['stroke','syntax'] as const){
+    zones[world].forEach((_,i)=>{
+      const records=zoneProjects(projects,world,i)
+      expect(records).toHaveLength(1)
+      const project=records[0]
+      expect(findProject(project.slug)).toBe(project)
+      expect(portfolio().projects).not.toContain(project)
+      expect(project.permission).toBe('demo')
+      expect(project.links).toBeUndefined()
+      expect(project.outcomes).toBeUndefined()
+      expect(project.study[0].text).toBeTruthy()
+      expect(skills.some(s=>s.projects.includes(project.id))).toBe(true)
+      const markup=renderToStaticMarkup(createElement(ProjectDetails,{project}))
+      expect(markup).toContain('Demonstration')
+      expect(markup).toContain('<svg')
+    })
+  }
 })
