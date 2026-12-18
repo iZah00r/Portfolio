@@ -13,31 +13,33 @@ body:has(.origin) .tools{background:transparent}
 .identity,.location,.seed,.hint,.bypass{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
 .identity,.location,.seed,span.hint{pointer-events:none}
 .identity{top:15%;text-align:center}
-.identity h1{margin:0;font-size:min(8.9dvh,10vw);letter-spacing:-.079em;font-weight:550}
+.identity h1{margin:0;font-size:min(8.9dvh,10vw);letter-spacing:-.058em;font-weight:550}
 .identity p{margin:1.4dvh 0 0;font-size:clamp(13px,1.95dvh,23px);letter-spacing:-.025em}
 .identity p span{color:#6548f5}
 .location{top:max(30px,5dvh);transform:translate(-50%,-50%);display:flex;gap:9px;align-items:center;font:500 12px Jet;letter-spacing:.12em;text-transform:uppercase}
 .location i,.seed{width:8px;height:8px;background:var(--violet);border-radius:50%}
 .gate{position:absolute;left:0;top:0;width:calc(var(--radius)*2.25);height:calc(var(--radius)*2.25);padding:0;border:0;background:none;line-height:0}
 .gate svg{width:min(42px,var(--radius)*.55);height:auto;transition:transform .2s}
-.gate span{position:absolute;left:50%;transform:translateX(-50%);top:131%;font:650 clamp(16px,2.6dvh,32px)/1.1 Space;letter-spacing:-.04em;white-space:nowrap}
+.gate span{position:absolute;left:50%;transform:translateX(-50%);top:131%;font:600 clamp(16px,2.6dvh,32px)/1.1 Space;letter-spacing:-.024em;white-space:nowrap}
 .gate small{display:block;margin-top:6px;font:450 11px Jet;letter-spacing:.09em;text-transform:uppercase;color:#474747}
-.gate b{font:500 .8em Inter}
+.gate b{font:500 .8em Inter;margin-left:.12em}
 .gate:hover svg,.gate:focus-visible svg{transform:scale(1.17)}
 .gate:hover,.gate:focus-visible{color:#5535dd}
 .dock{position:absolute;bottom:max(18px,4dvh);left:var(--gap);right:var(--gap);display:flex;align-items:center;gap:9px;font:500 14px Inter;pointer-events:none}
 .dock :is(button,a),.bypass{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:32px;pointer-events:auto;background:var(--origin)}
-.dock [aria-label]{font-size:24px;width:44px;padding:0}
+.dock [aria-label]{width:44px;padding:0}
+.dock button{min-height:44px}
 .dock a{margin-left:auto;background:#141414;color:white;padding:0 20px;height:46px}
 .dock a span{font-size:18px}
 .hint{font:400 12px Jet;color:#494949}
+span.hint{padding:5px 9px;background:color-mix(in srgb,var(--origin) 88%,transparent);border-radius:20px}
 .origin dialog form{display:grid;gap:8px}
 .origin dialog nav{display:flex;justify-content:space-between;margin:20px 0;text-decoration:underline}
 .seed{background:black;top:50%;animation:draw 2.7s both}
 .bypass{bottom:14%;z-index:1}
 .opening .identity{animation:arrive .84s 6s both}
 .opening .identity h1{animation:assemble .84s 6s both}
-@keyframes assemble{from{letter-spacing:.06em}to{letter-spacing:-.079em}}
+@keyframes assemble{from{letter-spacing:.06em}to{letter-spacing:-.058em}}
 .opening .gate{animation:appear .7s 7s both}
 @keyframes arrive{from{opacity:0;transform:translate(-50%,18px);letter-spacing:.2em}to{opacity:1}}
 @keyframes appear{from{opacity:0}to{opacity:1}}
@@ -79,3 +81,21 @@ body:has(.origin) .tools{background:transparent}
 .origin .unfold .vision-toggle svg{margin:0;box-shadow:none}
 @media(max-width:1060px){.vision-toggle span{display:none}.origin .dock .vision-toggle{width:44px;padding:4px}.origin .hint{bottom:56px}}
 @media(max-width:380px){.origin .dock{left:6px;right:6px;gap:3px}.origin .dock a,.origin .dock button:first-child{padding-inline:7px;font-size:12px}.origin .unfold header{padding-inline:6px}.origin .unfold header small{max-width:27vw}.origin .unfold header button{padding-inline:5px}}
+.origin .world-menu form{gap:6px}
+.world-menu button{font:500 14px Inter;border-radius:6px}
+.world-menu .destination{display:flex;align-items:center;gap:14px;text-align:left;padding-inline:10px;border-radius:0;border:0;border-bottom:var(--border);background:none;font:550 17px Space;letter-spacing:-.015em}
+.world-menu .destination span:where(:first-child:not(:only-child)){font:500 12px Jet;color:#5737db}
+.world-menu .destination span:last-child{font:400 19px Inter;margin-left:auto}
+.world-menu .stroke-link span{color:#5737db}
+.world-menu .syntax-link span{color:#08788c}
+.world-menu .textlink{font-size:14px}
+.world-menu h2:has(+.textlink){margin-bottom:0}
+.world-menu form button:last-child:not(.destination){background:var(--fg);color:var(--bg);border-radius:24px}
+.world-menu .destination:is(:hover,:focus-visible){background:color-mix(in srgb,var(--fg) 6%,transparent);border-color:currentColor}
+.engineering .world-menu .destination span{color:var(--cyan)}
+.origin .dock a:is(:hover,:focus-visible){text-decoration:none;background:var(--charcoal)}
+.origin .dock button:is(:hover,:focus-visible),.tools:is(:hover,:focus-visible){border-color:currentColor}
+@media(max-width:700px){
+ .identity h1{font-weight:600}
+ .origin .gate:not(.zone) small{letter-spacing:.08em;font-size:10px}
+}

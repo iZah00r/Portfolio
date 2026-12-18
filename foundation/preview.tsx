@@ -226,25 +226,30 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    <div className="location"><i/> {engineering?'System Core':zoned?'Design World':'Origin'}{sampleMode==='demo'&&' · Demo'}</div>
    <nav className="dock" aria-label={title+' controls'}>
      <button onClick={()=>{controls.current?.cancel();worlds.current?.showModal()}}><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>{zoned?'Zones':'Worlds'}</button>
-     <button disabled={state==='Loading'} aria-label="Return Z to center" title="Return to center" onClick={center}>◎</button>
+     <button disabled={state==='Loading'} aria-label="Return Z to center" title="Return to center" onClick={center}>
+       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+         <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/>
+         <path d="M12 1v5m0 12v5M1 12h5m12 0h5"/>
+       </svg>
+     </button>
      {visionButton}
      {moving?<button className="hint" onClick={()=>controls.current?.cancel()}>Stop movement ×</button>:prefs.hints==='On'&&active<0&&<span className="hint">{state==='Loading'?'Opening '+title+'…':prefs.mode==='Explore'?'Focus the grid · WASD or arrow keys to move':zoned?'Tap to move · Select a zone':'Tap to move · Select a portal to enter'}</span>}
      <Link href="/lite">Quick Access <span>↗</span></Link>
    </nav>
-   {zoned?<dialog ref={worlds} aria-label="Choose a zone">
+   {zoned?<dialog className="world-menu" ref={worlds} aria-label="Choose a zone">
     <h2>{core}</h2>
     {sampleMode==='demo'&&<Link className="textlink" href="/work?demo=1">Demonstration projects</Link>}
     <form method="dialog">
-     {studios.map((s,i)=><button key={s.name} disabled={state==='Loading'} onClick={()=>{select(-1);controls.current?.go(i)}}>0{i+1}　{s.name} →</button>)}
+     {studios.map((s,i)=><button key={s.name} disabled={state==='Loading'} onClick={()=>{select(-1);controls.current?.go(i)}} className="destination"><span>0{i+1}</span> {s.name} <span>→</span></button>)}
      <button onClick={()=>{worlds.current?.close();exhibition.current?.showModal()}} type="button">Sample exhibition ↗</button>
      <button onClick={center}>Return to core</button>
      <Link className="textlink" href="/" onNavigate={()=>{if(!reduced)carryLine(engineering,true)}}>← Origin</Link>
      <button>Close</button>
     </form>
-   </dialog>:<dialog ref={worlds} aria-label="Choose a world">
+   </dialog>:<dialog className="world-menu" ref={worlds} aria-label="Choose a world">
     <h2>Choose a world</h2>
     <form method="dialog"><button onClick={center}>Origin · Center</button>
-    {marks.map((m,i)=><button key={m.id} disabled={state==='Loading'} onClick={()=>controls.current?.go(i)}>{m.name} · {m.text} →</button>)}</form>
+    {marks.map((m,i)=><button className={'destination '+m.id+'-link'} key={m.id} disabled={state==='Loading'} onClick={()=>controls.current?.go(i)}>{m.name} · {m.text} <span>→</span></button>)}</form>
     <nav><Link href="/about">About</Link><Link href="/resume">Resume</Link><Link href="/contact">Contact</Link></nav>
     <form method="dialog"><button>Close</button></form>
    </dialog>}

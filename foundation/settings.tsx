@@ -21,5 +21,9 @@ export function PreferencesProvider({children}:{children:React.ReactNode}){
 export function Settings(){
  const {prefs,update}=useSettings()
  const dialog=useRef<HTMLDialogElement>(null)
- return <><button className="tools" aria-label="Settings" title="Settings" onClick={()=>dialog.current?.showModal()}>⚙</button><dialog ref={dialog} aria-labelledby="prefs-title"><h2 id="prefs-title">Settings</h2>{(Object.keys(choices) as Key[]).map(key=><label key={key}>{key==='visionShortcut'?'V shortcut':key==='mode'?'Navigation':key==='vision'?'Vision Mode':key==='interactions'?'Character interactions':key}<select value={prefs[key]} onChange={e=>update(key,e.target.value)}>{choices[key].map(s=><option key={s}>{s}</option>)}</select></label>)}<form method="dialog"><button className="action">Done</button></form></dialog></>
+ return <><button className="tools" aria-label="Settings" title="Settings" onClick={()=>dialog.current?.showModal()}>
+   <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+     <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+   </svg>
+ </button><dialog ref={dialog} aria-labelledby="prefs-title"><h2 id="prefs-title">Settings</h2>{(Object.keys(choices) as Key[]).map(key=><label key={key}>{key==='visionShortcut'?'V shortcut':key==='mode'?'Navigation':key==='vision'?'Vision Mode':key==='interactions'?'Character interactions':key}<select value={prefs[key]} onChange={e=>update(key,e.target.value)}>{choices[key].map(s=><option key={s}>{s}</option>)}</select></label>)}<form method="dialog"><button className="action">Done</button></form></dialog></>
 }

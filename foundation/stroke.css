@@ -2,12 +2,12 @@ body:has(.design-world){--origin:#f8f7f4}
 .studio-heading,.studio-tools{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
 .studio-heading{top:11%;pointer-events:none}
 .design-world[data-state=Loading] .studio-heading{visibility:hidden}
-.studio-heading h1{font:650 min(8.3dvh,10vw)/1 Space;letter-spacing:-.082em;margin:0}
+.studio-heading h1{font:600 min(8.3dvh,10vw)/1 Space;letter-spacing:-.052em;margin:0}
 .studio-heading h1 span{color:var(--violet)}
 .studio-heading p{font:500 12px Jet;letter-spacing:.04em;margin:10px auto;width:max-content;max-width:86vw}
 .gate.zone{width:calc(var(--radius)*2);height:calc(var(--radius)*2)}
-.zone span{top:106%;background:#f8f7f4e6;border-radius:15px;padding:5px 10px;font:600 clamp(13px,1.85dvh,20px) Space;letter-spacing:-.035em}
-.zone small{display:inline;color:#593ad6;font:500 .72em Jet;margin-right:6px}
+.zone span{top:106%;background:#f8f7f4e6;border-radius:15px;padding:5px 10px;font:600 clamp(13px,1.85dvh,20px) Space;letter-spacing:-.015em}
+.zone small{display:inline;color:#593ad6;font:500 .76em Jet;margin-right:7px}
 .zone:hover span,.zone:focus-visible span{background:var(--ink);color:white}
 .zone:hover small,.zone:focus-visible small{color:#cfc3ff}
 .studio-tools{display:flex;gap:6px;bottom:max(74px,14%);white-space:nowrap;width:max-content;max-width:98vw;flex-wrap:wrap;justify-content:center}

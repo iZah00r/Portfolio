@@ -58,3 +58,5 @@ Phase 09.2 · 18 focused tests, type checking, production build and Chrome tests
 - 10.1 · [Benchmark conditions](evidence/phase10.md). 23 tests, typecheck, production build, Fusion, Lab, simulated suspension and 20 exits passed. Desktop median 60 FPS in all worlds. Physical Pixel and field vitals unverified. Awaiting owner review.
 
 - 10.2 · [Device evidence and Pixel procedure](evidence/phase10-2.md). 21 tests, typecheck, production build and browser checks passed. 42 axe scans with no reported violations. Physical phone and assistive technology review pending.
+
+- 10.3 · [Production screenshots](evidence/10.3/) at 390, 768 and 1440 px with reduced motion. Typecheck, build, 26 tests, 44 axe scans, label bounds, keyboard, zoom, WebGL recovery, Fusion and Lab passed. Largest measured cold transfer 560963 B. Physical phone and owner review pending. No deployment.

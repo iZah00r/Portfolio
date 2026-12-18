@@ -57,3 +57,5 @@ D25 · Owner approved Phase 09.1 and authorized Living Universe. Binary transfor
 - D28 · Owner approved 09.4 and froze features. Phase 10.1 batches existing geometry and explicitly releases replaced buffers. Keep the measured scene split and quality thresholds.
 
 - D29 · Owner approved 10.1 and authorized responsive and accessibility corrections only. V remains enabled by default with an opt-out under Settings. Test media stays in memory.
+
+- D30 · Owner approved 10.2 and authorized visual polish only. Retain existing palettes, Z and navigation. Cap portrait tablet sculpture scale to keep neighboring zone labels clear.

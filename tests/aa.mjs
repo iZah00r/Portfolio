@@ -54,6 +54,7 @@ try{
   const tech=route.startsWith('syntax')
   for(const zone of tech?['Simulation','Lab','Engine']:['Play','Experiment','Interface']){
    await btn('Zones').tap()
+   if(zone==='Play'||zone==='Simulation')await check(zone+' menu')
    await p.getByRole('dialog').getByRole('button',{name:new RegExp(zone+' →')}).tap()
    await btn('← Core').waitFor()
    await check(zone)

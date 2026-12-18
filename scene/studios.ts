@@ -4,7 +4,8 @@ export function studiosLayout(width:number,height:number,engineering=false){
   const aspect=width/height
   const narrow=aspect<.86
   const span=Math.min(5.6,aspect*(narrow?2.88:2.74))
-  const scale=Math.min(.84,aspect*(narrow?1.04:.67))
+  // Leave a clear label row between sculptures on portrait tablets.
+  const scale=Math.min(narrow?.57:.84,aspect*(narrow?1.04:.67))
   const back=narrow?-6.7:-5.2,front=narrow?1.32:1.03
   const top=span*(narrow?1.09:.63),near=span*(narrow?.77:.46)
   const layout=engineering?
