@@ -26,7 +26,7 @@ function segments(){
   return {edge,box,build}
 }
 
-function structure(i:number){
+export function structure(i:number){
   const {edge,box,build}=segments()
   switch(i){
     case 0: // viewport and component tree

@@ -16,6 +16,7 @@ export type Options = {form?:Form, run:boolean, reduced:boolean, paused:boolean,
 export type SceneProps = {
   controls: React.RefObject<Controls|null>
   zone?:{openProjects?:()=>void,active:number,finished:boolean[]}
+  display?:{step:number;closing:boolean}
   opening:number | null
   enter:(index:number)=>void
   options: Options

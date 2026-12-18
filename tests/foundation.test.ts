@@ -1,3 +1,4 @@
+import {Unfold} from '../foundation/unfold'
 import {createElement} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {ProjectDetails} from '../foundation/projects'
@@ -75,5 +76,17 @@ test('one isolated demonstration per zone, with skill evidence and artwork',()=>
       expect(markup).toContain('Demonstration')
       expect(markup).toContain('<svg')
     })
+  }
+})
+
+test('all demonstrations expose three process stages and the correct world presentation',()=>{
+  for(const project of portfolio('demo').projects){
+    const markup=renderToStaticMarkup(createElement(Unfold,{
+      project,step:0,closing:false,reduced:true,change:()=>{},close:()=>{},browse:()=>{}
+    }))
+    expect(markup.match(/aria-pressed=/g)).toHaveLength(3)
+    expect(markup).toContain(project.worlds.includes('syntax')?'Component data flow':'Color palette')
+    expect(markup).toContain('/work/'+project.slug)
+    expect(markup).toContain('Demonstration')
   }
 })

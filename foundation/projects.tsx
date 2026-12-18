@@ -5,6 +5,18 @@ import {portfolio,modeQuery,type Mode,type Project} from './catalog'
 
 export type Query=Record<string,string|string[]|undefined>
 
+export function ProjectMedia({project}:{project:Project}){
+  return <>
+    {project.media.map(asset=>asset.kind==='video'?
+      <figure key={asset.src}>
+        <video controls playsInline preload="metadata" poster={asset.poster} src={asset.src} aria-label={asset.alt}>
+          {asset.captions&&<track kind="captions" src={asset.captions} srcLang="en" label="English" default/>}
+        </video>
+        <figcaption>{asset.alt} · <a href={asset.src}>Open video</a></figcaption>
+      </figure>:<a key={asset.src} href={asset.src} aria-label={'Open image · '+asset.alt}><img style={{width:'100%',objectFit:'contain'}} loading="lazy" src={asset.src} alt={asset.alt}/></a>)}
+  </>
+}
+
 export function ProjectDetails({project}:{project:Project}){
   const demo=project.permission==='demo'
   const mode=demo?'demo':project.permission==='fixture'
@@ -14,13 +26,7 @@ export function ProjectDetails({project}:{project:Project}){
     {project.permission==='fixture'&&<strong>Sample · Verification only</strong>}
     {demo&&<><strong>Demonstration · {project.category}</strong><DemoArt project={project}/></>}
     <p>{project.description}</p>
-    {project.media.map(asset=>asset.kind==='video'?
-      <figure key={asset.src}>
-        <video controls playsInline preload="metadata" poster={asset.poster} src={asset.src} aria-label={asset.alt}>
-          {asset.captions&&<track kind="captions" src={asset.captions} srcLang="en" label="English" default/>}
-        </video>
-        <figcaption>{asset.alt} · <a href={asset.src}>Open video</a></figcaption>
-      </figure>:<img style={{width:'100%',objectFit:'contain'}} key={asset.src} loading="lazy" src={asset.src} alt={asset.alt}/>)}
+    <ProjectMedia project={project}/>
     <dl>
       {project.role&&<><dt>Role</dt><dd>{project.role}</dd></>}
       {!demo&&!!project.technologies.length&&<><dt>Technologies</dt><dd>{project.technologies.join(', ')}</dd></>}

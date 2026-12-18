@@ -8,6 +8,7 @@ import {Boundary} from '../app/boundary'
 import {useSettings} from './settings'
 import {profile} from './profile'
 import {portfolio,zoneProjects,type Mode} from './catalog'
+import {Unfold} from './unfold'
 import {ProjectDetails} from './projects'
 import {systems} from './systems'
 import {ApiSample} from './api-sample'
@@ -26,6 +27,22 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  const router=useRouter()
  const [active,select]=useState(-1)
  const work=world&&active>=0?zoneProjects(portfolio(sampleMode).projects,world,active):[]
+ const [display,setDisplay]=useState<{step:number;closing:boolean}>()
+ const [reading,setReading]=useState(false)
+ const browseAfterClose=useRef(false)
+ const trigger=useRef<HTMLElement|null>(null)
+ function openProjects(){
+   if(work[0]?.permission!=='demo'){gallery.current?.showModal();return}
+   browseAfterClose.current=false
+   trigger.current=document.activeElement as HTMLElement
+   controls.current?.cancel()
+   if(!reduced)controls.current?.gesture('Trace')
+   setDisplay({step:0,closing:false})
+ }
+ function closeProjects(){
+   setReading(false)
+   setDisplay(old=>old&&{...old,closing:true})
+ }
  const gallery=useRef<HTMLDialogElement>(null)
  const [finished,finish]=useState(()=>studios.map(()=>false))
  const exhibition=useRef<HTMLDialogElement>(null)
@@ -44,7 +61,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  useEffect(()=>{
    const media=matchMedia('(prefers-reduced-motion: reduce)')
    const sync=()=>setSystem(media.matches)
-   const visibility=()=>setHidden(document.hidden||!!document.querySelector('dialog[open]'))
+   const visibility=()=>setHidden(document.hidden||!!document.querySelector('dialog[open]:not(.unfold)'))
    document.addEventListener('toggle',visibility,true)
    sync();visibility();media.addEventListener('change',sync);document.addEventListener('visibilitychange',visibility)
    return ()=>{document.removeEventListener('toggle',visibility,true);media.removeEventListener('change',sync);document.removeEventListener('visibilitychange',visibility)}
@@ -62,6 +79,22 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    const timer=setTimeout(()=>{if(!controls.current)fail('Scene loading timed out')},15000)
    return ()=>clearTimeout(timer)
  },[permitted,error,zoned])
+ useEffect(()=>{
+   if(!display)return
+   const timer=setTimeout(()=>{
+     if(display.closing){
+       setDisplay(undefined)
+       requestAnimationFrame(()=>{
+         if(browseAfterClose.current)worlds.current?.showModal()
+         else trigger.current?.focus({preventScroll:true})
+       })
+     }else setReading(true)
+   },reduced?50:display.closing?420:1650)
+   return ()=>clearTimeout(timer)
+ },[!!display,display?.closing,reduced])
+ useEffect(()=>{
+   if(error||!permitted){setReading(false);setDisplay(undefined)}
+ },[error,permitted])
  const expanded=useRef(false)
  useEffect(()=>{
    if(zoned&&state!=='Loading'&&!expanded.current){
@@ -85,9 +118,10 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  const moving=['Running','Walking','Turning','Stopping'].includes(state)
  return <section className={'origin'+(engineering?' engineering':'')+(zoned?' design-world'+(intro?' expanding':''):intro?' opening':'')} aria-label={title} data-state={state}>
    <Boundary fail={fail}><Stage controls={controls} status={status} fail={fail} opening={assembling?Infinity:intro?opening:null}
-     zone={zoned?{active,finished,openProjects:work.length?()=>gallery.current?.showModal():undefined}:undefined}
+     display={display}
+     zone={zoned?{active,finished,openProjects:work.length?openProjects:undefined}:undefined}
      enter={zoned?select:i=>router.push('/'+marks[i].id)}
-     options={{form:engineering?'Engineer':zoned?'Creator':'Origin',run:false,reduced,paused:hidden,quality:prefs.quality,manual:prefs.mode==='Explore'}}/></Boundary>
+     options={{form:engineering?'Engineer':zoned?'Creator':'Origin',run:false,reduced,paused:hidden||reading,quality:prefs.quality,manual:prefs.mode==='Explore'}}/></Boundary>
    {intro&&!zoned&&<><i className="seed"/><button className="bypass" onClick={()=>start(null)}>Skip intro →</button></>}
    {intro&&engineering&&<div aria-hidden="true" className="compiling">{['</>','01','{}','10','[]','=>','11'].map((token,i)=><i key={token} style={{'--i':i} as React.CSSProperties}>{token}</i>)}</div>}
    {zoned?<><div className="studio-heading" aria-live="polite">
@@ -97,18 +131,20 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    {active>=0&&<div className="studio-tools">
      <button onClick={center}>← Core</button>
      <button aria-pressed={finished[active]} onClick={touch}>{engineering?(finished[active]?'Disconnect':'Engineer’s Command'):finished[active]?'Undo touch':'Creator’s Touch'}</button>
-     {work.length>0&&<button onClick={()=>gallery.current?.showModal()}>{sampleMode==='demo'?'Demo':sampleMode?'Sample project':'Projects'} ({work.length})</button>}
+     {work.length>0&&<button onClick={openProjects}>{sampleMode==='demo'?'Demo':sampleMode?'Sample project':'Projects'} ({work.length})</button>}
      {active===(engineering?1:2)&&<button onClick={()=>exhibition.current?.showModal()}>View sample ↗</button>}
    </div>}
    {active>=0&&!work.length&&<p className="empty-zone">No published projects in {studios[active].name} yet.</p>}
-   <dialog ref={gallery} className="gallery" aria-label="Project exhibition" onClose={()=>gallery.current?.querySelectorAll('video').forEach(video=>video.pause())}>
+   {display&&work[0]&&<Unfold project={work[0]} step={display.step} closing={display.closing} reduced={reduced}
+     change={step=>setDisplay(old=>old&&{...old,step})} close={closeProjects} browse={()=>{browseAfterClose.current=true;closeProjects()}}/>}
+   {sampleMode!=='demo'&&<dialog ref={gallery} className="gallery" aria-label="Project exhibition" onClose={()=>gallery.current?.querySelectorAll('video').forEach(video=>video.pause())}>
      <form method="dialog"><button>Close projects</button></form>
      {work.map(p=><article key={p.id}>
        <h2>{p.title}</h2>
        <ProjectDetails project={p}/>
        <Link className="action" href={'/work/'+p.slug}>Read case study ↗</Link>
      </article>)}
-   </dialog>
+   </dialog>}
    <dialog ref={exhibition} aria-label="Sample exhibition">
      {engineering?<ApiSample/>:<><small>Composition · Sample exhibition</small>
      <h2>{sample.title}</h2>

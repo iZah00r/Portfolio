@@ -1,6 +1,7 @@
 'use client'
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {useMemo,useEffect,useRef,useState} from 'react'
+import {Display} from './unfold'
 import {Floor} from './floor'
 import {systems} from '../foundation/systems'
 import {Circuit,SystemCore} from './circuit'
@@ -18,7 +19,7 @@ import {useMonitor} from './monitor'
 import {bind} from './input'
 import {disposeTree} from './geometry'
 
-function World({zone,controls,options,status,fail,labels,opening,enter}:SceneProps & {labels:(HTMLButtonElement|null)[]}){
+function World({display,zone,controls,options,status,fail,labels,opening,enter}:SceneProps & {labels:(HTMLButtonElement|null)[]}){
   const [rig]=useState(makeRig)
   useEffect(()=>{rig.setForm(options.form??'Origin')},[rig,options.form])
   const [motion]=useState(()=>new Motion())
@@ -44,6 +45,7 @@ function World({zone,controls,options,status,fail,labels,opening,enter}:ScenePro
   const previous=useRef('')
   const pauseLatch=useRef(false)
   const platform=useRef<Group>(null),gates=useRef<Group>(null),body=useRef<Group>(null)
+  const progress=useRef(0)
   const traced=useRef(false)
   useEffect(()=>{
     gl.domElement.setAttribute('aria-label',options.manual?'Movement grid. Use arrows or WASD, Shift to run and Escape to stop.':'Movement grid. Select a destination for guided travel. Escape stops movement.')
@@ -73,7 +75,7 @@ function World({zone,controls,options,status,fail,labels,opening,enter}:ScenePro
     platform.current!.scale.setScalar(MathUtils.smoothstep(seconds,5,5.9))
     gates.current!.scale.setScalar(engineering?MathUtils.smoothstep(elapsed,.55,1.32):zoned?MathUtils.smoothstep(elapsed,.12,1.4):MathUtils.smoothstep(seconds,7,7.85))
     body.current!.scale.setScalar(MathUtils.smoothstep(seconds,2,3))
-    if(zone&&zone.active>=0&&points[zone.active].x<0&&motion.action==='Trace')rig.root.scale.x=-1
+    if(!display&&zone&&zone.active>=0&&points[zone.active].x<0&&motion.action==='Trace')rig.root.scale.x=-1
     else rig.root.scale.x=1
     for(let i=2;i<rig.head.children.length;i++)rig.head.children[i].visible=seconds>=3
     if(opening!==null&&!traced.current&&(zoned?elapsed>=0&&elapsed<1.4:seconds>=4&&seconds<5)){
@@ -88,12 +90,27 @@ function World({zone,controls,options,status,fail,labels,opening,enter}:ScenePro
         if(!motion.manual.lengthSq() && motion.position.distanceToSquared(goal)<.000001)enter(index)
       }else if(!motion.destination.equals(goal))visit.current=null
     }
-    if(zone&&zone.active>=0){
+    if(!display&&zone&&zone.active>=0){
       const stop=stops[zone.active]
       if(motion.destination||motion.manual.lengthSq()||motion.position.distanceToSquared(stop)>.00001)enter(-1)
     }
     animate(rig,motion,options.reduced,options.form)
     follow.update(camera as PerspectiveCamera,motion,size.width,size.height,dt,options.reduced)
+    const lens=camera as PerspectiveCamera
+    if(display){
+      const compact=size.width<=760||size.width/size.height<1.12
+      const direction=display.closing?-1:1
+      progress.current=options.reduced?Number(!display.closing):
+        MathUtils.clamp(progress.current+direction*dt/(display.closing?.38:.68),0,1)
+      const k=MathUtils.smoothstep(progress.current,0,1)
+      lens.zoom=compact?1-.5*k:1
+      lens.setViewOffset(size.width,size.height,size.width*(compact?.32:.355)*k,size.height*(compact?.263:0)*k,size.width,size.height)
+      gates.current!.scale.setScalar(1-k)
+    }else if(lens.view?.enabled){
+      progress.current=0
+      lens.zoom=1
+      lens.clearViewOffset()
+    }
     points.forEach((point,i)=>{
       const button=labels[i]
       if(!button)return
@@ -122,6 +139,7 @@ function World({zone,controls,options,status,fail,labels,opening,enter}:ScenePro
     <group ref={platform}><Floor paper={zoned&&!engineering} dark={engineering} rig={rig} motion={motion} follow={follow}/>
       <group ref={gates}>{engineering?<SystemCore/>:zoned&&<Core/>}{points.map((point,i)=>zone?<Station key={i} index={i} point={point} scale={scale} motion={motion} finished={zone.finished[i]} active={zone.active} reduced={options.reduced}/>:<Portal key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
     </group>
+    {display&&zone&&<Display index={zone.active} step={display.step} technical={engineering} progress={progress}/>}
     <group ref={body}><primitive object={rig.root}/></group>
   </>
 }

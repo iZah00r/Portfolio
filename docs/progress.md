@@ -44,3 +44,5 @@ Phase 06 · STROKE ready for review. Typecheck, 16 rig/motion/camera tests, one 
 Phase 07 · SYNTAX ready for review. Typecheck, 16 rig/motion/camera tests, one production build and tests/syntax.mjs passed. Chrome desktop and touch emulation evidence in docs/evidence/07. Physical device review pending. Browser favicon request returns 404.
 
 Phase 08.1 · Five content tests, typecheck and Chrome development flow passed. Production build compiled but /work returned DYNAMIC_SERVER_USAGE. Changed section routing to request-time rendering and verified in development. Production recheck pending.
+
+Phase 08.3 · 11 focused tests, typecheck, production build and production Chrome checks for Forma, CoreAPI and mobile-emulated Chromatic passed. See docs/evidence/083. Physical-device and real video playback review pending.

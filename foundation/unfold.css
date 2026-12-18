@@ -1,0 +1,53 @@
+body:has(.unfold[open]) .mast,
+.origin:has(.unfold[open]) :is(.dock,.gate,.studio-tools,.studio-heading,.location){visibility:hidden}
+.origin dialog.unfold{
+  --accent:#5737db;
+  position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
+  border:none;border-radius:0;padding:0;background:transparent;color:var(--fg);
+  overflow:auto
+}
+.origin.engineering dialog.unfold{--accent:#22d3ee}
+.unfold::backdrop{background:transparent}
+.unfold header{display:flex;align-items:center;justify-content:space-between;padding:2.8vh 4vw;position:absolute;inset:0 0 auto;z-index:1}
+.unfold header button{border-radius:30px;font-size:14px}
+.unfold header small{font-weight:650;text-transform:uppercase;letter-spacing:.1em}
+.unfold .unfold-copy{
+  margin-left:59%;background:var(--bg);border-left:var(--border);
+  padding:14dvh 4vw 5dvh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start
+}
+.unfold-copy small{color:var(--accent)}
+.unfold .unfold-copy h2{font-size:clamp(42px,5.4vw,106px);letter-spacing:-.075em;line-height:1;margin:20px 0;overflow-wrap:anywhere;max-width:100%}
+.unfold-copy p{font-size:clamp(15px,1.22vw,20px);line-height:1.55;margin:0 0 24px}
+.unfold-copy h3{font:600 13px Jet;letter-spacing:.02em;margin:12px 0}
+.timeline{display:flex;width:100%;gap:4px;margin-bottom:18px}
+.timeline button{flex:1;min-width:0;border:0;border-top:2px solid #989898;border-radius:0;padding:6px 0;font-size:clamp(12px,1vw,16px)}
+.timeline button[aria-pressed=true]{color:var(--accent);border-color:currentColor;font-weight:650}
+.timeline+p{min-height:3.2em}
+.type-specimen{font:13px Jet;display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.type-specimen strong{font:550 40px Space;letter-spacing:-.06em}
+.unfold-copy .action{padding:12px 20px;gap:8px}
+.unfold-view{position:absolute;inset:0 41% 0 0;pointer-events:none}
+.flow,.palette{display:flex;position:absolute;bottom:10%;width:100%;justify-content:center;align-items:center;gap:1.6vw;list-style:none;padding:0;margin:0;font:500 clamp(12px,1.2vw,18px) Jet}
+.flow li[aria-current]{color:var(--accent)}
+.flow span{margin-right:1.6vw;color:#a1a1aa}
+.palette span{display:flex;gap:8px;align-items:center;font-size:13px}
+.palette i{display:block;width:24px;height:24px;border:1px solid #0002;border-radius:50%}
+.unfold[data-still=false] .unfold-copy{animation:present .45s ease-out both}
+.unfold[data-closing=true][data-still=false] .unfold-copy{animation:retract .36s ease-in both}
+@keyframes present{from{opacity:0;transform:translateX(20px)}}
+@keyframes retract{to{opacity:0;transform:translateX(20px)}}
+@media(max-width:760px),(max-aspect-ratio:112/100){
+ .unfold header{padding:10px 5vw}
+ .unfold header small{font-size:10px}
+ .unfold header button{font-size:12px;padding:6px 10px}
+ .unfold .unfold-copy{margin:0;padding:24px 6vw 48px;min-height:55dvh;border-left:0;border-top:var(--border)}
+ .unfold-view{position:relative;height:45dvh}
+ .palette,.flow{bottom:4%;gap:10px}
+ .palette span{font-size:11px}
+ .palette i{width:16px;height:16px}
+ .unfold .unfold-copy h2{margin:12px 0}
+ .unfold-copy p{margin-bottom:12px}
+}
+@media(max-height:550px){.unfold header{position:relative}.unfold .unfold-copy{padding-top:20px}.unfold-view{min-height:160px}}
+@media(max-width:420px){.unfold header small{font-size:9px;max-width:34vw}.unfold header button{padding:4px 8px}}
+@media(max-height:550px) and (min-width:761px){.unfold header{background:var(--bg)}}

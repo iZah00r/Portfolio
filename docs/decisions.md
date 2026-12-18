@@ -43,3 +43,5 @@ D20 · Owner approved Phase 05 and authorized STROKE only. Offset / 01 is a samp
 D21 · Owner approved Phase 06 and authorized SYNTAX. The Engine exhibition uses a labeled local API simulation with no live backend.
 
 D22 · Phase 07 approved. Phase 08.1 uses opt-in sample=1 for verification and one case-study slug across worlds.
+
+D23 · Phase 08.2 approved. Phase 08.3 reuses the existing art and structures for demonstration exhibitions.
