@@ -42,3 +42,5 @@ Phase 05 · Origin ready for owner review. Typecheck, production build, 16 motio
 Phase 06 · STROKE ready for review. Typecheck, 16 rig/motion/camera tests, one production build and tests/stroke.mjs passed. Chrome desktop and mobile emulation evidence in docs/evidence/06. Physical phone review pending.
 
 Phase 07 · SYNTAX ready for review. Typecheck, 16 rig/motion/camera tests, one production build and tests/syntax.mjs passed. Chrome desktop and touch emulation evidence in docs/evidence/07. Physical device review pending. Browser favicon request returns 404.
+
+Phase 08.1 · Five content tests, typecheck and Chrome development flow passed. Production build compiled but /work returned DYNAMIC_SERVER_USAGE. Changed section routing to request-time rendering and verified in development. Production recheck pending.

@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict'
+import {chromium} from '@playwright/test'
+const browser=await chromium.launch({channel:'chrome'})
+const base=process.env.URL||'http://127.0.0.1:3020'
+try{
+  const page=await browser.newPage({reducedMotion:'reduce'})
+  page.setDefaultTimeout(12000)
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  const go=async path=>assert.equal((await page.goto(base+path)).status(),200)
+  const button=name=>page.getByRole('button',{name,exact:true})
+  await go('/work')
+  await page.getByText(/after publication/).filter({visible:true}).waitFor()
+  await go('/work?sample=1')
+  await page.getByLabel('World').filter({visible:true}).selectOption('syntax')
+  await page.getByLabel('Category').filter({visible:true}).selectOption('Layout fixture')
+  await page.getByLabel('Technology').filter({visible:true}).selectOption('HTML')
+  await page.getByLabel('Featured only').filter({visible:true}).check()
+  await page.getByLabel('Search projects').filter({visible:true}).fill('render')
+  await button('Search').click()
+  await page.waitForURL(/world=syntax/)
+  await page.getByText('Case study preview ↗').filter({visible:true}).waitFor()
+  await page.getByLabel('Search projects').filter({visible:true}).fill('unmatched')
+  await button('Search').click()
+  await page.getByText(/No matching projects/).filter({visible:true}).waitFor()
+  await page.getByText('Reset',{exact:true}).filter({visible:true}).click()
+  await page.getByText('Case study preview ↗').filter({visible:true}).waitFor()
+  console.log('Search, combined filters, reset and publication boundary')
+  for(const [world,zone] of [['stroke','Interface'],['syntax','Render']]){
+    await go('/'+world+'?sample=1')
+    await button('Visit '+zone).click()
+    await button('Open '+zone+' projects').click()
+    await page.getByText('Read case study ↗').filter({visible:true}).click()
+    await page.waitForURL(base+'/work/layout-study')
+    await page.locator('img').scrollIntoViewIfNeeded()
+    await page.locator('img').evaluate(img=>img.decode())
+    await page.getByText('Sample skill · Layout').filter({visible:true}).click()
+    await page.getByText('Case study preview ↗').filter({visible:true}).click()
+    await page.waitForURL(base+'/work/layout-study')
+    console.log(world,'artifact, case study, image and skill')
+  }
+  await go('/stroke')
+  await button('Visit Interface').click()
+  await page.getByText(/No published projects/).filter({visible:true}).waitFor()
+  assert.equal((await page.request.get(base+'/favicon.ico')).status(),200)
+  assert.deepEqual(errors,[])
+  console.log('Empty zone and favicon')
+}finally{await browser.close()}

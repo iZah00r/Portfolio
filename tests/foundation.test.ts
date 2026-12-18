@@ -1,3 +1,7 @@
+import {createElement} from 'react'
+import {renderToStaticMarkup} from 'react-dom/server'
+import {ProjectDetails} from '../foundation/projects'
+import {zoneProjects} from '../foundation/catalog'
 import {expect,test} from 'vitest'
 import {approvedProjects,findProject,zones,type Project} from '../foundation/catalog'
 import {parsePreferences} from '../foundation/settings'
@@ -13,10 +17,30 @@ test('one canonical cross-world record and 13 zones',()=>{
  expect(approvedProjects([project])).toEqual([])
 })
 test('approved records require rights, media alternatives and unique identity',()=>{
- const sample:Project={...findProject('layout-study')!,permission:'approved',slug:'test-only'}
+ const sample:Project={...findProject('layout-study')!,permission:'approved',slug:'test-only',media:[]}
  expect(()=>approvedProjects([sample])).toThrow()
  sample.media=[{src:'/test',alt:'Test image',rights:'Test permission'}]
  expect(approvedProjects([sample])).toHaveLength(1)
  expect(()=>approvedProjects([sample,sample])).toThrow()
  expect(()=>approvedProjects([{...sample,related:['missing']}])).toThrow()
+})
+
+test('all zone associations resolve the same ID and exclude unrelated records',()=>{
+ const record=findProject('layout-study')!
+ for(const world of ['stroke','syntax'] as const){
+   zones[world].forEach((zone,index)=>{
+     const project:Project={...record,worlds:[world],zones:[zone]}
+     expect(zoneProjects([project],world,index)).toEqual([project])
+     expect(zoneProjects([project],world,(index+1)%zones[world].length)).toEqual([])
+   })
+ }
+})
+
+test('exhibition renders authorized video, captions, outcome and project link',()=>{
+ const project:Project={...findProject('layout-study')!,permission:'approved',slug:'test-video',
+   media:[{kind:'video',src:'/sample.mp4',alt:'Sample clip',rights:'Test only',captions:'/sample.vtt'}],
+   links:[{label:'Demo',href:'https://example.org/'}],outcomes:['Verification only']}
+ const markup=renderToStaticMarkup(createElement(ProjectDetails,{project}))
+ for(const token of ['<video','controls','/sample.vtt','Verification only','https://example.org/'])expect(markup).toContain(token)
+ expect(()=>approvedProjects([{...project,links:[{label:'Demo',href:'javascript:void(0)'}]}])).toThrow()
 })

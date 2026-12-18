@@ -102,7 +102,7 @@ function World({zone,controls,options,status,fail,labels,opening,enter}:ScenePro
       project.project(camera)
       const x=(project.x+1)*size.width/2,y=(1-project.y)*size.height/2
       const hide=zoned?
-        elapsed<1.15||zone.active>=0||x<40||x>size.width-40||y<(engineering?60:80)||y+radius>size.height-62||motion.position.distanceTo(point)<.9*scale:
+        elapsed<1.15||(zone.active>=0&&(zone.active!==i||!zone.openProjects))||x<40||x>size.width-40||y<(engineering?60:80)||y+radius>size.height-62||motion.position.distanceTo(point)<.9*scale:
         seconds<7||x<42||x>size.width-42||y<80||y+radius*1.82>size.height-(size.height<540?50:75)||motion.position.distanceTo(point)<.85*scale
       if(button.hidden!==hide)button.hidden=hide
       const transform='translate('+Math.round(x)+'px, '+Math.round(y)+'px) translate(-50%,-50%)'
@@ -131,9 +131,11 @@ export default function Stage(props:SceneProps){
     <World {...props} labels={labels.current}/>
   </Canvas>
   {props.zone?(props.options.form==='Engineer'?systems:studios).map((studio,i)=><button key={studio.name} className="gate zone" hidden ref={el=>{labels.current[i]=el}}
-    aria-label={'Visit '+studio.name} onClick={()=>props.controls.current?.go(i)}>
+    aria-label={props.zone?.active===i?'Open '+studio.name+' projects':'Visit '+studio.name}
+    onClick={props.zone?.active===i?props.zone.openProjects:()=>props.controls.current?.go(i)}>
+    {props.zone?.active===i?<span>Projects ↗</span>:<>
     {props.options.form==='Engineer'&&<code aria-hidden="true">{['</>','{}','[]','ƒ','Δ','::','λ'][i]}</code>}
-    <span><small>{props.options.form==='Engineer'?(i+1).toString(2).padStart(3,'0'):'0'+(i+1)}</small>{studio.name}{props.zone?.finished[i]?' ✓':''}</span></button>):marks.map((mark,i)=><button key={mark.id} className="gate" hidden ref={el=>{labels.current[i]=el}}
+    <span><small>{props.options.form==='Engineer'?(i+1).toString(2).padStart(3,'0'):'0'+(i+1)}</small>{studio.name}{props.zone?.finished[i]?' ✓':''}</span></>}</button>):marks.map((mark,i)=><button key={mark.id} className="gate" hidden ref={el=>{labels.current[i]=el}}
     aria-label={'Visit '+mark.name} onClick={()=>props.controls.current?.go(i)}>
     <svg aria-hidden="true" width="42" height="42" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
       {i?<path d="M13 12l-9 8 9 8m14-16 9 8-9 8M24 6l-8 28"/>:<g transform="rotate(-45 20 20)"><path d="M20 3L9 21l5 9h12l5-9L20 3v14M13 30v5h14v-5"/><circle cx="20" cy="20" r="3"/></g>}

@@ -6,6 +6,8 @@ import {useState,useRef,useEffect} from 'react'
 import {marks,type Controls} from '../app/model'
 import {Boundary} from '../app/boundary'
 import {useSettings} from './settings'
+import {portfolio,zoneProjects} from './catalog'
+import {ProjectDetails} from './projects'
 import {systems} from './systems'
 import {ApiSample} from './api-sample'
 import './syntax.css'
@@ -14,7 +16,7 @@ import './origin.css'
 import './stroke.css'
 
 const Stage=dynamic(()=>import('../scene/stage'),{ssr:false})
-export function Preview({children,world}:{children:React.ReactNode,world?:'stroke'|'syntax'}){
+export function Preview({children,world,sampleMode=false}:{sampleMode?:boolean,children:React.ReactNode,world?:'stroke'|'syntax'}){
  const engineering=world==='syntax'
  const studios=engineering?systems:creativeStudios
  const core=engineering?'System Core':'Creative Core'
@@ -22,6 +24,8 @@ export function Preview({children,world}:{children:React.ReactNode,world?:'strok
  const {prefs,ready}=useSettings()
  const router=useRouter()
  const [active,select]=useState(-1)
+ const work=world&&active>=0?zoneProjects(portfolio(sampleMode).projects,world,active):[]
+ const gallery=useRef<HTMLDialogElement>(null)
  const [finished,finish]=useState(()=>studios.map(()=>false))
  const exhibition=useRef<HTMLDialogElement>(null)
  function center(){select(-1);controls.current?.reset()}
@@ -80,7 +84,7 @@ export function Preview({children,world}:{children:React.ReactNode,world?:'strok
  const moving=['Running','Walking','Turning','Stopping'].includes(state)
  return <section className={'origin'+(engineering?' engineering':'')+(zoned?' design-world'+(intro?' expanding':''):intro?' opening':'')} aria-label={title} data-state={state}>
    <Boundary fail={fail}><Stage controls={controls} status={status} fail={fail} opening={assembling?Infinity:intro?opening:null}
-     zone={zoned?{active,finished}:undefined}
+     zone={zoned?{active,finished,openProjects:work.length?()=>gallery.current?.showModal():undefined}:undefined}
      enter={zoned?select:i=>router.push('/'+marks[i].id)}
      options={{form:engineering?'Engineer':zoned?'Creator':'Origin',run:false,reduced,paused:hidden,quality:prefs.quality,manual:prefs.mode==='Explore'}}/></Boundary>
    {intro&&!zoned&&<><i className="seed"/><button className="bypass" onClick={()=>start(null)}>Skip intro →</button></>}
@@ -92,8 +96,18 @@ export function Preview({children,world}:{children:React.ReactNode,world?:'strok
    {active>=0&&<div className="studio-tools">
      <button onClick={center}>← Core</button>
      <button aria-pressed={finished[active]} onClick={touch}>{engineering?(finished[active]?'Disconnect':'Engineer’s Command'):finished[active]?'Undo touch':'Creator’s Touch'}</button>
+     {work.length>0&&<button onClick={()=>gallery.current?.showModal()}>{sampleMode?'Sample project':'Projects'} ({work.length})</button>}
      {active===(engineering?1:2)&&<button onClick={()=>exhibition.current?.showModal()}>View sample ↗</button>}
    </div>}
+   {active>=0&&!work.length&&<p className="empty-zone">No published projects in {studios[active].name} yet.</p>}
+   <dialog ref={gallery} className="gallery" aria-label="Project exhibition" onClose={()=>gallery.current?.querySelectorAll('video').forEach(video=>video.pause())}>
+     <form method="dialog"><button>Close projects</button></form>
+     {work.map(p=><article key={p.id}>
+       <h2>{p.title}</h2>
+       <ProjectDetails project={p}/>
+       <Link className="action" href={'/work/'+p.slug}>Read case study ↗</Link>
+     </article>)}
+   </dialog>
    <dialog ref={exhibition} aria-label="Sample exhibition">
      {engineering?<ApiSample/>:<><small>Composition · Sample exhibition</small>
      <h2>{sample.title}</h2>
