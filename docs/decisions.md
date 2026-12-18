@@ -47,3 +47,5 @@ D22 · Phase 07 approved. Phase 08.1 uses opt-in sample=1 for verification and o
 D23 · Phase 08.2 approved. Phase 08.3 reuses the existing art and structures for demonstration exhibitions.
 
 D24 · Phase 08.3 approved. Vision defaults off. Character interactions can be disabled independently.
+
+D25 · Owner approved Phase 09.1 and authorized Living Universe. Binary transformations use existing zone identifiers.

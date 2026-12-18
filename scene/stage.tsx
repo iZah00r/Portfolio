@@ -13,6 +13,7 @@ import {Follow,landmarks} from './camera'
 import {marks,type SceneProps} from '../app/model'
 import {Vector2,Vector3,PerspectiveCamera,Group,MathUtils} from 'three'
 import {makeRig} from './rig'
+import {Universe} from './living'
 import {Awareness} from './awareness'
 import {Motion} from './controller'
 import {animate} from './animation'
@@ -23,10 +24,17 @@ import {disposeTree} from './geometry'
 function World({display,zone,controls,options,status,fail,labels,opening,enter}:SceneProps & {labels:(HTMLButtonElement|null)[]}){
   const [rig]=useState(makeRig)
   useEffect(()=>{rig.setForm(options.form??'Origin')},[rig,options.form])
+  const {gl,camera,size}=useThree()
+  const heading=useRef<HTMLElement|null>(null)
+  useEffect(()=>{
+    const root=gl.domElement.closest('.origin')
+    heading.current=root?.querySelector<HTMLElement>('h1')??null
+  },[gl])
+  const [universe]=useState(()=>new Universe())
+  const ripple=useRef<import('three').Mesh<import('three').RingGeometry,import('three').MeshBasicMaterial>>(null)
   const [awareness]=useState(()=>new Awareness())
   const intensity=useRef(0)
   const [motion]=useState(()=>new Motion())
-  const {gl,camera,size}=useThree()
   useEffect(()=>awareness.watch(gl.domElement),[gl,awareness])
   const [follow]=useState(()=>new Follow())
   const [project]=useState(()=>new Vector3())
@@ -37,6 +45,8 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
     const layout=landmarks(size.width,size.height)
     return {...layout,stops:layout.points}
   },[zoned,engineering,size.width,size.height])
+  const active=zone?.active??-1
+  const event=[active,zone?.finished[active],options.vision,!!display].join('/')
   const anchors=useRef(stops)
   useEffect(()=>{
     anchors.current=stops
@@ -105,6 +115,22 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
       const stop=stops[zone.active]
       if(motion.destination||motion.manual.lengthSq()||motion.position.distanceToSquared(stop)>.00001)enter(-1)
     }
+    const quiet=options.reduced||!!display||opening!==null
+    universe.update(motion,Math.min(dt,.12),event,quiet,gl.getPixelRatio()<1)
+    const title=heading.current
+    if(title){
+      const offset=Math.round(4*universe.travel*motion.direction.x)
+      const rise=Math.round(3*universe.response(motion.position))
+      const shift=offset||rise?offset+'px '+(-rise)+'px':''
+      if(title.style.translate!==shift)title.style.translate=shift
+    }
+    const ring=ripple.current!
+    ring.visible=universe.strength>0
+    if(ring.visible){
+      ring.position.set(universe.origin.x,.028,universe.origin.y)
+      ring.scale.setScalar(.18+1.48*(1-universe.strength))
+      ring.material.opacity=universe.strength*.46
+    }
     animate(rig,motion,options.reduced,options.form,awareness.pointing)
     rig.head.rotation.y+=awareness.gazeX*.18
     rig.head.rotation.x+=awareness.gazeY*.09
@@ -127,6 +153,11 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
     points.forEach((point,i)=>{
       const button=labels[i]
       if(!button)return
+      const lift=universe.response(point)
+      const offset=Math.round(lift*4)
+      const label=button.lastElementChild as HTMLElement|null
+      const translate=offset?'0px '+(-offset)+'px':''
+      if(label&&label.style.translate!==translate)label.style.translate=translate
       project.set(point.x,(zoned?1.12:1.32)*scale,point.y)
       const radius=Math.max(zoned?23:34,(engineering&&i===1?.72:1)*scale*size.height/(.555*camera.position.distanceTo(project)))
       project.project(camera)
@@ -149,8 +180,12 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
   return <>
     <hemisphereLight intensity={2.1}/>
     <directionalLight position={[-4,7,4]} intensity={1.7}/>
+    <mesh ref={ripple} visible={false} rotation-x={-Math.PI/2}>
+      <ringGeometry args={[.984,1,64]}/>
+      <meshBasicMaterial transparent depthWrite={false} color={engineering?'#22d3ee':'#6548f5'}/>
+    </mesh>
     <group ref={platform}><Floor paper={zoned&&!engineering} dark={engineering} rig={rig} motion={motion} follow={follow}/>
-      <group ref={gates}>{engineering?<SystemCore/>:zoned&&<Core/>}{points.map((point,i)=>zone?<Station vision={!!options.vision} key={i} index={i} point={point} scale={scale} motion={motion} finished={zone.finished[i]} active={zone.active} reduced={options.reduced}/>:<Portal vision={!!options.vision} key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
+      <group ref={gates}>{engineering?<SystemCore/>:zoned&&<Core/>}{points.map((point,i)=>zone?<Station universe={universe} vision={!!options.vision} key={i} index={i} point={point} scale={scale} motion={motion} finished={zone.finished[i]} active={zone.active} reduced={options.reduced}/>:<Portal universe={universe} vision={!!options.vision} key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
     </group>
     {display&&zone&&<Display vision={!!options.vision} index={zone.active} step={display.step} technical={engineering} progress={progress}/>}
     <group ref={body}><primitive object={rig.root}/></group>

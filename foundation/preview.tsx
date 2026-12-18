@@ -8,6 +8,7 @@ import {Boundary} from '../app/boundary'
 import {useSettings} from './settings'
 import {profile} from './profile'
 import {portfolio,zoneProjects,type Mode} from './catalog'
+import {carryLine} from './line'
 import {Unfold} from './unfold'
 import {ProjectDetails} from './projects'
 import {systems} from './systems'
@@ -108,6 +109,15 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    window.addEventListener('keydown',shortcut)
    return ()=>window.removeEventListener('keydown',shortcut)
  },[permitted,error,vision])
+ useEffect(()=>{
+   if(!world||!permitted||reduced||error)return
+   const home=document.querySelector('.mast .brand')
+   const returning=(e:Event)=>{
+     if(e instanceof MouseEvent&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)carryLine(engineering,true)
+   }
+   home?.addEventListener('click',returning)
+   return ()=>home?.removeEventListener('click',returning)
+ },[world,permitted,reduced,error,engineering])
  const expanded=useRef(false)
  useEffect(()=>{
    if(zoned&&state!=='Loading'&&!expanded.current){
@@ -139,7 +149,10 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    <Boundary fail={fail}><Stage controls={controls} status={status} fail={fail} opening={assembling?Infinity:intro?opening:null}
      display={display}
      zone={zoned?{active,finished,openProjects:work.length?openProjects:undefined}:undefined}
-     enter={zoned?select:i=>router.push('/'+marks[i].id)}
+     enter={zoned?select:i=>{
+       if(!reduced)carryLine(i===1)
+       router.push('/'+marks[i].id)
+     }}
      options={{vision,interactions:prefs.interactions==='On',form:engineering?'Engineer':zoned?'Creator':'Origin',run:false,reduced,paused:hidden||reading,quality:prefs.quality,manual:prefs.mode==='Explore'}}/></Boundary>
    {intro&&!zoned&&<><i className="seed"/><button className="bypass" onClick={()=>start(null)}>Skip intro →</button></>}
    {intro&&engineering&&<div aria-hidden="true" className="compiling">{['</>','01','{}','10','[]','=>','11'].map((token,i)=><i key={token} style={{'--i':i} as React.CSSProperties}>{token}</i>)}</div>}
@@ -190,7 +203,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
      {studios.map((s,i)=><button key={s.name} disabled={state==='Loading'} onClick={()=>{select(-1);controls.current?.go(i)}}>0{i+1}　{s.name} →</button>)}
      <button onClick={()=>{worlds.current?.close();exhibition.current?.showModal()}} type="button">Sample exhibition ↗</button>
      <button onClick={center}>Return to core</button>
-     <Link className="textlink" href="/">← Origin</Link>
+     <Link className="textlink" href="/" onNavigate={()=>{if(!reduced)carryLine(engineering,true)}}>← Origin</Link>
      <button>Close</button>
     </form>
    </dialog>:<dialog ref={worlds} aria-label="Choose a world">

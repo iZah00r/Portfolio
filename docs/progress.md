@@ -48,3 +48,5 @@ Phase 08.1 · Five content tests, typecheck and Chrome development flow passed. 
 Phase 08.3 · 11 focused tests, typecheck, production build and production Chrome checks for Forma, CoreAPI and mobile-emulated Chromatic passed. See docs/evidence/083. Physical-device and real video playback review pending.
 
 Phase 09.1 · 17 focused tests, typecheck, production build and tests/vision.mjs passed in Chrome with desktop and narrow viewports. Physical phone review pending.
+
+Phase 09.2 · 18 focused tests, type checking, production build and Chrome tests/living.mjs passed. Physical mobile review pending.

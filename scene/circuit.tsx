@@ -1,5 +1,6 @@
+import {binaryTarget,matter,type Universe} from './living'
 import {useFrame} from '@react-three/fiber'
-import {useMemo,useRef} from 'react'
+import {useLayoutEffect,useMemo,useRef} from 'react'
 import * as T from 'three'
 import type {Motion} from './controller'
 
@@ -102,8 +103,12 @@ export function SystemCore(){
   return <Wires geometry={grid}/>
 }
 
-export function Circuit({vision,point,index,scale,motion,finished,active,reduced}:{vision:boolean,point:T.Vector2,index:number,scale:number,motion:Motion,finished:boolean,active:number,reduced:boolean}){
-  const shape=useMemo(()=>structure(index),[index])
+export function Circuit({universe,vision,point,index,scale,motion,finished,active,reduced}:{universe:Universe,vision:boolean,point:T.Vector2,index:number,scale:number,motion:Motion,finished:boolean,active:number,reduced:boolean}){
+  const shape=useMemo(()=>binaryTarget(structure(index),index),[index])
+  const center=useRef<T.Group>(null)
+  const wire=useRef<T.LineSegments>(null)
+  useLayoutEffect(()=>{wire.current?.updateMorphTargets()},[shape])
+  const transition=useRef({selected:false,finished:false,progress:1})
   const unit=useRef<T.Group>(null),packet=useRef<T.Group>(null),signal=useRef<T.Group>(null)
   const route=useMemo(()=>{
     const {edge,build}=segments()
@@ -128,13 +133,29 @@ export function Circuit({vision,point,index,scale,motion,finished,active,reduced
   },[])
   useFrame((_,dt)=>{
     const t=reduced?0:motion.age
-    route.path.getPoint((t*.32+index*.121+.12)%1,packet.current!.position)
+    const state=transition.current
+    const selected=active===index
+    if(selected!==state.selected||finished!==state.finished){
+      state.progress=0
+      state.selected=selected
+      state.finished=finished
+    }
+    state.progress=universe.quiet?1:Math.min(1,state.progress+dt*1.05)
+    const digit=matter(state.progress)
+    const weights=wire.current?.morphTargetInfluences
+    if(weights)weights[0]=digit
+    center.current!.scale.setScalar(1-digit*.95)
+    const wave=universe.response(point)
+    packet.current!.scale.setScalar(1+wave+universe.travel)
+    route.path.getPoint(universe.along(index),packet.current!.position)
     const group=unit.current!
     const near=T.MathUtils.smoothstep(motion.position.distanceTo(point)/scale,.36,1.15)
     const k=reduced?1:1-Math.exp(-7*dt)
     group.scale.setScalar(group.scale.x+((active===index?1.25:index===1?.8:.97)*near-group.scale.x)*k)
     const yaw=(point.x>0?-.45:.48)+.12*Math.sin(t*.64+index)
     group.rotation.y+=((finished?yaw*.34:yaw)-group.rotation.y)*k
+    group.scale.z*=1+wave*.14
+    wire.current!.rotation.y=-group.rotation.y*digit
     if(signal.current)signal.current.position.y=((t*.77+.5)%1-.5)*1.88
   })
   return <>
@@ -146,8 +167,8 @@ export function Circuit({vision,point,index,scale,motion,finished,active,reduced
         <ringGeometry args={[.66,.684,6]}/><meshBasicMaterial color={finished?cyan:dim}/>
       </mesh>
       <group ref={unit} position-y={1.12} rotation-x={index===0||index===3?-.26:.08}>
-        <Wires geometry={shape}/>
-        <Packet size={finished?.33:.15}/>
+        <lineSegments ref={wire} geometry={shape}><lineBasicMaterial vertexColors/></lineSegments>
+        <group ref={center}><Packet size={finished?.33:.15}/></group>
         {(vision||finished)&&<group rotation-z={-Math.PI/2} position-z={.54}><Wires geometry={links}/><group ref={signal}><Packet size={.14}/></group></group>}
       </group>
     </group>

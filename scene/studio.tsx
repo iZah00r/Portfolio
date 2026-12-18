@@ -1,3 +1,4 @@
+import type {Universe} from './living'
 import {PathGuide,Registration} from './vision'
 import {useEffect,useMemo,useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
@@ -86,9 +87,20 @@ export function Core(){
   </group>
 }
 
-export function Studio({vision,point,index,scale,motion,finished,active,reduced}:{vision:boolean,point:T.Vector2,index:number,scale:number,motion:Motion,finished:boolean,active:number,reduced:boolean}){
+export function Studio({universe,vision,point,index,scale,motion,finished,active,reduced}:{universe:Universe,vision:boolean,point:T.Vector2,index:number,scale:number,motion:Motion,finished:boolean,active:number,reduced:boolean}){
   const art=useRef<T.Group>(null),pulse=useRef<T.Mesh>(null),outline=useRef<T.Mesh>(null)
   const amount=useRef(0)
+  const pigment=useRef<T.Group>(null)
+  const paint=useMemo(()=>new T.Color(colors[index]),[index])
+  const neutral=useMemo(()=>new T.Color('#bcb9c4'),[])
+  const materials=useRef<T.MeshStandardMaterial[]>([])
+  useEffect(()=>{
+    const targets:T.MeshStandardMaterial[]=[]
+    pigment.current?.traverse(child=>{
+      if(child instanceof T.Mesh&&child.material.color.equals(neutral))targets.push(child.material)
+    })
+    materials.current=targets
+  },[neutral])
   const path=useMemo(()=>{
     const curve=new T.CubicBezierCurve3(new T.Vector3(0,.014,0),new T.Vector3(point.x*.65,.014,-.3),
       new T.Vector3(point.x*.25,.014,point.y),new T.Vector3(point.x,.014,point.y))
@@ -98,7 +110,16 @@ export function Studio({vision,point,index,scale,motion,finished,active,reduced}
     const t=reduced?0:motion.age
     const k=reduced?1:1-Math.exp(-6*dt)
     amount.current+=((finished?1:0)-amount.current)*k
-    path.curve.getPoint((.33+index*.16+t*.22)%1,pulse.current!.position)
+    const wave=universe.response(point)
+    pulse.current!.scale.setScalar(1+wave+universe.travel)
+    path.curve.getPoint(universe.along(index),pulse.current!.position)
+    const layers=materials.current
+    for(let i=0;i<layers.length;i++){
+      const delay=i/layers.length*.44
+      const blend=T.MathUtils.smoothstep(amount.current,delay,delay+.56)
+      layers[i].color.lerpColors(neutral,paint,Math.max(blend,wave*.55))
+    }
+    pigment.current!.scale.z=1+.24*wave+.14*amount.current
     const group=art.current!,a=amount.current
     group.position.y=1.12+a*.12+(reduced?0:.055*Math.sin(t*1.65+index))
     group.rotation.y=.12*Math.sin(t*.9+index)+a*Math.PI*2
@@ -120,7 +141,7 @@ export function Studio({vision,point,index,scale,motion,finished,active,reduced}
       </mesh>
       <group ref={art} rotation-x={-.29}>
         {vision&&<Registration/>}
-        <Sculpture index={index} color={finished?accent:'#bcb9c4'}/>
+        <group ref={pigment}><Sculpture index={index} color="#bcb9c4"/></group>
         <mesh ref={outline} position-z={-.41}>
           <torusGeometry args={[1.01,finished?.045:.009,6,72]}/><meshBasicMaterial color={finished?accent:'#85808e'}/>
           {[1,-1].map(s=><Block key={s} at={[s*1.01,0,0]} size={[.085,.085,.08]} color={purple}/>)}

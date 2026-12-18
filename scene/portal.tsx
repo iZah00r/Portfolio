@@ -1,3 +1,4 @@
+import type {Universe} from './living'
 import {PathGuide} from './vision'
 import {useMemo,useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
@@ -37,7 +38,7 @@ function contours(code:boolean){
   return geometry
 }
 
-export function Portal({vision,at,scale,code,motion,reduced}:{vision:boolean,at:T.Vector2,scale:number,code:boolean,motion:Motion,reduced:boolean}){
+export function Portal({universe,vision,at,scale,code,motion,reduced}:{universe:Universe,vision:boolean,at:T.Vector2,scale:number,code:boolean,motion:Motion,reduced:boolean}){
   const geometry=useMemo(()=>contours(code),[code])
   const sculpture=useRef<T.Group>(null),pulse=useRef<T.Mesh>(null)
   const path=useMemo(()=>{
@@ -47,9 +48,12 @@ export function Portal({vision,at,scale,code,motion,reduced}:{vision:boolean,at:
   },[at])
   useFrame(()=>{
     const t=reduced?0:motion.age
-    path.curve.getPoint((t*.27+.58)%1,pulse.current!.position)
+    const wave=universe.response(at)
+    path.curve.getPoint(universe.along(code?1:0),pulse.current!.position)
+    pulse.current!.scale.setScalar(1+universe.travel+.7*wave)
     const group=sculpture.current!
     group.rotation.z=code?0:t*.092
+    group.rotation.y=(code?-.47:.25)+wave*.14
     group.position.y=1.32+.045*Math.sin(t*1.6)
     const near=motion.position.distanceTo(at)/scale
     group.scale.setScalar(T.MathUtils.smoothstep(near,.42,1.06)*(.98+.06*Math.sin(t*.91)*Number(!reduced)+.1*(1-T.MathUtils.smoothstep(near,1,3))))
