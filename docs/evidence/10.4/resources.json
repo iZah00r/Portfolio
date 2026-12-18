@@ -1,0 +1,135 @@
+[
+  {
+    "world": "",
+    "action": "start",
+    "buffers": 14,
+    "textures": 5,
+    "shifts": []
+  },
+  {
+    "world": "",
+    "action": "vision 2",
+    "buffers": 100,
+    "textures": 5,
+    "shifts": []
+  },
+  {
+    "world": "",
+    "action": "vision 10",
+    "buffers": 100,
+    "textures": 5,
+    "shifts": []
+  },
+  {
+    "world": "stroke",
+    "action": "start",
+    "buffers": 362,
+    "textures": 6,
+    "shifts": []
+  },
+  {
+    "world": "stroke",
+    "action": "vision 2",
+    "buffers": 366,
+    "textures": 6,
+    "shifts": []
+  },
+  {
+    "world": "stroke",
+    "action": "vision 10",
+    "buffers": 366,
+    "textures": 6,
+    "shifts": []
+  },
+  {
+    "world": "stroke",
+    "action": "closed 1",
+    "buffers": 366,
+    "textures": 6,
+    "shifts": []
+  },
+  {
+    "world": "stroke",
+    "action": "closed 2",
+    "buffers": 366,
+    "textures": 6,
+    "shifts": []
+  },
+  {
+    "world": "stroke",
+    "action": "closed 3",
+    "buffers": 366,
+    "textures": 6,
+    "shifts": []
+  },
+  {
+    "world": "syntax",
+    "action": "start",
+    "buffers": 144,
+    "textures": 12,
+    "shifts": []
+  },
+  {
+    "world": "syntax",
+    "action": "vision 2",
+    "buffers": 148,
+    "textures": 12,
+    "shifts": []
+  },
+  {
+    "world": "syntax",
+    "action": "vision 10",
+    "buffers": 148,
+    "textures": 12,
+    "shifts": []
+  },
+  {
+    "world": "syntax",
+    "action": "closed 1",
+    "buffers": 148,
+    "textures": 12,
+    "shifts": []
+  },
+  {
+    "world": "syntax",
+    "action": "closed 2",
+    "buffers": 148,
+    "textures": 12,
+    "shifts": []
+  },
+  {
+    "world": "syntax",
+    "action": "closed 3",
+    "buffers": 148,
+    "textures": 12,
+    "shifts": []
+  },
+  {
+    "cycle": 5,
+    "nodes": 520,
+    "jsEventListeners": 381,
+    "heap": 10966944,
+    "active": 0
+  },
+  {
+    "cycle": 10,
+    "nodes": 631,
+    "jsEventListeners": 399,
+    "heap": 11466724,
+    "active": 0
+  },
+  {
+    "cycle": 15,
+    "nodes": 586,
+    "jsEventListeners": 396,
+    "heap": 11685820,
+    "active": 0
+  },
+  {
+    "cycle": 20,
+    "nodes": 520,
+    "jsEventListeners": 381,
+    "heap": 11818828,
+    "active": 0
+  }
+]

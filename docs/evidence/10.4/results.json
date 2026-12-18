@@ -1,0 +1,251 @@
+{
+  "existingScripts": [
+    {
+      "name": "aa",
+      "exit": 0
+    },
+    {
+      "name": "access-device",
+      "exit": 0
+    },
+    {
+      "name": "access",
+      "exit": 1,
+      "firstWait": "- waiting for getByRole('status').filter({ hasText: 'Idle' }) to be visible"
+    },
+    {
+      "name": "benchmark",
+      "exit": 1,
+      "firstWait": "- waiting for getByRole('status').filter({ hasText: 'Idle' }) to be visible"
+    },
+    {
+      "name": "capture",
+      "exit": 1,
+      "firstWait": "- waiting for getByRole('status').filter({ hasText: 'Idle' }) to be visible"
+    },
+    {
+      "name": "check",
+      "exit": 1,
+      "firstWait": "- waiting for getByRole('button', { name: 'Destinations', exact: true })"
+    },
+    {
+      "name": "content",
+      "exit": 0
+    },
+    {
+      "name": "cycles",
+      "exit": 1,
+      "firstWait": "- waiting for getByRole('status').filter({ hasText: 'Idle' }) to be visible"
+    },
+    {
+      "name": "focus",
+      "exit": 1,
+      "firstWait": "- waiting for getByRole('status').filter({ hasText: 'Idle' }) to be visible"
+    },
+    {
+      "name": "foundation-cycles",
+      "exit": 0
+    },
+    {
+      "name": "foundation-review",
+      "exit": 1,
+      "firstWait": "- waiting for getByRole('link', { name: 'Selected work ↗', exact: true })"
+    },
+    {
+      "name": "foundation",
+      "exit": 0
+    },
+    {
+      "name": "fusion",
+      "exit": 0
+    },
+    {
+      "name": "headed",
+      "exit": 1,
+      "firstWait": "- waiting for getByRole('status').filter({ hasText: 'Idle' }) to be visible"
+    },
+    {
+      "name": "input",
+      "exit": 1,
+      "firstWait": "- waiting for getByRole('status').filter({ hasText: 'Idle' }) to be visible"
+    },
+    {
+      "name": "lab",
+      "exit": 0
+    },
+    {
+      "name": "living",
+      "exit": 0
+    },
+    {
+      "name": "load",
+      "exit": 1,
+      "firstWait": "- waiting for getByRole('status').filter({ hasText: 'Idle' }) to be visible"
+    },
+    {
+      "name": "origin",
+      "exit": 0
+    },
+    {
+      "name": "payload",
+      "exit": 0
+    },
+    {
+      "name": "performance",
+      "exit": 0
+    },
+    {
+      "name": "polish",
+      "exit": 0
+    },
+    {
+      "name": "recovery",
+      "exit": 1,
+      "firstWait": "- waiting for getByText('WebGL 2 unavailable') to be visible"
+    },
+    {
+      "name": "resources",
+      "exit": 0
+    },
+    {
+      "name": "stroke",
+      "exit": 0
+    },
+    {
+      "name": "suspension",
+      "exit": 0
+    },
+    {
+      "name": "syntax",
+      "exit": 0
+    },
+    {
+      "name": "tab-restore",
+      "exit": 0
+    },
+    {
+      "name": "unfold",
+      "exit": 0
+    },
+    {
+      "name": "verify-motion-preference",
+      "exit": 1,
+      "firstWait": "- waiting for getByRole('status').filter({ hasText: 'Idle' }) to be visible"
+    },
+    {
+      "name": "view",
+      "exit": 0
+    },
+    {
+      "name": "vision",
+      "exit": 0
+    },
+    {
+      "name": "visual-acceptance",
+      "exit": 1,
+      "firstWait": "- waiting for getByRole('status').filter({ hasText: 'Idle' }) to be visible"
+    },
+    {
+      "name": "zoom",
+      "exit": 0
+    }
+  ],
+  "release": {
+    "chrome": [
+      "/unknown 200",
+      "/work/unknown 404",
+      "/showcase 404",
+      "{ routes: 36, links: 98, canonicals: 0, issues: [] }",
+      "Explore, glasses adjustment, gesture interruption, walk, run, jump, landing, turn and wave passed",
+      "stroke Interface Forma",
+      "stroke Identity Monogram",
+      "stroke Composition Chromatic",
+      "stroke Motion Kinetic",
+      "stroke Play Momentum",
+      "stroke Play Velocity",
+      "stroke Experiment Infinite Canvas",
+      "syntax Render Nexus",
+      "syntax Engine CoreAPI",
+      "syntax System Atlas",
+      "syntax Intelligence Neural",
+      "syntax Simulation Velocity",
+      "syntax Architecture Grid",
+      "syntax Lab Sandbox",
+      "All 13 demonstrations, both Velocity entries and safe text handling passed"
+    ],
+    "edge": [
+      "/unknown 200",
+      "/work/unknown 404",
+      "/showcase 404",
+      "{ routes: 36, links: 98, canonicals: 0, issues: [] }",
+      "Explore, glasses adjustment, gesture interruption, walk, run, jump, landing, turn and wave passed",
+      "stroke Interface Forma",
+      "stroke Identity Monogram",
+      "stroke Composition Chromatic",
+      "stroke Motion Kinetic",
+      "stroke Play Momentum",
+      "stroke Play Velocity",
+      "stroke Experiment Infinite Canvas",
+      "syntax Render Nexus",
+      "syntax Engine CoreAPI",
+      "syntax System Atlas",
+      "syntax Intelligence Neural",
+      "syntax Simulation Velocity",
+      "syntax Architecture Grid",
+      "syntax Lab Sandbox",
+      "All 13 demonstrations, both Velocity entries and safe text handling passed"
+    ]
+  },
+  "payload": [
+    [
+      "/",
+      {
+        "wire": 556706,
+        "totals": {
+          "documentOrData": 10169,
+          "css": 8068,
+          "js": 417152,
+          "woff2": 111060,
+          "ico": 156
+        },
+        "failed": []
+      }
+    ],
+    [
+      "/stroke",
+      {
+        "wire": 560965,
+        "totals": {
+          "documentOrData": 10663,
+          "css": 8068,
+          "js": 420951,
+          "woff2": 111060,
+          "ico": 156
+        },
+        "failed": []
+      }
+    ],
+    [
+      "/syntax",
+      {
+        "wire": 560784,
+        "totals": {
+          "documentOrData": 10482,
+          "css": 8068,
+          "js": 420951,
+          "woff2": 111060,
+          "ico": 156
+        },
+        "failed": []
+      }
+    ]
+  ],
+  "audit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  }
+}
