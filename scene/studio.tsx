@@ -1,5 +1,5 @@
 import type {Universe} from './living'
-import {PathGuide,Registration} from './vision'
+import {PathGuide,Registration,useOwnedGeometry} from './vision'
 import {useEffect,useMemo,useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as T from 'three'
@@ -106,6 +106,7 @@ export function Studio({universe,vision,point,index,scale,motion,finished,active
       new T.Vector3(point.x*.25,.014,point.y),new T.Vector3(point.x,.014,point.y))
     return {curve,geometry:new T.TubeGeometry(curve,50,.009,5)}
   },[point])
+  useOwnedGeometry(path.geometry)
   useFrame((_,dt)=>{
     const t=reduced?0:motion.age
     const k=reduced?1:1-Math.exp(-6*dt)

@@ -11,12 +11,13 @@ export function makeRig(){
   const root=new Group(), parts=geometry()
   const head=parts.head()
   root.add(head)
-  const spine=parts.segment(root,.038)
+  const segment=parts.segments(root,9)
+  const spine=segment(.038)
   const pelvis=new V(0,1.01,0), neck=new V(0,1.88,0)
   const limbs=[-1,1].map(side=>{
     const shoulder=new V(0,1.66,0), elbow=new V(side*.29,1.39,-.035), hand=new V(side*.37,1.08,.035)
     const knee=new V(side*.15,.53,.025),foot=new V(side*.25,.04,0)
-    const upper=parts.segment(root),lower=parts.segment(root),thigh=parts.segment(root,.036),shin=parts.segment(root,.036)
+    const upper=segment(),lower=segment(),thigh=segment(.036),shin=segment(.036)
     return {side,shoulder,elbow,hand,knee,foot,update(){
       upper(shoulder,elbow);lower(elbow,hand);thigh(pelvis,knee);shin(knee,foot)
     }}
@@ -30,7 +31,8 @@ export function makeRig(){
   // One connected stroke, shared by drawing, pointing and connecting.
   const line=new Group()
   root.add(line)
-  const strokes=Array.from({length:4},()=>parts.segment(line,.012,parts.accent))
+  const stroke=parts.segments(line,4,parts.accent)
+  const strokes=Array.from({length:4},()=>stroke(.012))
   const knots=Array.from({length:5},()=>new V())
   function trace(from:V,to:V,amount:number,curve:number){
     line.userData.amount=amount

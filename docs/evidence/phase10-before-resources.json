@@ -1,0 +1,156 @@
+[
+  {
+    "world": "",
+    "action": "start",
+    "buffers": 12,
+    "textures": 5,
+    "shifts": [
+      [
+        0.077197265625,
+        " MAIN",
+        "mast NAV",
+        "tools #text"
+      ]
+    ]
+  },
+  {
+    "world": "",
+    "action": "vision 2",
+    "buffers": 98,
+    "textures": 5,
+    "shifts": []
+  },
+  {
+    "world": "",
+    "action": "vision 10",
+    "buffers": 106,
+    "textures": 5,
+    "shifts": []
+  },
+  {
+    "world": "stroke",
+    "action": "start",
+    "buffers": 356,
+    "textures": 6,
+    "shifts": [
+      [
+        0.084375,
+        " MAIN",
+        "mast NAV",
+        "tools #text"
+      ]
+    ]
+  },
+  {
+    "world": "stroke",
+    "action": "vision 2",
+    "buffers": 372,
+    "textures": 6,
+    "shifts": []
+  },
+  {
+    "world": "stroke",
+    "action": "vision 10",
+    "buffers": 420,
+    "textures": 6,
+    "shifts": []
+  },
+  {
+    "world": "stroke",
+    "action": "closed 1",
+    "buffers": 420,
+    "textures": 6,
+    "shifts": []
+  },
+  {
+    "world": "stroke",
+    "action": "closed 2",
+    "buffers": 420,
+    "textures": 6,
+    "shifts": []
+  },
+  {
+    "world": "stroke",
+    "action": "closed 3",
+    "buffers": 420,
+    "textures": 6,
+    "shifts": []
+  },
+  {
+    "world": "syntax",
+    "action": "start",
+    "buffers": 138,
+    "textures": 12,
+    "shifts": [
+      [
+        0.084375,
+        " MAIN",
+        "mast NAV",
+        "tools #text"
+      ]
+    ]
+  },
+  {
+    "world": "syntax",
+    "action": "vision 2",
+    "buffers": 184,
+    "textures": 12,
+    "shifts": []
+  },
+  {
+    "world": "syntax",
+    "action": "vision 10",
+    "buffers": 296,
+    "textures": 12,
+    "shifts": []
+  },
+  {
+    "world": "syntax",
+    "action": "closed 1",
+    "buffers": 298,
+    "textures": 12,
+    "shifts": []
+  },
+  {
+    "world": "syntax",
+    "action": "closed 2",
+    "buffers": 300,
+    "textures": 12,
+    "shifts": []
+  },
+  {
+    "world": "syntax",
+    "action": "closed 3",
+    "buffers": 302,
+    "textures": 12,
+    "shifts": []
+  },
+  {
+    "cycle": 5,
+    "nodes": 484,
+    "jsEventListeners": 380,
+    "heap": 10796596,
+    "active": 0
+  },
+  {
+    "cycle": 10,
+    "nodes": 582,
+    "jsEventListeners": 398,
+    "heap": 11371476,
+    "active": 0
+  },
+  {
+    "cycle": 15,
+    "nodes": 538,
+    "jsEventListeners": 395,
+    "heap": 11601456,
+    "active": 0
+  },
+  {
+    "cycle": 20,
+    "nodes": 486,
+    "jsEventListeners": 380,
+    "heap": 11593104,
+    "active": 0
+  }
+]

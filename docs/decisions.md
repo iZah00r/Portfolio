@@ -53,3 +53,5 @@ D25 · Owner approved Phase 09.1 and authorized Living Universe. Binary transfor
 - D26 · Owner approved 09.2 and authorized temporary Fusion and Other Self for 09.3. Velocity shares one demo case study across Play and Simulation.
 
 - D27 · Owner approved 09.3 and authorized optional experiments. Share bounded SVG studies between spatial exhibitions and /lab. Terminal responses use an exact command list.
+
+- D28 · Owner approved 09.4 and froze features. Phase 10.1 batches existing geometry and explicitly releases replaced buffers. Keep the measured scene split and quality thresholds.

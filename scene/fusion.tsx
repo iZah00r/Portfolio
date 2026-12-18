@@ -35,6 +35,10 @@ export function reflection(rig:Rig,dark:boolean){
       o.quaternion.copy(s.quaternion)
       o.scale.copy(s.scale)
       o.visible=s.visible
+      if(o instanceof T.InstancedMesh&&s instanceof T.InstancedMesh&&o.parent===root){
+        o.instanceMatrix.array.set(s.instanceMatrix.array)
+        o.instanceMatrix.needsUpdate=true
+      }
     }
     trace.visible=rig.line.visible
     if(trace.visible){
@@ -46,7 +50,12 @@ export function reflection(rig:Rig,dark:boolean){
     root.scale.x*=-1
     root.visible=k>0
     inks.forEach((ink,m)=>{ink.opacity=m.opacity*.76*k})
-  },dispose(){trace.geometry.dispose();trace.material.dispose();inks.forEach(m=>m.dispose())}}
+  },dispose(){
+    for(const [o] of pairs)if(o instanceof T.InstancedMesh)o.dispose()
+    trace.geometry.dispose()
+    trace.material.dispose()
+    inks.forEach(m=>m.dispose())
+  }}
 }
 
 export function Echo({rig,dark,progress}:{rig:Rig,dark:boolean,progress:React.RefObject<number>}){
@@ -82,8 +91,9 @@ export function Track({technical,dark,reduced,vision,step}:{technical:boolean,da
   const data=useMemo(()=>{
     const path=new T.BufferAttribute(new Float32Array(3*64*2*3),3)
     const ribs=new T.BufferAttribute(new Float32Array(17*2*3),3)
+    const geometry=[path,ribs].map(a=>new T.BufferGeometry().setAttribute('position',a))
     const point=new T.Vector3()
-    return {path,ribs,draw(value:number){
+    return {path,ribs,geometry,draw(value:number){
       let index=0
       for(let lane=-1;lane<=1;lane++)for(let i=0;i<64;i++)for(let j=0;j<2;j++){
         routePoint(point,(i+j)/64,lane,value).toArray(path.array,index)
@@ -94,6 +104,7 @@ export function Track({technical,dark,reduced,vision,step}:{technical:boolean,da
       path.needsUpdate=ribs.needsUpdate=true
     }}
   },[])
+  useEffect(()=>()=>data.geometry.forEach(g=>g.dispose()),[data])
   useFrame((_,dt)=>{
     time.current+=dt
     const target=Number(technical)
@@ -114,8 +125,7 @@ export function Track({technical,dark,reduced,vision,step}:{technical:boolean,da
       {technical?<boxGeometry/>:<sphereGeometry args={[.6,12,8]}/>}
       <meshBasicMaterial color={technical?purple:cyan}/>
     </mesh>)}
-    {[data.path,data.ribs].map((attribute,i)=><lineSegments key={i} frustumCulled={false}>
-      <bufferGeometry><primitive attach="attributes-position" object={attribute}/></bufferGeometry>
+    {data.geometry.map((geometry,i)=><lineSegments key={i} geometry={geometry} frustumCulled={false}>
       <lineBasicMaterial color={technical!==!!i?cyan:purple} transparent opacity={i&&!vision?.42:1}/>
     </lineSegments>)}
   </group>

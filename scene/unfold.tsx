@@ -2,7 +2,7 @@ import {useEffect,useMemo,useRef,useState} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as T from 'three'
 import {Track} from './fusion'
-import {Registration} from './vision'
+import {Registration,useOwnedGeometry} from './vision'
 import {structure} from './circuit'
 
 function Artwork({step,vision}:{step:number,vision:boolean}){
@@ -41,6 +41,7 @@ function Artwork({step,vision}:{step:number,vision:boolean}){
 
 function Diagram({index,step,vision}:{index:number,step:number,vision:boolean}){
   const geometry=useMemo(()=>structure(index),[index])
+  useOwnedGeometry(geometry)
   return <group scale={.72}>
     <lineSegments geometry={geometry} rotation={[.3,-.52+step*.24,0]}>
       <lineBasicMaterial vertexColors/>

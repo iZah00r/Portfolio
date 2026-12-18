@@ -3,7 +3,11 @@ body:has(.origin) .mast{position:fixed;inset:0 0 auto;z-index:2;border:0;max-wid
 body:has(.origin) .mast nav a:last-child,body:has(.origin) footer{display:none}
 body:has(.origin) .tools{background:transparent}
 .origin{position:fixed;inset:0;background:var(--origin);isolation:isolate;overflow:hidden}
-@media(scripting:enabled){.origin-pending{animation:appear .1s 1s backwards}}
+@media(scripting:enabled){
+ .origin-pending{animation:appear .1s 1s backwards;padding-top:max(60px,10dvh)}
+ body:has(.origin-pending) .mast{position:absolute;inset:0 0 auto;z-index:2;border:0;max-width:none;height:10dvh;font:500 14px Inter;min-height:60px}
+ body:has(.origin-pending) .mast nav a:last-child{display:none}
+}
 .origin canvas{touch-action:none;cursor:crosshair}
 .origin canvas:focus-visible{outline-offset:-4px}
 .identity,.location,.seed,.hint,.bypass{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
@@ -46,6 +50,7 @@ body:has(.origin) .tools{background:transparent}
 }
 @media(max-width:700px){
  body:has(.origin) .mast nav{display:none}
+ @media(scripting:enabled){body:has(.origin-pending) .mast nav{display:none}}
  .identity{top:17%}
  .identity h1{font-size:min(12vw,9dvh)}
  .identity p{font-size:clamp(12px,3.6vw,16px)}

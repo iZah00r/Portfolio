@@ -1,5 +1,24 @@
-import {useMemo} from 'react'
+import {useEffect,useLayoutEffect,useMemo,useRef} from 'react'
 import * as T from 'three'
+
+// Geometry supplied as a prop is not an independently mounted Fiber child.
+export function useOwnedGeometry(geometry:T.BufferGeometry){
+  useEffect(()=>()=>geometry.dispose(),[geometry])
+}
+
+export function Markers({points,size,color}:{points:T.Vector3[],size:[number,number,number],color:string}){
+  const batch=useRef<T.InstancedMesh>(null)
+  useLayoutEffect(()=>{
+    const mesh=batch.current!
+    const matrix=new T.Matrix4()
+    points.forEach((p,i)=>mesh.setMatrixAt(i,matrix.setPosition(p)))
+    mesh.instanceMatrix.needsUpdate=true
+    mesh.computeBoundingSphere()
+  },[points])
+  return <instancedMesh ref={batch} args={[undefined,undefined,points.length]}>
+    <boxGeometry args={size}/><meshBasicMaterial color={color}/>
+  </instancedMesh>
+}
 
 export function PathGuide({curve,color,handles=false}:{
   curve:T.CubicBezierCurve3,color:string,handles?:boolean
@@ -21,12 +40,11 @@ export function PathGuide({curve,color,handles=false}:{
     }
     return new T.BufferGeometry().setFromPoints(pairs)
   },[curve,handles])
+  useOwnedGeometry(lines)
   const anchors=handles?[curve.v1,curve.v2,curve.v3]:[curve.v3]
   return <group position-y={.014}>
     <lineSegments geometry={lines}><lineBasicMaterial color={color}/></lineSegments>
-    {anchors.map((p,i)=><mesh key={i} position={p}>
-      <boxGeometry args={[.08,.035,.08]}/><meshBasicMaterial color={color}/>
-    </mesh>)}
+    <Markers points={anchors} size={[.08,.035,.08]} color={color}/>
   </group>
 }
 
@@ -39,10 +57,10 @@ export function Registration({width=2,height=2}){
     }
     return new T.BufferGeometry().setFromPoints(points)
   },[])
+  useOwnedGeometry(guides)
+  const corners=useMemo(()=>[-1,1].flatMap(x=>[-1,1].map(y=>new T.Vector3(x*.5,y*.5,0))),[])
   return <group scale={[width,height,1]}>
     <lineSegments geometry={guides}><lineBasicMaterial color="#6548f5" transparent opacity={.55}/></lineSegments>
-    {[-1,1].flatMap(x=>[-1,1].map(y=><mesh key={x+','+y} position={[x*.5,y*.5,0]}>
-      <boxGeometry args={[.026,.026,.01]}/><meshBasicMaterial color="#6548f5"/>
-    </mesh>))}
+    <Markers points={corners} size={[.026,.026,.01]} color="#6548f5"/>
   </group>
 }

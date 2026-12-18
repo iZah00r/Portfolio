@@ -1,5 +1,5 @@
 import type {Universe} from './living'
-import {PathGuide} from './vision'
+import {PathGuide,useOwnedGeometry} from './vision'
 import {useMemo,useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as T from 'three'
@@ -46,6 +46,8 @@ export function Portal({universe,vision,at,scale,code,motion,reduced}:{universe:
       new T.Vector3(at.x*.52,.012,at.y),new T.Vector3(at.x,.012,at.y))
     return {curve,tube:new T.TubeGeometry(curve,64,.009,5)}
   },[at])
+  useOwnedGeometry(geometry)
+  useOwnedGeometry(path.tube)
   useFrame(()=>{
     const t=reduced?0:motion.age
     const wave=universe.response(at)

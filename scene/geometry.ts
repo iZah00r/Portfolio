@@ -31,20 +31,34 @@ export function geometry() {
   const sphere=new T.SphereGeometry(1,36,24)
   const ring=new T.TorusGeometry(frameRadius,.0115,8,48)
   const glass=new T.CircleGeometry(frameRadius,48)
-  function segment(parent:T.Object3D,r=.029,material=ink) {
-    const tube=new T.Mesh(shaft,material)
-    const start=new T.Mesh(ball,material===accent?accent:joint), end=new T.Mesh(ball,material===accent?accent:joint)
-    start.scale.setScalar(r)
-    end.scale.setScalar(r)
-    parent.add(tube,start,end)
+  // Each independently animated group submits two draws, preserving the original meshes.
+  function segments(parent:T.Group,count:number,material=ink){
+    const tubes=new T.InstancedMesh(shaft,material,count)
+    const ends=new T.InstancedMesh(ball,material===accent?accent:joint,count*2)
+    // A pose can extend beyond the bounds computed for the first frame.
+    tubes.frustumCulled=ends.frustumCulled=false
+    parent.add(tubes,ends)
     const axis=new T.Vector3(0,1,0), delta=new T.Vector3()
-    return (a:T.Vector3,b:T.Vector3)=>{
-      start.position.copy(a)
-      end.position.copy(b)
-      tube.position.lerpVectors(a,b,.5)
-      delta.subVectors(b,a)
-      tube.scale.set(r,delta.length(),r)
-      if(delta.lengthSq()>0) tube.quaternion.setFromUnitVectors(axis,delta.normalize())
+    const pose=new T.Object3D()
+    let next=0
+    return (r=.029)=>{
+      const index=next++
+      return (a:T.Vector3,b:T.Vector3)=>{
+        pose.quaternion.identity()
+        pose.scale.setScalar(r)
+        pose.position.copy(a)
+        pose.updateMatrix()
+        ends.setMatrixAt(index*2,pose.matrix)
+        pose.matrix.setPosition(b)
+        ends.setMatrixAt(index*2+1,pose.matrix)
+        pose.position.lerpVectors(a,b,.5)
+        delta.subVectors(b,a)
+        pose.scale.y=delta.length()
+        if(pose.scale.y>0)pose.quaternion.setFromUnitVectors(axis,delta.normalize())
+        pose.updateMatrix()
+        tubes.setMatrixAt(index,pose.matrix)
+        tubes.instanceMatrix.needsUpdate=ends.instanceMatrix.needsUpdate=true
+      }
     }
   }
   function head(){
@@ -53,22 +67,24 @@ export function geometry() {
     face.scale.setScalar(radius)
     edge.scale.setScalar(radius+.034)
     pivot.add(face,edge)
+    const segment=segments(pivot,3)
     for(const side of [-1,1]){
       const frame=new T.Mesh(ring,rim)
       frame.name='Circular frame'
       frame.position.set(side*.149,-.012,.351)
       frame.add(new T.Mesh(glass,lens))
       pivot.add(frame)
-      segment(pivot,.012)(new T.Vector3(side*.27,-.012,.351),new T.Vector3(side*.33,-.009,.04))
+      segment(.012)(new T.Vector3(side*.27,-.012,.351),new T.Vector3(side*.33,-.009,.04))
     }
-    segment(pivot,.012)(new T.Vector3(-.03,0,.351),new T.Vector3(.03,0,.351))
+    segment(.012)(new T.Vector3(-.03,0,.351),new T.Vector3(.03,0,.351))
     return pivot
   }
-  return {segment,head,setForm,accent,vision}
+  return {segments,head,setForm,accent,vision}
 }
 export function disposeTree(group:T.Object3D){
   const resources=new Set<T.Material|T.BufferGeometry>()
   group.traverse(o=>{
+    if(o instanceof T.InstancedMesh)o.dispose()
     if(o instanceof T.Mesh || o instanceof T.Line){
       resources.add(o.geometry)
       for(const m of [o.material].flat()) resources.add(m)

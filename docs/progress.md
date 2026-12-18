@@ -54,3 +54,5 @@ Phase 09.2 · 18 focused tests, type checking, production build and Chrome tests
 - 09.3 · Velocity Fusion ready for review. 19 focused tests, typecheck and production build passed. Chrome production tests covered Simulation desktop and Play at 390×844 with reduced motion, perspective changes, Vision and Escape. Physical mobile review pending.
 
 - 09.4 · Curve loom and Signal sort ready for review. 20 focused tests, typecheck, one production build and Chrome lab/fusion suites passed, including reduced motion at 390×844. Physical phone untested.
+
+- 10.1 · [Benchmark conditions](evidence/phase10.md). 23 tests, typecheck, production build, Fusion, Lab, simulated suspension and 20 exits passed. Desktop median 60 FPS in all worlds. Physical Pixel and field vitals unverified. Awaiting owner review.

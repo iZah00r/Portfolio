@@ -1,3 +1,4 @@
+import {Markers,useOwnedGeometry} from './vision'
 import {binaryTarget,matter,type Universe} from './living'
 import {useFrame} from '@react-three/fiber'
 import {useLayoutEffect,useMemo,useRef} from 'react'
@@ -85,6 +86,7 @@ export function structure(i:number){
   return build()
 }
 function Wires({geometry}:{geometry:T.BufferGeometry}){
+  useOwnedGeometry(geometry)
   return <lineSegments geometry={geometry}><lineBasicMaterial vertexColors/></lineSegments>
 }
 function Packet({size=.09}:{size?:number}){
@@ -105,6 +107,7 @@ export function SystemCore(){
 
 export function Circuit({universe,vision,point,index,scale,motion,finished,active,reduced}:{universe:Universe,vision:boolean,point:T.Vector2,index:number,scale:number,motion:Motion,finished:boolean,active:number,reduced:boolean}){
   const shape=useMemo(()=>binaryTarget(structure(index),index),[index])
+  useOwnedGeometry(shape)
   const center=useRef<T.Group>(null)
   const wire=useRef<T.LineSegments>(null)
   useLayoutEffect(()=>{wire.current?.updateMorphTargets()},[shape])
@@ -123,6 +126,7 @@ export function Circuit({universe,vision,point,index,scale,motion,finished,activ
     }
     return {geometry:build(),path}
   },[point,finished,vision])
+  const markers=useMemo(()=>route.path.curves.map(segment=>segment.getPoint(1)),[route])
   const links=useMemo(()=>{
     const {edge,box,build}=segments()
     for(let j=-1;j<=1;j++){
@@ -160,7 +164,7 @@ export function Circuit({universe,vision,point,index,scale,motion,finished,activ
   })
   return <>
     <Wires geometry={route.geometry}/>
-    {vision&&route.path.curves.map((segment,i)=><group key={i} position={segment.getPoint(1)}><Packet size={.09}/></group>)}
+    {vision&&<Markers points={markers} size={[.09,.09,.09]} color={cyan}/>}
     <group ref={packet}><Packet size={.066}/></group>
     <group position={[point.x,0,point.y]} scale={scale} visible={active<0||active===index}>
       <mesh rotation-x={-Math.PI/2} position-y={.022}>
