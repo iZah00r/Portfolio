@@ -5,7 +5,7 @@ import type {Motion} from './controller'
 
 const {smoothstep,lerp}=MathUtils
 const {sin,cos,PI}=Math
-export function animate(rig:Rig,m:Motion,reduced:boolean,form:Form='Origin'){
+export function animate(rig:Rig,m:Motion,reduced:boolean,form:Form='Origin',pointSide=1){
   const t=reduced?0:m.age
   const weight=reduced?0:smoothstep(m.speed,0,1.35)
   const sprint=smoothstep(m.speed,1.8,3.55)
@@ -51,8 +51,15 @@ export function animate(rig:Rig,m:Motion,reduced:boolean,form:Form='Origin'){
       hand.y=lerp(hand.y,adjust?2.20+.025*sin(reduced?0:m.elapsed*10):2.25,gesture)
       hand.z=lerp(hand.z,adjust?.35:.25,gesture)
     }
-    if(s===1 && gesture && (action==='Point'||action==='Reach'||action==='Trace')){
-      const reach=action==='Point'?.70:.87
+    if(s===pointSide&&gesture&&action==='Point'){
+      elbow.x=lerp(elbow.x,s*.4,gesture)
+      elbow.y=lerp(elbow.y,shoulder.y-.06,gesture)
+      hand.x=lerp(hand.x,s*.76,gesture)
+      hand.y=lerp(hand.y,shoulder.y+.08,gesture)
+      hand.z=lerp(hand.z,.12,gesture)
+    }
+    if(s===1 && gesture && (action==='Reach'||action==='Trace')){
+      const reach=.87
       hand.x=lerp(hand.x,.45,gesture)
       hand.y=lerp(hand.y,shoulder.y+.10,gesture)
       hand.z=lerp(hand.z,reach,gesture)

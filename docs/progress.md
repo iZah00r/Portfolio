@@ -46,3 +46,5 @@ Phase 07 · SYNTAX ready for review. Typecheck, 16 rig/motion/camera tests, one 
 Phase 08.1 · Five content tests, typecheck and Chrome development flow passed. Production build compiled but /work returned DYNAMIC_SERVER_USAGE. Changed section routing to request-time rendering and verified in development. Production recheck pending.
 
 Phase 08.3 · 11 focused tests, typecheck, production build and production Chrome checks for Forma, CoreAPI and mobile-emulated Chromatic passed. See docs/evidence/083. Physical-device and real video playback review pending.
+
+Phase 09.1 · 17 focused tests, typecheck, production build and tests/vision.mjs passed in Chrome with desktop and narrow viewports. Physical phone review pending.

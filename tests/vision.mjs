@@ -1,0 +1,48 @@
+import {chromium} from '@playwright/test'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({channel:'chrome'})
+const url=process.env.URL||'http://127.0.0.1:3020'
+try{
+ const page=await browser.newPage()
+ page.setDefaultTimeout(12000)
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ const button=name=>page.getByRole('button',{name,exact:true})
+ const vision=button('Vision Mode')
+ const pressed=async value=>assert.equal(await vision.getAttribute('aria-pressed'),String(value))
+ await page.addInitScript(()=>localStorage.setItem('origin.seen','1'))
+ await page.goto(url)
+ await button('Visit STROKE').hover()
+ await page.locator('[data-state=Point]').waitFor()
+ await page.keyboard.press('v')
+ await pressed(true)
+ await vision.click()
+ await pressed(false)
+ await button('Settings').click()
+ await page.getByLabel('Character interactions').selectOption('Off')
+ await page.keyboard.press('v')
+ await page.keyboard.press('Escape')
+ await pressed(false)
+ console.log('Origin hover, shortcut, toggle and settings')
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.setViewportSize({width:390,height:844})
+ for(const [world,zone] of [['stroke','Interface'],['syntax','Engine']]){
+   await page.goto(url+'/'+world+'?demo=1')
+   await button('Visit '+zone).waitFor()
+   await vision.click()
+   await pressed(true)
+   await button('Visit '+zone).click()
+   await button('Demo (1)').click()
+   await page.getByRole('dialog').waitFor()
+   await page.keyboard.press('v')
+   await pressed(false)
+   await vision.click()
+   await pressed(true)
+   await page.keyboard.press('Escape')
+   await page.getByRole('dialog').waitFor({state:'hidden'})
+   await vision.click()
+   await pressed(false)
+   console.log(world,'mobile viewport, reduced motion and exhibition toggles')
+ }
+ assert.deepEqual(errors,[])
+}finally{await browser.close()}

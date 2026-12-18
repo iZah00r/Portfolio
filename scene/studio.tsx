@@ -1,3 +1,4 @@
+import {PathGuide,Registration} from './vision'
 import {useEffect,useMemo,useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as T from 'three'
@@ -85,7 +86,7 @@ export function Core(){
   </group>
 }
 
-export function Studio({point,index,scale,motion,finished,active,reduced}:{point:T.Vector2,index:number,scale:number,motion:Motion,finished:boolean,active:number,reduced:boolean}){
+export function Studio({vision,point,index,scale,motion,finished,active,reduced}:{vision:boolean,point:T.Vector2,index:number,scale:number,motion:Motion,finished:boolean,active:number,reduced:boolean}){
   const art=useRef<T.Group>(null),pulse=useRef<T.Mesh>(null),outline=useRef<T.Mesh>(null)
   const amount=useRef(0)
   const path=useMemo(()=>{
@@ -110,6 +111,7 @@ export function Studio({point,index,scale,motion,finished,active,reduced}:{point
   })
   const accent=colors[index]
   return <>
+    {vision&&<PathGuide curve={path.curve} color={purple} handles/>}
     <mesh geometry={path.geometry}><meshBasicMaterial color={finished?accent:'#9782ed'}/></mesh>
     <mesh ref={pulse}><sphereGeometry args={[.046,10,8]}/><meshBasicMaterial color={purple}/></mesh>
     <group position={[point.x,0,point.y]} scale={scale} visible={active<0||active===index}>
@@ -117,6 +119,7 @@ export function Studio({point,index,scale,motion,finished,active,reduced}:{point
         <circleGeometry args={[.78,56]}/><meshBasicMaterial color={ink} transparent opacity={.06}/>
       </mesh>
       <group ref={art} rotation-x={-.29}>
+        {vision&&<Registration/>}
         <Sculpture index={index} color={finished?accent:'#bcb9c4'}/>
         <mesh ref={outline} position-z={-.41}>
           <torusGeometry args={[1.01,finished?.045:.009,6,72]}/><meshBasicMaterial color={finished?accent:'#85808e'}/>

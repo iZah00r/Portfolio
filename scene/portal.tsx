@@ -1,3 +1,4 @@
+import {PathGuide} from './vision'
 import {useMemo,useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as T from 'three'
@@ -36,7 +37,7 @@ function contours(code:boolean){
   return geometry
 }
 
-export function Portal({at,scale,code,motion,reduced}:{at:T.Vector2,scale:number,code:boolean,motion:Motion,reduced:boolean}){
+export function Portal({vision,at,scale,code,motion,reduced}:{vision:boolean,at:T.Vector2,scale:number,code:boolean,motion:Motion,reduced:boolean}){
   const geometry=useMemo(()=>contours(code),[code])
   const sculpture=useRef<T.Group>(null),pulse=useRef<T.Mesh>(null)
   const path=useMemo(()=>{
@@ -55,6 +56,7 @@ export function Portal({at,scale,code,motion,reduced}:{at:T.Vector2,scale:number
   })
   const color=code?'#087e99':'#6548f5'
   return <>
+    {vision&&<PathGuide curve={path.curve} color={color}/>}
     <mesh geometry={path.tube}><meshBasicMaterial color={color}/></mesh>
     <mesh ref={pulse}><sphereGeometry args={[.048,12,8]}/><meshBasicMaterial color={color}/></mesh>
     <group position={[at.x,0,at.y]} scale={scale}>

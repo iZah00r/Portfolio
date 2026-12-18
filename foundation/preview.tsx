@@ -23,7 +23,9 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  const studios=engineering?systems:creativeStudios
  const core=engineering?'System Core':'Creative Core'
  const zoned=!!world
- const {prefs,ready}=useSettings()
+ const {prefs,ready,update}=useSettings()
+ const vision=prefs.vision==='On'
+ const toggleVision=()=>update('vision',vision?'Off':'On')
  const router=useRouter()
  const [active,select]=useState(-1)
  const work=world&&active>=0?zoneProjects(portfolio(sampleMode).projects,world,active):[]
@@ -95,6 +97,17 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  useEffect(()=>{
    if(error||!permitted){setReading(false);setDisplay(undefined)}
  },[error,permitted])
+ useEffect(()=>{
+   if(!permitted||error)return
+   function shortcut(e:KeyboardEvent){
+     if(e.defaultPrevented||e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.key.toLowerCase()!=='v')return
+     if(document.querySelector('dialog[open]:not(.unfold)'))return
+     if(e.target instanceof HTMLElement&&(e.target.isContentEditable||e.target.closest('input,select,textarea,form,[role=textbox]')))return
+     toggleVision()
+   }
+   window.addEventListener('keydown',shortcut)
+   return ()=>window.removeEventListener('keydown',shortcut)
+ },[permitted,error,vision])
  const expanded=useRef(false)
  useEffect(()=>{
    if(zoned&&state!=='Loading'&&!expanded.current){
@@ -116,17 +129,23 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  const intro=opening!==null&&!reduced
  const assembling=zoned&&!reduced&&!expanded.current&&state==='Loading'
  const moving=['Running','Walking','Turning','Stopping'].includes(state)
+ const visionButton=<button className="vision-toggle" aria-label="Vision Mode" aria-keyshortcuts="V"
+   aria-pressed={vision} title="Vision Mode (V)" onClick={toggleVision}>
+   <svg width="32" height="20" viewBox="0 0 54 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3">
+     <circle cx="13" cy="12" r="10"/><circle cx="41" cy="12" r="10"/><path d="M23 11Q27 8 31 11"/>
+   </svg><span>Vision · V</span>
+ </button>
  return <section className={'origin'+(engineering?' engineering':'')+(zoned?' design-world'+(intro?' expanding':''):intro?' opening':'')} aria-label={title} data-state={state}>
    <Boundary fail={fail}><Stage controls={controls} status={status} fail={fail} opening={assembling?Infinity:intro?opening:null}
      display={display}
      zone={zoned?{active,finished,openProjects:work.length?openProjects:undefined}:undefined}
      enter={zoned?select:i=>router.push('/'+marks[i].id)}
-     options={{form:engineering?'Engineer':zoned?'Creator':'Origin',run:false,reduced,paused:hidden||reading,quality:prefs.quality,manual:prefs.mode==='Explore'}}/></Boundary>
+     options={{vision,interactions:prefs.interactions==='On',form:engineering?'Engineer':zoned?'Creator':'Origin',run:false,reduced,paused:hidden||reading,quality:prefs.quality,manual:prefs.mode==='Explore'}}/></Boundary>
    {intro&&!zoned&&<><i className="seed"/><button className="bypass" onClick={()=>start(null)}>Skip intro →</button></>}
    {intro&&engineering&&<div aria-hidden="true" className="compiling">{['</>','01','{}','10','[]','=>','11'].map((token,i)=><i key={token} style={{'--i':i} as React.CSSProperties}>{token}</i>)}</div>}
    {zoned?<><div className="studio-heading" aria-live="polite">
     <h1>{active<0?title:studios[active].name}<span aria-hidden="true">{engineering?'_':'.'}</span></h1>
-    {active<0?<p className="core-name">{core}{sampleMode==='demo'&&' · Demo'}</p>:<p>{engineering&&finished[active]?systems[active].flow:studios[active].text}</p>}
+    {active<0?<p className="core-name">{core}{sampleMode==='demo'&&' · Demo'}</p>:<p>{engineering&&(vision||finished[active])?systems[active].flow:studios[active].text}</p>}
    </div>
    {active>=0&&<div className="studio-tools">
      <button onClick={center}>← Core</button>
@@ -135,7 +154,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
      {active===(engineering?1:2)&&<button onClick={()=>exhibition.current?.showModal()}>View sample ↗</button>}
    </div>}
    {active>=0&&!work.length&&<p className="empty-zone">No published projects in {studios[active].name} yet.</p>}
-   {display&&work[0]&&<Unfold project={work[0]} step={display.step} closing={display.closing} reduced={reduced}
+   {display&&work[0]&&<Unfold visionButton={visionButton} project={work[0]} step={display.step} closing={display.closing} reduced={reduced}
      change={step=>setDisplay(old=>old&&{...old,step})} close={closeProjects} browse={()=>{browseAfterClose.current=true;closeProjects()}}/>}
    {sampleMode!=='demo'&&<dialog ref={gallery} className="gallery" aria-label="Project exhibition" onClose={()=>gallery.current?.querySelectorAll('video').forEach(video=>video.pause())}>
      <form method="dialog"><button>Close projects</button></form>
@@ -160,6 +179,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    <nav className="dock" aria-label={title+' controls'}>
      <button onClick={()=>{controls.current?.cancel();worlds.current?.showModal()}}><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>{zoned?'Zones':'Worlds'}</button>
      <button disabled={state==='Loading'} aria-label="Return Z to center" title="Return to center" onClick={center}>◎</button>
+     {visionButton}
      {moving?<button className="hint" onClick={()=>controls.current?.cancel()}>Stop movement ×</button>:prefs.hints==='On'&&active<0&&<span className="hint">{state==='Loading'?'Opening '+title+'…':prefs.mode==='Explore'?'Focus the grid · WASD or arrow keys to move':zoned?'Tap to move · Select a zone':'Tap to move · Select a portal to enter'}</span>}
      <Link href="/lite">Quick Access <span>↗</span></Link>
    </nav>

@@ -13,6 +13,7 @@ import {Follow,landmarks} from './camera'
 import {marks,type SceneProps} from '../app/model'
 import {Vector2,Vector3,PerspectiveCamera,Group,MathUtils} from 'three'
 import {makeRig} from './rig'
+import {Awareness} from './awareness'
 import {Motion} from './controller'
 import {animate} from './animation'
 import {useMonitor} from './monitor'
@@ -22,8 +23,11 @@ import {disposeTree} from './geometry'
 function World({display,zone,controls,options,status,fail,labels,opening,enter}:SceneProps & {labels:(HTMLButtonElement|null)[]}){
   const [rig]=useState(makeRig)
   useEffect(()=>{rig.setForm(options.form??'Origin')},[rig,options.form])
+  const [awareness]=useState(()=>new Awareness())
+  const intensity=useRef(0)
   const [motion]=useState(()=>new Motion())
   const {gl,camera,size}=useThree()
+  useEffect(()=>awareness.watch(gl.domElement),[gl,awareness])
   const [follow]=useState(()=>new Follow())
   const [project]=useState(()=>new Vector3())
   const zoned=!!zone
@@ -66,7 +70,12 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
     }
     return ()=>{io.dispose(); controls.current=null; disposeTree(rig.root)}
   },[gl,camera,controls,motion,rig])
-  useFrame((_,dt)=>{
+  useFrame(({invalidate},dt)=>{
+    const goal=options.vision?1:0
+    const delta=options.reduced?1:Math.min(dt,.05)/.65
+    intensity.current=MathUtils.clamp(goal,intensity.current-delta,intensity.current+delta)
+    rig.vision(MathUtils.smoothstep(intensity.current,0,1))
+    if(intensity.current!==goal)invalidate()
     if(options.paused){pauseLatch.current=true;return}
     if(pauseLatch.current){dt=0;pauseLatch.current=false}
     const elapsed=opening===null?8:(performance.now()-opening)/1000
@@ -82,7 +91,9 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
       traced.current=true
       motion.pose('Trace')
     }
-    motion.advance(dt,options.run||!!input.current?.running(),options.reduced)
+    const ambient=options.interactions!==false&&!options.reduced&&!display&&opening===null&&visit.current===null
+    awareness.update(motion,Math.min(dt,.1),ambient,!!options.vision)
+    motion.advance(dt,options.run||!!input.current?.running(),options.reduced,ambient)
     if(visit.current!==null){
       const index=visit.current,goal=stops[index]
       if(!motion.destination){
@@ -94,7 +105,9 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
       const stop=stops[zone.active]
       if(motion.destination||motion.manual.lengthSq()||motion.position.distanceToSquared(stop)>.00001)enter(-1)
     }
-    animate(rig,motion,options.reduced,options.form)
+    animate(rig,motion,options.reduced,options.form,awareness.pointing)
+    rig.head.rotation.y+=awareness.gazeX*.18
+    rig.head.rotation.x+=awareness.gazeY*.09
     follow.update(camera as PerspectiveCamera,motion,size.width,size.height,dt,options.reduced)
     const lens=camera as PerspectiveCamera
     if(display){
@@ -137,9 +150,9 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
     <hemisphereLight intensity={2.1}/>
     <directionalLight position={[-4,7,4]} intensity={1.7}/>
     <group ref={platform}><Floor paper={zoned&&!engineering} dark={engineering} rig={rig} motion={motion} follow={follow}/>
-      <group ref={gates}>{engineering?<SystemCore/>:zoned&&<Core/>}{points.map((point,i)=>zone?<Station key={i} index={i} point={point} scale={scale} motion={motion} finished={zone.finished[i]} active={zone.active} reduced={options.reduced}/>:<Portal key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
+      <group ref={gates}>{engineering?<SystemCore/>:zoned&&<Core/>}{points.map((point,i)=>zone?<Station vision={!!options.vision} key={i} index={i} point={point} scale={scale} motion={motion} finished={zone.finished[i]} active={zone.active} reduced={options.reduced}/>:<Portal vision={!!options.vision} key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
     </group>
-    {display&&zone&&<Display index={zone.active} step={display.step} technical={engineering} progress={progress}/>}
+    {display&&zone&&<Display vision={!!options.vision} index={zone.active} step={display.step} technical={engineering} progress={progress}/>}
     <group ref={body}><primitive object={rig.root}/></group>
   </>
 }

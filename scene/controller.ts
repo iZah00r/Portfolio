@@ -75,14 +75,14 @@ export class Motion {
     this.elapsed=0
     this.action=gesture
   }
-  advance(dt:number,run=false,reduced=false){
+  advance(dt:number,run=false,reduced=false,ambient=true){
     this.accumulator+=Math.min(dt,.15)
     while(this.accumulator+1e-10>=step){
-      this.tick(run,reduced)
+      this.tick(run,reduced,ambient)
       this.accumulator-=step
     }
   }
-  private tick(run:boolean,reduced:boolean){
+  private tick(run:boolean,reduced:boolean,ambient:boolean){
     this.release=reduced?0:Math.max(0,this.release-6*step)
     if(this.jumpTime>=0){
       this.jumpTime+=step
@@ -110,8 +110,8 @@ export class Motion {
     if(this.action){
       this.elapsed+=step
       if(this.action!=='Sit' && this.elapsed>1.55)this.action=null
-    }else if(!reduced && this.jumpTime<0 && this.restTime>=45)this.pose('Sit')
-    else if(!reduced && this.jumpTime<0 && this.idle>=15){
+    }else if(ambient && !reduced && this.jumpTime<0 && this.restTime>=45)this.pose('Sit')
+    else if(ambient && !reduced && this.jumpTime<0 && this.idle>=15){
       const rest=this.restTime
       this.pose('Adjust')
       this.restTime=rest

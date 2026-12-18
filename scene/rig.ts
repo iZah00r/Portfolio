@@ -40,6 +40,6 @@ export function makeRig(){
   update()
   root.rotation.y=.28
   head.rotation.x=-.22
-  return {root,head,limbs,pelvis,neck,update,trace,setForm:parts.setForm,line,tip:new V()}
+  return {root,head,limbs,pelvis,neck,update,trace,vision:parts.vision,setForm:parts.setForm,line,tip:new V()}
 }
 export type Rig=ReturnType<typeof makeRig>

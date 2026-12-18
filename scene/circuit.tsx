@@ -102,7 +102,7 @@ export function SystemCore(){
   return <Wires geometry={grid}/>
 }
 
-export function Circuit({point,index,scale,motion,finished,active,reduced}:{point:T.Vector2,index:number,scale:number,motion:Motion,finished:boolean,active:number,reduced:boolean}){
+export function Circuit({vision,point,index,scale,motion,finished,active,reduced}:{vision:boolean,point:T.Vector2,index:number,scale:number,motion:Motion,finished:boolean,active:number,reduced:boolean}){
   const shape=useMemo(()=>structure(index),[index])
   const unit=useRef<T.Group>(null),packet=useRef<T.Group>(null),signal=useRef<T.Group>(null)
   const route=useMemo(()=>{
@@ -113,11 +113,11 @@ export function Circuit({point,index,scale,motion,finished,active,reduced}:{poin
     for(let i=1;i<corners.length;i++){
       const a=corners[i-1],b=corners[i]
       if(a[0]===b[0]&&a[2]===b[2])continue
-      edge(a,b,finished?cyan:'#377481')
+      edge(a,b,finished||vision?cyan:'#377481')
       path.add(new T.LineCurve3(new T.Vector3(...a),new T.Vector3(...b)))
     }
     return {geometry:build(),path}
-  },[point,finished])
+  },[point,finished,vision])
   const links=useMemo(()=>{
     const {edge,box,build}=segments()
     for(let j=-1;j<=1;j++){
@@ -139,6 +139,7 @@ export function Circuit({point,index,scale,motion,finished,active,reduced}:{poin
   })
   return <>
     <Wires geometry={route.geometry}/>
+    {vision&&route.path.curves.map((segment,i)=><group key={i} position={segment.getPoint(1)}><Packet size={.09}/></group>)}
     <group ref={packet}><Packet size={.066}/></group>
     <group position={[point.x,0,point.y]} scale={scale} visible={active<0||active===index}>
       <mesh rotation-x={-Math.PI/2} position-y={.022}>
@@ -147,7 +148,7 @@ export function Circuit({point,index,scale,motion,finished,active,reduced}:{poin
       <group ref={unit} position-y={1.12} rotation-x={index===0||index===3?-.26:.08}>
         <Wires geometry={shape}/>
         <Packet size={finished?.33:.15}/>
-        {finished&&<group rotation-z={-Math.PI/2} position-z={.54}><Wires geometry={links}/><group ref={signal}><Packet size={.14}/></group></group>}
+        {(vision||finished)&&<group rotation-z={-Math.PI/2} position-z={.54}><Wires geometry={links}/><group ref={signal}><Packet size={.14}/></group></group>}
       </group>
     </group>
   </>

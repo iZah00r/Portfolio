@@ -66,3 +66,11 @@ body:has(.origin) .tools{background:transparent}
 }
 @media(prefers-reduced-motion:reduce){.gate svg{transition:none}}
 [data-motion=Reduced] .gate svg{transition:none}
+.origin .vision-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;vertical-align:middle;min-width:44px}
+.origin .dock .vision-toggle{width:auto;padding-inline:12px;font-size:14px}
+.origin .vision-toggle[aria-pressed=true]{background:#5535dd;color:white;border-color:transparent}
+.origin.engineering .vision-toggle[aria-pressed=true]{background:#22d3ee;color:#09090b}
+.origin .vision-toggle[aria-pressed=true] circle{fill:currentColor;fill-opacity:.35}
+.origin .unfold .vision-toggle svg{margin:0;box-shadow:none}
+@media(max-width:1060px){.vision-toggle span{display:none}.origin .dock .vision-toggle{width:44px;padding:4px}.origin .hint{bottom:56px}}
+@media(max-width:380px){.origin .dock{left:6px;right:6px;gap:3px}.origin .dock a,.origin .dock button:first-child{padding-inline:7px;font-size:12px}.origin .unfold header{padding-inline:6px}.origin .unfold header small{max-width:27vw}.origin .unfold header button{padding-inline:5px}}

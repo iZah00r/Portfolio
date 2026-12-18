@@ -7,7 +7,8 @@ import {palettes,processes} from './process'
 import {systems} from './systems'
 import './unfold.css'
 
-export function Unfold({project,step,change,close,browse,closing,reduced}:{
+export function Unfold({visionButton,project,step,change,close,browse,closing,reduced}:{
+  visionButton?:React.ReactNode
   project:Project
   step:number
   change:(index:number)=>void
@@ -33,7 +34,7 @@ export function Unfold({project,step,change,close,browse,closing,reduced}:{
     onCancel={event=>{event.preventDefault();close()}}>
     <header>
       <small>{technical?'SYNTAX':'STROKE'}　/　{zone}</small>
-      <nav><button onClick={browse}>Zones</button> <button onClick={close}>Close projects ×</button></nav>
+      <nav>{visionButton} <button onClick={browse}>Zones</button> <button onClick={close}>Close projects ×</button></nav>
     </header>
     <div className="unfold-view">
       <div className="source-art" hidden><DemoArt project={project}/></div>

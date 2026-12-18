@@ -1,9 +1,10 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as T from 'three'
+import {Registration} from './vision'
 import {structure} from './circuit'
 
-function Artwork({step}:{step:number}){
+function Artwork({step,vision}:{step:number,vision:boolean}){
   const [map,setMap]=useState<T.Texture>()
   useEffect(()=>{
     const source=document.querySelector('.unfold .source-art svg')
@@ -22,7 +23,7 @@ function Artwork({step}:{step:number}){
   const stack=useRef<T.Group>(null)
   useFrame(()=>{
     const spread=[.045,.095,.022][step]
-    stack.current!.children.forEach((layer,i)=>{
+    stack.current!.children.slice(0,3).forEach((layer,i)=>{
       const depth=2-i
       layer.position.set(-depth*spread,depth*spread,-depth*.09)
     })
@@ -33,15 +34,19 @@ function Artwork({step}:{step:number}){
         <planeGeometry args={[2,1]}/>
         <meshBasicMaterial key={i===2&&map?'texture':'solid'} map={i===2?map:undefined} color={i===2&&map?'white':color} toneMapped={false}/>
       </mesh>)}
+    {vision&&<group position-z={.012}><Registration height={1}/></group>}
   </group>
 }
 
-function Diagram({index,step}:{index:number,step:number}){
+function Diagram({index,step,vision}:{index:number,step:number,vision:boolean}){
   const geometry=useMemo(()=>structure(index),[index])
   return <group scale={.72}>
     <lineSegments geometry={geometry} rotation={[.3,-.52+step*.24,0]}>
       <lineBasicMaterial vertexColors/>
     </lineSegments>
+    {vision&&[-1,0,1].map(i=><mesh key={i} position={[i*1.25,-.4,.65]}>
+      <boxGeometry args={[.013,.9,.013]}/><meshBasicMaterial color={step===i+1?'#22d3ee':'#a1a1aa'}/>
+    </mesh>)}
     <mesh position={[0,-.85,.65]}><boxGeometry args={[2.5,.012,.012]}/><meshBasicMaterial color="#22d3ee"/></mesh>
     {[-1,0,1].map((x,i)=><mesh key={x} position={[x*1.25,-.85,.65]} scale={step===i?.21:.11}>
       <boxGeometry/><meshBasicMaterial color={step===i?'#22d3ee':'#a1a1aa'}/>
@@ -49,7 +54,8 @@ function Diagram({index,step}:{index:number,step:number}){
   </group>
 }
 
-export function Display({index,step,technical,progress}:{
+export function Display({index,step,technical,progress,vision}:{
+  vision:boolean
   index:number,step:number,technical:boolean,progress:React.RefObject<number>
 }){
   const group=useRef<T.Group>(null)
@@ -70,6 +76,6 @@ export function Display({index,step,technical,progress}:{
     view.scale.setScalar(height*width*k/(2*zoom))
   })
   return <group ref={group}>
-    {technical?<Diagram index={index} step={step}/>:<Artwork step={step}/>}
+    {technical?<Diagram index={index} step={step} vision={vision}/>:<Artwork step={step} vision={vision}/>}
   </group>
 }

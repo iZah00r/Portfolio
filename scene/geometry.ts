@@ -10,8 +10,16 @@ export function geometry() {
   const lens=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.09,depthWrite:false})
   const joint=ink.clone()
   const accent=ink.clone()
+  const rim=ink.clone()
+  const tint=new T.Color()
+  function vision(amount:number){
+    rim.color.copy(ink.color).lerp(tint,amount)
+    lens.color.set(0xffffff).lerp(tint,amount)
+    lens.opacity=.09+.22*amount
+  }
   function setForm(form:Form){
     const engineer=form==='Engineer'
+    tint.set(engineer?0x22d3ee:0x6548f5)
     ink.color.set(engineer?0xf4f4f5:0x181818)
     joint.color.set(engineer?0x83d6de:0x181818)
     white.color.set(engineer?0x18181b:0xf9f9f6)
@@ -46,7 +54,7 @@ export function geometry() {
     edge.scale.setScalar(radius+.034)
     pivot.add(face,edge)
     for(const side of [-1,1]){
-      const frame=new T.Mesh(ring,ink)
+      const frame=new T.Mesh(ring,rim)
       frame.name='Circular frame'
       frame.position.set(side*.149,-.012,.351)
       frame.add(new T.Mesh(glass,lens))
@@ -56,7 +64,7 @@ export function geometry() {
     segment(pivot,.012)(new T.Vector3(-.03,0,.351),new T.Vector3(.03,0,.351))
     return pivot
   }
-  return {segment,head,setForm,accent}
+  return {segment,head,setForm,accent,vision}
 }
 export function disposeTree(group:T.Object3D){
   const resources=new Set<T.Material|T.BufferGeometry>()
