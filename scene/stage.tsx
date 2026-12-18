@@ -191,7 +191,7 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
       <group ref={gates}>{engineering?<SystemCore/>:zoned&&<Core/>}{points.map((point,i)=>zone?<Station universe={universe} vision={!!options.vision} key={i} index={i} point={point} scale={scale} motion={motion} finished={zone.finished[i]} active={zone.active} reduced={options.reduced}/>:<Portal universe={universe} vision={!!options.vision} key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
     </group>
     {display?.fusion&&<Echo rig={rig} dark={engineering} progress={progress}/>}
-    {display&&zone&&<Display fusion={display.fusion} dark={engineering} reduced={options.reduced} vision={!!options.vision} index={zone.active} step={display.step} technical={display.technical} progress={progress}/>}
+    {display&&!display.lab&&zone&&<Display fusion={display.fusion} dark={engineering} reduced={options.reduced} vision={!!options.vision} index={zone.active} step={display.step} technical={display.technical} progress={progress}/>}
     <group ref={body}><primitive object={rig.root}/></group>
   </>
 }

@@ -9,7 +9,8 @@ import {useSettings} from './settings'
 import {profile} from './profile'
 import {portfolio,zoneProjects,type Mode} from './catalog'
 import {carryLine} from './line'
-import {Unfold} from './unfold'
+import {Experiment} from './lab'
+import {ExhibitionFrame,Unfold} from './unfold'
 import {ProjectDetails} from './projects'
 import {systems} from './systems'
 import {ApiSample} from './api-sample'
@@ -34,6 +35,16 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  const [reading,setReading]=useState(false)
  const browseAfterClose=useRef(false)
  const trigger=useRef<HTMLElement|null>(null)
+ const experimental=zoned&&active===studios.length-1
+ function openLab(){
+   if(display?.closing)return
+   setReading(false)
+   browseAfterClose.current=false
+   if(!display)trigger.current=document.activeElement as HTMLElement
+   controls.current?.cancel()
+   if(!reduced)controls.current?.gesture('Trace')
+   setDisplay({lab:true,technical:engineering,step:0,closing:false,projectIndex:0,fusion:false})
+ }
  function openProjects(projectIndex=0){
    if(work[projectIndex]?.permission!=='demo'){gallery.current?.showModal();return}
    browseAfterClose.current=false
@@ -101,7 +112,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
      }else setReading(true)
    },reduced?50:display.fusion?(display.closing?740:2500):display.closing?420:1650)
    return ()=>clearTimeout(timer)
- },[!!display,display?.closing,display?.technical,reduced])
+ },[!!display,display?.closing,display?.technical,display?.lab?display.step:-1,reduced])
  useEffect(()=>{
    if(error||!permitted){setReading(false);setDisplay(undefined)}
  },[error,permitted])
@@ -155,7 +166,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  return <section className={'origin'+(engineering?' engineering':'')+(zoned?' design-world'+(intro?' expanding':''):intro?' opening':'')} aria-label={title} data-state={state}>
    <Boundary fail={fail}><Stage controls={controls} status={status} fail={fail} opening={assembling?Infinity:intro?opening:null}
      display={display}
-     zone={zoned?{active,finished,openProjects:work.length?()=>openProjects():undefined}:undefined}
+     zone={zoned?{active,finished,openProjects:work.length?()=>openProjects():experimental?openLab:undefined}:undefined}
      enter={zoned?select:i=>{
        if(!reduced)carryLine(i===1)
        router.push('/'+marks[i].id)
@@ -170,13 +181,23 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    {active>=0&&<div className="studio-tools">
      <button onClick={center}>← Core</button>
      <button aria-pressed={finished[active]} onClick={touch}>{engineering?(finished[active]?'Disconnect':'Engineer’s Command'):finished[active]?'Undo touch':'Creator’s Touch'}</button>
+     {experimental&&<button onClick={openLab}>Experiment</button>}
      {sampleMode==='demo'&&work.some(p=>p.worlds.length>1)?work.map((p,i)=>
        <button key={p.id} onClick={()=>openProjects(i)}>{p.title}{p.worlds.length>1?' · Fusion':''} (Demo)</button>
      ):work.length>0&&<button onClick={()=>openProjects()}>{sampleMode==='demo'?'Demo':sampleMode?'Sample project':'Projects'} ({work.length})</button>}
      {active===(engineering?1:2)&&<button onClick={()=>exhibition.current?.showModal()}>View sample ↗</button>}
    </div>}
    {active>=0&&!work.length&&<p className="empty-zone">No published projects in {studios[active].name} yet.</p>}
-   {display&&work[display.projectIndex]&&<Unfold perspective={display.fusion?display.technical:undefined}
+   {display?.lab&&<ExhibitionFrame label="Interactive experiment" closing={display.closing} reduced={reduced} close={closeProjects}>
+     <header><small>{title} / Lab</small><nav>{visionButton}<button onClick={closeProjects}>Close ×</button></nav></header>
+     <Experiment spatial technical={engineering} gesture={name=>{
+       if(reduced||display.closing)return
+       setDisplay({...display,step:display.step+1})
+       setReading(false)
+       controls.current?.gesture(name)
+     }}/>
+   </ExhibitionFrame>}
+   {display&&!display.lab&&work[display.projectIndex]&&<Unfold experiment={experimental?openLab:undefined} perspective={display.fusion?display.technical:undefined}
      switchView={switchView} visionButton={visionButton} project={work[display.projectIndex]} step={display.step} closing={display.closing} reduced={reduced}
      change={step=>setDisplay(old=>old&&{...old,step})} close={closeProjects} browse={()=>{browseAfterClose.current=true;closeProjects()}}/>}
    {sampleMode!=='demo'&&<dialog ref={gallery} className="gallery" aria-label="Project exhibition" onClose={()=>gallery.current?.querySelectorAll('video').forEach(video=>video.pause())}>

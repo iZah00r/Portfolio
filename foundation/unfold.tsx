@@ -7,7 +7,8 @@ import {palettes,processes} from './process'
 import {systems} from './systems'
 import './unfold.css'
 
-export function Unfold({perspective,switchView,visionButton,project,step,change,close,browse,closing,reduced}:{
+export function Unfold({experiment,perspective,switchView,visionButton,project,step,change,close,browse,closing,reduced}:{
+  experiment?:()=>void
   perspective?:boolean
   switchView?:(technical:boolean)=>void
   visionButton?:React.ReactNode
@@ -19,7 +20,6 @@ export function Unfold({perspective,switchView,visionButton,project,step,change,
   closing:boolean
   reduced:boolean
 }){
-  const dialog=useRef<HTMLDialogElement>(null)
   const technical=perspective??project.worlds.includes('syntax')
   const zone=project.zones[perspective===false?1:0]
   const stages=perspective===false?[
@@ -30,14 +30,7 @@ export function Unfold({perspective,switchView,visionButton,project,step,change,
   const flow=systems.find(s=>s.name===zone)?.flow.split(' → ')
   const labels=flow??['Explore','Compose','Refine']
   const colors=palettes[zone as keyof typeof palettes]
-  useEffect(()=>{
-    const element=dialog.current!
-    element.showModal()
-    return ()=>element.close()
-  },[])
-  return <dialog ref={dialog} className="unfold" aria-label="Project exhibition"
-    data-closing={closing} data-still={reduced}
-    onCancel={event=>{event.preventDefault();close()}}>
+  return <ExhibitionFrame closing={closing} reduced={reduced} close={close}>
     <header>
       <small>{technical?'SYNTAX':'STROKE'}　/　{zone}</small>
       <nav>{visionButton} <button onClick={browse}>Zones</button> <button onClick={close}>Close projects ×</button></nav>
@@ -66,8 +59,23 @@ export function Unfold({perspective,switchView,visionButton,project,step,change,
       </div>
       <p aria-live="polite">{stages[step]}</p>
       {!technical&&<div className="type-specimen"><strong>Aa</strong> Space Grotesk　/　Inter</div>}
+      {experiment&&<button onClick={experiment}>Try experiment</button>}
       <Link className="action" href={'/work/'+project.slug}>Read case study ↗</Link>
       <div className="project-details"><ProjectMedia project={project}/></div>
     </article>
-  </dialog>
+  </ExhibitionFrame>
+}
+
+export function ExhibitionFrame({children,closing,reduced,close,label='Project exhibition'}:{
+  children:React.ReactNode;closing:boolean;reduced:boolean;close:()=>void;label?:string
+}){
+  const dialog=useRef<HTMLDialogElement>(null)
+  useEffect(()=>{
+    const element=dialog.current!
+    element.showModal()
+    return ()=>element.close()
+  },[])
+  return <dialog ref={dialog} className="unfold" aria-label={label}
+    data-closing={closing} data-still={reduced}
+    onCancel={event=>{event.preventDefault();close()}}>{children}</dialog>
 }

@@ -1,0 +1,28 @@
+.lab-page{margin:3rem auto 5rem;max-width:1100px;padding:0 4vw}
+.lab-grid{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:4vw;border-top:var(--border);padding-top:2rem}
+.lab-view{display:grid;place-items:center}
+.lab-view svg{width:100%;max-height:52dvh;font:13px Jet,monospace}
+.origin .unfold .lab-view svg{box-shadow:none;width:63%;margin:0 0 0 28%;max-height:60dvh}
+.lab-controls{min-width:0;overflow-wrap:anywhere}
+.lab-controls h2{font-size:clamp(2rem,4vw,4rem);letter-spacing:-.06em;margin:1rem 0}
+.unfold .lab-controls h2{font-size:clamp(32px,4.5vw,72px)}
+.lab-controls label{display:grid;width:100%;padding:0;border:0;align-items:center;grid-template-columns:5em minmax(0,1fr) 5em;gap:8px;margin:12px 0;font:14px Jet,monospace}
+.lab-controls input[type=color]{padding:2px;cursor:pointer}
+.lab-controls input{width:100%;min-width:0;min-height:36px;accent-color:var(--accent,#6548f5)}
+.lab-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.lab-actions button,.lab-controls form button{font:500 14px Inter,sans-serif;padding:8px 13px;border-radius:22px;min-height:38px;color:inherit;background:transparent;border:1px solid currentColor}
+.lab-actions button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.lab-actions button:disabled{opacity:.45}
+.lab-controls details,.lab-controls [role=status]{font:14px/1.6 Jet,monospace;margin:10px 0}
+.lab-controls summary{cursor:pointer}
+.lab-controls a{text-decoration:underline;font-size:14px}
+.lab-controls form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.lab-controls input[name=command]{font:16px monospace;border:1px solid;padding:6px;background:transparent;color:inherit}
+.unfold[data-still=false] .lab-view svg{animation:present .45s ease-out both}
+.unfold[data-still=false][data-closing=true] .lab-view svg{animation:retract .36s ease-in both}
+@media(max-width:760px),(max-aspect-ratio:112/100){
+ .lab-grid{grid-template-columns:1fr}
+ .lab-view svg{max-height:36dvh}
+ .origin .unfold .lab-view svg{max-height:31dvh;width:53%;margin:6dvh 0 0 32%}
+ .lab-controls label{grid-template-columns:4em minmax(0,1fr) 5em}
+}

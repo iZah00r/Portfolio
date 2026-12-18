@@ -51,3 +51,5 @@ D24 · Phase 08.3 approved. Vision defaults off. Character interactions can be d
 D25 · Owner approved Phase 09.1 and authorized Living Universe. Binary transformations use existing zone identifiers.
 
 - D26 · Owner approved 09.2 and authorized temporary Fusion and Other Self for 09.3. Velocity shares one demo case study across Play and Simulation.
+
+- D27 · Owner approved 09.3 and authorized optional experiments. Share bounded SVG studies between spatial exhibitions and /lab. Terminal responses use an exact command list.

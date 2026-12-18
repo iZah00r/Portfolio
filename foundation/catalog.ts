@@ -10,7 +10,7 @@ export const sections = {
   services:['Services','Professional index','Areas of practice based on my current skills.'],
   resume:['Resume','Professional index','Profile, education and experience.'],
   archive:['Archive','Work index','The archive will collect additional published work.'],
-  lab:['Lab','Experiments','Experimental studies await selection.'],
+  lab:['Lab','Experiments','Explore rotational curves and connected sorting networks.'],
   contact:['Contact','Professional index',profile.location],
   lite:['Quick access','Lightweight index','Browse professional information directly.']
 } as const

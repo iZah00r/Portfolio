@@ -52,3 +52,5 @@ Phase 09.1 · 17 focused tests, typecheck, production build and tests/vision.mjs
 Phase 09.2 · 18 focused tests, type checking, production build and Chrome tests/living.mjs passed. Physical mobile review pending.
 
 - 09.3 · Velocity Fusion ready for review. 19 focused tests, typecheck and production build passed. Chrome production tests covered Simulation desktop and Play at 390×844 with reduced motion, perspective changes, Vision and Escape. Physical mobile review pending.
+
+- 09.4 · Curve loom and Signal sort ready for review. 20 focused tests, typecheck, one production build and Chrome lab/fusion suites passed, including reduced motion at 390×844. Physical phone untested.
