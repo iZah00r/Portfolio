@@ -37,10 +37,10 @@ span.hint{padding:5px 9px;background:color-mix(in srgb,var(--origin) 88%,transpa
 .origin dialog nav{display:flex;justify-content:space-between;margin:20px 0;text-decoration:underline}
 .seed{background:black;top:50%;animation:draw 2.7s both}
 .bypass{bottom:14%;z-index:1}
-.opening .identity{animation:arrive .84s 6s both}
-.opening .identity h1{animation:assemble .84s 6s both}
+.opening .identity{animation:arrive .84s 6.5s both}
+.opening .identity h1{animation:assemble .84s 6.5s both}
 @keyframes assemble{from{letter-spacing:.06em}to{letter-spacing:-.058em}}
-.opening .gate{animation:appear .7s 7s both}
+.opening .gate{animation:appear .48s 7s both}
 @keyframes arrive{from{opacity:0;transform:translate(-50%,18px);letter-spacing:.2em}to{opacity:1}}
 @keyframes appear{from{opacity:0}to{opacity:1}}
 @keyframes draw{0%,36%{width:10px;height:10px}60%{width:24vw;height:3px;transform:translate(-50%) rotate(-12deg)}76%{width:1px;height:30vh}100%{height:0;opacity:0}}

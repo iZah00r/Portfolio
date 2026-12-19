@@ -163,14 +163,14 @@ export function Circuit({universe,vision,point,index,scale,motion,finished,activ
     if(signal.current)signal.current.position.y=((t*.77+.5)%1-.5)*1.88
   })
   return <>
-    <Wires geometry={route.geometry}/>
+    <group name={"route"+index} userData={{curve:route.path}}><Wires geometry={route.geometry}/></group>
     {vision&&<Markers points={markers} size={[.09,.09,.09]} color={cyan}/>}
     <group ref={packet}><Packet size={.066}/></group>
     <group position={[point.x,0,point.y]} scale={scale} visible={active<0||active===index}>
       <mesh rotation-x={-Math.PI/2} position-y={.022}>
         <ringGeometry args={[.66,.684,6]}/><meshBasicMaterial color={finished?cyan:dim}/>
       </mesh>
-      <group ref={unit} position-y={1.12} rotation-x={index===0||index===3?-.26:.08}>
+      <group name={"station"+index} ref={unit} position-y={1.12} rotation-x={index===0||index===3?-.26:.08}>
         <lineSegments ref={wire} geometry={shape}><lineBasicMaterial vertexColors/></lineSegments>
         <group ref={center}><Packet size={finished?.33:.15}/></group>
         {(vision||finished)&&<group rotation-z={-Math.PI/2} position-z={.54}><Wires geometry={links}/><group ref={signal}><Packet size={.14}/></group></group>}

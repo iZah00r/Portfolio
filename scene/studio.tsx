@@ -134,13 +134,13 @@ export function Studio({universe,vision,point,index,scale,motion,finished,active
   const accent=colors[index]
   return <>
     {vision&&<PathGuide curve={path.curve} color={purple} handles/>}
-    <mesh geometry={path.geometry}><meshBasicMaterial color={finished?accent:'#9782ed'}/></mesh>
+    <mesh name={"route"+index} userData={{curve:path.curve}} geometry={path.geometry}><meshBasicMaterial color={finished?accent:'#9782ed'}/></mesh>
     <mesh ref={pulse}><sphereGeometry args={[.046,10,8]}/><meshBasicMaterial color={purple}/></mesh>
     <group position={[point.x,0,point.y]} scale={scale} visible={active<0||active===index}>
       <mesh rotation-x={-Math.PI/2} position-y={.01}>
         <circleGeometry args={[.78,56]}/><meshBasicMaterial color={ink} transparent opacity={.06}/>
       </mesh>
-      <group ref={art} rotation-x={-.29}>
+      <group name={"station"+index} ref={art} rotation-x={-.29}>
         {vision&&<Registration/>}
         <group ref={pigment}><Sculpture index={index} color="#bcb9c4"/></group>
         <mesh ref={outline} position-z={-.41}>

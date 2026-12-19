@@ -93,7 +93,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    if(!probe){fail('WebGL unavailable');return}
    probe.getExtension('WEBGL_lose_context')?.loseContext()
    if(!zoned)try{if(!localStorage.getItem('origin.seen')){
-     start(performance.now())
+     if(!reduced)start(Infinity)
      localStorage.setItem('origin.seen','1')
    }}catch{}
    status('Loading')
@@ -149,12 +149,13 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  useEffect(()=>{
    if(opening===null)return
    if(reduced||!permitted||error){start(null);return}
+   if(opening===Infinity&&state!=='Loading'){start(performance.now());return}
    const skip=()=>start(null)
-   const timer=setTimeout(skip,Math.max(0,opening+(zoned?1550:8000)-performance.now()))
+   const timer=opening===Infinity?undefined:setTimeout(skip,Math.max(0,opening+(zoned?1550:7500)-performance.now()))
    window.addEventListener('pointerdown',skip,true)
    window.addEventListener('keydown',skip,true)
    return ()=>{clearTimeout(timer);window.removeEventListener('pointerdown',skip,true);window.removeEventListener('keydown',skip,true)}
- },[opening,reduced,permitted,error,zoned])
+ },[opening,reduced,permitted,error,zoned,state])
  if(!permitted||error)return <div className={ready?'':'origin-pending'}>
    {error&&<aside role="status">{error}. Lightweight view. <button onClick={()=>fail('')}>Retry 3D</button></aside>}{children}</div>
  const intro=opening!==null&&!reduced
@@ -167,7 +168,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
      <circle cx="13" cy="12" r="10"/><circle cx="41" cy="12" r="10"/><path d="M23 11Q27 8 31 11"/>
    </svg><span>Vision{shortcutEnabled&&' · V'}</span>
  </button>
- return <section className={'origin'+(engineering?' engineering':'')+(zoned?' design-world'+(intro?' expanding':''):intro?' opening':'')} aria-label={title} data-state={state}>
+ return <section className={'origin'+(engineering?' engineering':'')+(zoned?' design-world'+(intro?' expanding':''):intro&&opening!==Infinity?' opening':'')} aria-label={title} data-state={state}>
    <Boundary fail={fail}><Stage controls={controls} status={status} fail={fail} opening={assembling?Infinity:intro?opening:null}
      display={display}
      zone={zoned?{active,finished,openProjects:work.length?()=>openProjects():experimental?openLab:undefined}:undefined}
@@ -176,7 +177,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
        router.push('/'+marks[i].id)
      }}
      options={{vision,interactions:prefs.interactions==='On',form:engineering?'Engineer':zoned?'Creator':'Origin',run:false,reduced,paused:hidden||reading,quality:prefs.quality,manual:prefs.mode==='Explore'}}/></Boundary>
-   {intro&&!zoned&&<><i className="seed"/><button className="bypass" onClick={()=>start(null)}>Skip intro →</button></>}
+   {intro&&!zoned&&<><button className="bypass" onClick={()=>start(null)}>Skip intro →</button></>}
    {intro&&engineering&&<div aria-hidden="true" className="compiling">{['</>','01','{}','10','[]','=>','11'].map((token,i)=><i key={token} style={{'--i':i} as React.CSSProperties}>{token}</i>)}</div>}
    {zoned?<><div className="studio-heading" aria-live="polite">
     <h1>{active<0?title:studios[active].name}<span aria-hidden="true">{engineering?'_':'.'}</span></h1>

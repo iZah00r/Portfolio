@@ -61,3 +61,4 @@ D25 · Owner approved Phase 09.1 and authorized Living Universe. Binary transfor
 - D30 · Owner approved 10.2 and authorized visual polish only. Retain existing palettes, Z and navigation. Cap portrait tablet sculpture scale to keep neighboring zone labels clear.
 
 - D31 · Owner technically accepted 10.3 and authorized final regression only. Keep publication blocked until content, host and manual acceptance gates receive approval.
+- D32 · Cursor Genesis uses six procedural world-space tools in the existing frame loop. Keep the first-visit opening skippable and bypass construction for reduced motion.

@@ -20,6 +20,8 @@ uniform vec2 leftFoot;
 uniform vec2 rightFoot;
 uniform vec2 target;
 uniform float travel;
+uniform float build;
+uniform float trace;
 uniform float dark;
 uniform float paper;
 float blob(vec2 v){return exp(-dot(v,v));}
@@ -39,6 +41,7 @@ void main(){
  shade+=.22*(1.-smoothstep(.001,.012,abs(r-1.32)));
  shade+=.24*step(.55,fract(atan(pos.y,pos.x)*16.))*(1.-smoothstep(.001,.01,abs(r-1.42)));
  shade+=.11*blob(vec2((r-1.32)*17.,0.))*step(1.32,r);
+ shade*=1.-smoothstep(build,build+.08,r);
  vec2 d=pos-root;
  shade+=.16*blob((d-vec2(.17,-.08))*vec2(1.4,2.4));
  shade+=.34*(leg(pos-leftFoot)+leg(pos-rightFoot));
@@ -51,7 +54,7 @@ void main(){
    float dash=step(.45,fract(along*length(path)*5.));
    float circle=abs(length(pos-target)-.21);
    float mark=max(1.-smoothstep(.009,.025,circle),1.-smoothstep(.04,.06,length(pos-target)));
-   c=mix(c,mix(vec3(.93,.28,.14),vec3(.133,.827,.933),dark),max(mark,dash*(1.-smoothstep(.005,.018,dist))));
+   c=mix(c,mix(vec3(.93,.28,.14),vec3(.133,.827,.933),dark),max(mark,dash*step(along,trace)*(1.-smoothstep(.005,.018,dist))));
  }
  gl_FragColor=vec4(c,1.);
 }`
@@ -60,7 +63,7 @@ export function Floor({rig,motion,follow,dark,paper=false}:{paper?:boolean,dark:
   const shader=useRef<T.ShaderMaterial>(null)
   const p=useMemo(()=>new T.Vector3(),[])
   const uniforms=useMemo(()=>({
-    focus:{value:follow.focus},root:{value:motion.position},
+    build:{value:100},trace:{value:1},focus:{value:follow.focus},root:{value:motion.position},
     leftFoot:{value:new T.Vector2()},rightFoot:{value:new T.Vector2()},
     target:{value:new T.Vector2()},travel:{value:0},paper:{value:Number(paper)},dark:{value:0}
   }),[follow,motion,paper])
@@ -74,7 +77,7 @@ export function Floor({rig,motion,follow,dark,paper=false}:{paper?:boolean,dark:
     shader.current!.uniforms.travel.value=motion.destination?1:0
     if(motion.destination) uniforms.target.value.copy(motion.destination)
   })
-  return <mesh ref={plane} rotation-x={-Math.PI/2}>
+  return <mesh name="paper" ref={plane} rotation-x={-Math.PI/2}>
     <planeGeometry args={[130,130]}/>
     <shaderMaterial ref={shader} {...{uniforms,vertexShader,fragmentShader}}/>
   </mesh>

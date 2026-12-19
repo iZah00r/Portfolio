@@ -1,6 +1,7 @@
 'use client'
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {useMemo,useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {Genesis} from './genesis'
 import {Echo} from './fusion'
 import {Display} from './unfold'
 import {Floor} from './floor'
@@ -67,7 +68,7 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
   const pauseLatch=useRef(false)
   const platform=useRef<Group>(null),gates=useRef<Group>(null),body=useRef<Group>(null)
   const progress=useRef(0)
-  const traced=useRef(false)
+  const traced=useRef(0)
   useEffect(()=>{
     gl.domElement.setAttribute('aria-label',options.manual?'Movement grid. Use arrows or WASD, Shift to run and Escape to stop.':'Movement grid. Select a destination for guided travel. Escape stops movement.')
   },[gl,options.manual])
@@ -95,21 +96,23 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
     if(intensity.current!==goal)invalidate()
     if(options.paused){pauseLatch.current=true;if(!display&&previous.current)return}
     if(pauseLatch.current){dt=0;pauseLatch.current=false}
-    const elapsed=opening===null?8:(performance.now()-opening)/1000
+    const elapsed=opening===Infinity?0:opening===null?8:(performance.now()-opening)/1000
     const seconds=zoned?8:elapsed
-    platform.current!.visible=seconds>=5
-    platform.current!.scale.setScalar(MathUtils.smoothstep(seconds,5,5.9))
-    gates.current!.scale.setScalar(engineering?MathUtils.smoothstep(elapsed,.55,1.32):zoned?MathUtils.smoothstep(elapsed,.12,1.4):MathUtils.smoothstep(seconds,7,7.85))
-    body.current!.scale.setScalar(MathUtils.smoothstep(seconds,2,3))
+    platform.current!.visible=seconds>=3
+    platform.current!.scale.setScalar(1)
+    gates.current!.scale.setScalar(engineering?MathUtils.smoothstep(elapsed,.55,1.32):zoned?MathUtils.smoothstep(elapsed,.12,1.4):1)
+    body.current!.visible=seconds>=2.2
     if(!display&&zone&&zone.active>=0&&points[zone.active].x<0&&motion.action==='Trace')rig.root.scale.x=-1
     else rig.root.scale.x=1
-    for(let i=2;i<rig.head.children.length;i++)rig.head.children[i].visible=seconds>=3
-    if(opening!==null&&!traced.current&&(zoned?elapsed>=0&&elapsed<1.4:seconds>=4&&seconds<5)){
-      traced.current=true
-      motion.pose('Trace')
+    if(opening!==null&&opening!==Infinity){
+      if(!zoned&&!traced.current&&seconds>=2.2){motion.pose('Adjust');traced.current=1}
+      if(traced.current<2&&(zoned||seconds>=2.85)){motion.pose('Trace');traced.current=2}
+    }else if(opening===null&&traced.current){
+      if(motion.action==='Trace'||motion.action==='Adjust')motion.cancel()
+      traced.current=0
     }
     const ambient=options.interactions!==false&&!options.reduced&&!display&&opening===null&&visit.current===null
-    awareness.update(motion,Math.min(dt,.1),ambient,!!options.vision)
+    if(opening===null)awareness.update(motion,Math.min(dt,.1),ambient,!!options.vision)
     motion.advance(dt,options.run||!!input.current?.running(),options.reduced,ambient)
     if(visit.current!==null){
       const index=visit.current,goal=stops[index]
@@ -143,6 +146,10 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
     rig.head.rotation.x+=awareness.gazeY*.09
     follow.update(camera as PerspectiveCamera,motion,size.width,size.height,dt,options.reduced)
     const lens=camera as PerspectiveCamera
+    if(!zoned){
+      const zoom=1+Math.min(.86,size.width/size.height)*(.73*(1-MathUtils.smoothstep(seconds,2.3,3.95))+.11*(1-MathUtils.smoothstep(seconds,6.5,7.5)))
+      if(lens.zoom!==zoom){lens.zoom=zoom;lens.updateProjectionMatrix()}
+    }
     if(display){
       const compact=size.width<=760||size.width/size.height<1.12
       const previousProgress=progress.current
@@ -198,6 +205,7 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
     </group>
     {display?.fusion&&<Echo rig={rig} dark={engineering} progress={progress}/>}
     {display&&!display.lab&&zone&&<Display fusion={display.fusion} dark={engineering} reduced={options.reduced} vision={!!options.vision} index={zone.active} step={display.step} technical={display.technical} progress={progress}/>}
+    <Genesis pointing={awareness} {...{rig,motion,options,opening,zone,display,progress,points,scale,platform,labels}}/>
     <group ref={body}><primitive object={rig.root}/></group>
   </>
 }

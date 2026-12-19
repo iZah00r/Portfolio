@@ -63,9 +63,9 @@ export function Portal({universe,vision,at,scale,code,motion,reduced}:{universe:
   const color=code?'#087e99':'#6548f5'
   return <>
     {vision&&<PathGuide curve={path.curve} color={color}/>}
-    <mesh geometry={path.tube}><meshBasicMaterial color={color}/></mesh>
-    <mesh ref={pulse}><sphereGeometry args={[.048,12,8]}/><meshBasicMaterial color={color}/></mesh>
-    <group position={[at.x,0,at.y]} scale={scale}>
+    <mesh name={code?"road1":"road0"} geometry={path.tube}><meshBasicMaterial color={color}/></mesh>
+    <mesh name={code?"pulse1":"pulse0"} ref={pulse}><sphereGeometry args={[.048,12,8]}/><meshBasicMaterial color={color}/></mesh>
+    <group name={code?"portal1":"portal0"} position={[at.x,0,at.y]} scale={scale}>
       <mesh rotation-x={-Math.PI/2} position-y={.006}>
         <ringGeometry args={[.88,.895,80]}/><meshBasicMaterial color={color}/>
       </mesh>

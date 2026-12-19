@@ -62,3 +62,4 @@ Phase 09.2 · 18 focused tests, type checking, production build and Chrome tests
 - 10.3 · [Production screenshots](evidence/10.3/) at 390, 768 and 1440 px with reduced motion. Typecheck, build, 26 tests, 44 axe scans, label bounds, keyboard, zoom, WebGL recovery, Fusion and Lab passed. Largest measured cold transfer 560963 B. Physical phone and owner review pending. No deployment.
 
 - 10.4 · [Release report](release-readiness.md). 38 unit tests passed, 21 existing browser scripts passed and 13 legacy scripts failed. New integration checks passed on Chrome and Edge. No application changes or deployment. Owner review pending.
+- Cursor Genesis · 23 focused unit tests, typecheck, build and Chrome genesis, vision, fusion, unfold and payload checks passed. Desktop and mobile viewport review complete. Physical FPS and owner visual acceptance pending.
