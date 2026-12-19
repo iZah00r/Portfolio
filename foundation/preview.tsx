@@ -151,7 +151,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    if(reduced||!permitted||error){start(null);return}
    if(opening===Infinity&&state!=='Loading'){start(performance.now());return}
    const skip=()=>start(null)
-   const timer=opening===Infinity?undefined:setTimeout(skip,Math.max(0,opening+(zoned?1550:7500)-performance.now()))
+   const timer=opening===Infinity?undefined:setTimeout(skip,Math.max(0,opening+(zoned?2250:7500)-performance.now()))
    window.addEventListener('pointerdown',skip,true)
    window.addEventListener('keydown',skip,true)
    return ()=>{clearTimeout(timer);window.removeEventListener('pointerdown',skip,true);window.removeEventListener('keydown',skip,true)}

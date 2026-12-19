@@ -63,3 +63,4 @@ Phase 09.2 · 18 focused tests, type checking, production build and Chrome tests
 
 - 10.4 · [Release report](release-readiness.md). 38 unit tests passed, 21 existing browser scripts passed and 13 legacy scripts failed. New integration checks passed on Chrome and Edge. No application changes or deployment. Owner review pending.
 - Cursor Genesis · 23 focused unit tests, typecheck, build and Chrome genesis, vision, fusion, unfold and payload checks passed. Desktop and mobile viewport review complete. Physical FPS and owner visual acceptance pending.
+- Construction enhancement · Production build, typecheck, lint, 26 focused unit tests and Chrome construction, genesis, vision, fusion and lab scripts passed. Desktop and mobile viewport captures reviewed. Owner visual acceptance pending.

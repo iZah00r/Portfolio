@@ -1,11 +1,14 @@
+import {assembly} from './assembly'
+import {instruments,bridge} from '../foundation/construction'
 import * as T from 'three'
 import {useEffect,useState,type RefObject} from 'react'
-import {useFrame} from '@react-three/fiber'
+import {useFrame,useThree} from '@react-three/fiber'
 import type {SceneProps} from '../app/model'
 import type {Rig} from './rig'
 import type {Motion} from './controller'
 import {frameRadius,radius,disposeTree} from './geometry'
 
+const clamp01=(v:number)=>Math.max(0,Math.min(1,v))
 const {sin,cos,PI}=Math, tau=2*PI
 const {smoothstep:ease,lerp}=T.MathUtils
 const V=T.Vector3
@@ -33,8 +36,8 @@ const graphite=new T.Color(0x242329),violet=new T.Color(0x6548f5),cyan=new T.Col
 const paper=new T.Color(0xf8f7f4)
 function batch(fill=false){
   const geo=new T.BufferGeometry()
-  const pos=new T.BufferAttribute(new Float32Array(3072),3).setUsage(T.DynamicDrawUsage)
-  const rgb=new T.BufferAttribute(new Float32Array(3072),3).setUsage(T.DynamicDrawUsage)
+  const pos=new T.BufferAttribute(new Float32Array(12288),3).setUsage(T.DynamicDrawUsage)
+  const rgb=new T.BufferAttribute(new Float32Array(12288),3).setUsage(T.DynamicDrawUsage)
   geo.setAttribute('position',pos).setAttribute('color',rgb)
   const obj=fill?new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})):
     new T.LineSegments(geo,new T.LineBasicMaterial({vertexColors:true}))
@@ -53,6 +56,7 @@ function batch(fill=false){
 // Only numeric pose data crosses a client route change. GPU objects stay scene-owned.
 let handoff:{time:number,angle:number,form:number,offsets:T.Vector3[]}|undefined
 function create(){
+  const build=assembly()
   const root=new T.Group(), lines=batch(),fill=batch(true)
   const dot=new T.Mesh(new T.SphereGeometry(.036,16,12),new T.MeshBasicMaterial({color:graphite}))
   const canvas=document.createElement('canvas')
@@ -63,7 +67,8 @@ function create(){
   const caption=new T.Mesh(new T.PlaneGeometry(1,.125),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}))
   root.add(lines.obj,fill.obj,dot,caption)
   const baseEnd=new V(),prev=new V(),p=new V(),q=new V(),base=new V(),tip=new V(),orbit=new V(),a=new V(),b=new V()
-  const tools=creative.map((_,i)=>({id:i,pos:new V(),last:new V(),launch:new V(),ink:new T.Color(),angle:0,phase:'orbit',blend:0,work:0,ready:false}))
+  const tools=instruments.map(({id})=>({id,pos:new V(),last:new V(),launch:new V(),ink:new T.Color(),angle:0,phase:'orbit',blend:0,work:0,ready:false}))
+  let assembling=false,entry=false
   let started=false,form=0
   const center=new V()
   let lastText='',clock=0,angle=0,command='',since=0,scroll=0,nav:T.Vector2|null=null,travel=0
@@ -147,10 +152,10 @@ function create(){
     if(i===0){
       // Draw one full contour, then pass across homologous vertices of the remaining layers.
       const stride=attr.count/24
-      const head=u<.5?Math.floor(u*2*stride/2)*2:stride*(1+Math.floor((u-.5)*46))
+      const head=u<.5?Math.floor(u*2*stride/2)*2:stride+2*Math.floor((u-.5)*(attr.count-stride))
       geo.setDrawRange(0,head)
       tip.fromBufferAttribute(attr,Math.max(0,head-1))
-      if(u>=.5&&head<attr.count)tip.lerp(p.fromBufferAttribute(attr,head),((u-.5)*46)%1)
+      if(head<attr.count)tip.fromBufferAttribute(attr,head)
       tip.applyMatrix4(contour.matrixWorld)
     }else if(i===1){
       const k=Math.floor(80*u)
@@ -173,10 +178,15 @@ function create(){
   function frame(props:Props,camera:T.Camera,dt:number,compact:boolean){
     const {motion:m,options:o,zone,display,rig,opening,points,labels,scale}=props
     const floor=props.platform.current!
-    if(o.paused&&!display)return
+    if(document.hidden)return
+    if(o.paused&&!display)dt=0
     const still=o.reduced,night=o.form==='Engineer',cheap=compact||o.quality==='Low'
     const elapsed=still||opening===null?9:Math.max(0,(performance.now()-opening)/1000)
     const t=zone?9:elapsed
+    if(opening!==null)entry=true
+    const drawing=t<6.45||zone&&(!entry&&clock<.25||elapsed<1.86)
+    const unfoldingScene=display&&!display.lab&&props.progress.current<.98
+    bridge.frame?.(opening!==null,still?0:o.paused&&!display?6:drawing||unfoldingScene||!started?0:6)
     const main=night?cyan:zone?violet:graphite
     const h=Math.min(dt,.08)
     if(!started){
@@ -229,12 +239,44 @@ function create(){
     const exhibition=view&&display
     const title=exhibition?copy?.querySelector('h2')?.textContent??'':''
     if(view)view.updateWorldMatrix(true,true)
-    if(!zone&&(t<6.6||!constructed))floor.updateWorldMatrix(true,true)
+    if(!zone&&(t<6.6||!constructed)||zone&&elapsed<2.15)floor.updateWorldMatrix(true,true)
+    if(zone){
+      if(elapsed>=2.15||display){
+        if(assembling){
+          build.finish()
+          for(let j=0;j<points.length;j++){
+            floor.getObjectByName('route'+j)!.visible=true
+            floor.getObjectByName('marker'+j)!.visible=true
+          }
+          assembling=false
+        }
+      }else{
+        assembling=true
+        uniforms.build.value=1.42*ease(elapsed,0,.34)+18*ease(elapsed,.34,1.1)
+      }
+    }
+    if(view&&display?.fusion){
+      const track=view.children[0]
+      const lanes=track.children[4] as T.LineSegments
+      const ribs=track.children[5] as T.LineSegments
+      const f=still?1:unfolding
+      lanes.geometry.setDrawRange(0,2*Math.floor(192*f))
+      ribs.geometry.setDrawRange(0,2*Math.floor(17*f))
+      for(let n=0;n<3;n++)track.children[n].visible=f>=.15+.35*n
+    }
     const reveal=display?.closing?unfolding:Math.min(unfolding,ease(age,.19,.83))
     if(view&&!display?.fusion){
       const object=view.children[0]
       if(display?.technical){
         const wire=object?.children[0] as T.LineSegments
+        for(const child of object.children){
+          if(child instanceof T.Mesh&&child.position.y===-.85){
+            if(child.geometry.parameters.width===2.5){
+              child.scale.x=unfolding
+              child.position.x=1.25*(unfolding-1)
+            }else child.visible=unfolding>=.5+child.position.x*.38
+          }
+        }
         if(wire?.isLineSegments)wire.geometry.setDrawRange(0,still?Infinity:2*Math.floor(wire.geometry.attributes.position.count*unfolding/2))
       }else if(object){
         for(let j=0;j<3;j++){
@@ -330,8 +372,8 @@ function create(){
               const track=view.children[0]
               const wire=track.children[4] as T.LineSegments
               const attr=wire.geometry.attributes.position
-              const offset=(i%3)*128
-              const n=Math.floor((i<3?u:1-u)*63)*2
+              const offset=i===0?0:(i%3)*128
+              const n=i===0?Math.max(0,wire.geometry.drawRange.count-2):Math.floor((i<3?u:1-u)*63)*2
               tip.fromBufferAttribute(attr,offset+n).applyMatrix4(track.matrixWorld)
               prev.fromBufferAttribute(attr,offset+n+1).applyMatrix4(track.matrixWorld)
               line(prev,tip,c)
@@ -346,7 +388,7 @@ function create(){
               base.set(0,.78,0).applyMatrix4(mat)
               write(title.slice(0,18),u,view.scale.x*.91,night)
             }
-            else if(i===3)path([-.9,-.612,.47,0,-.612,.47,.9,-.612,.47],u,view,c)
+            else if(i===3)path([-.9,-.612,.47,0,-.612,.47,.9,-.612,.47],display.technical?unfolding:u,view,c)
             else if(i===4||i===5){
               if(!display.technical&&!fusion){
                 const layer=view.children[0].children[i===4?1:2]
@@ -376,20 +418,40 @@ function create(){
             }
           }
           if(w>.95)line(a.copy(tip).addScalar(-.055),b.copy(tip).addScalar(.055),main)
-        }else if(!display&&zone&&elapsed<1.55){
-          const route=floor.getObjectByName('route'+i)!
-          u=ease(elapsed,.23,1.05)
-          route.parent!.updateWorldMatrix(true,false)
-          const curve=route.userData.curve
-          curve.getPoint(u,tip)
-          tip.applyMatrix4(route.parent!.matrixWorld)
-          if(u>0&&u<1){
-            for(let s=0;s<16;s++){
-              curve.getPoint(s*u/16,a);curve.getPoint((s+1)*u/16,b)
-              line(a.applyMatrix4(route.parent!.matrixWorld),b.applyMatrix4(route.parent!.matrixWorld),tool.ink)
-            }
+        }else if(!display&&zone&&elapsed<2.15){
+          const trace=(x:T.Vector3,y:T.Vector3)=>line(x,y,tool.ink)
+          const core=floor.getObjectByName('core')!
+          const coreTime=ease(elapsed,.1,.39)
+          if(i===0)build.outline(core,coreTime,tip,trace)
+          if(elapsed<.39&&i!==0){
+            const k=i*tau/6
+            tip.set(cos(k)*coreTime*1.42,.025,sin(k)*coreTime*1.42)
           }
-          w=ease(elapsed,0,.23)*(1-ease(elapsed,1.09,1.55))
+          w=ease(elapsed,0,.1)*(1-ease(elapsed,1.81,2.14))
+          for(let j=i;j<points.length;j+=6){
+            // The seventh station borrows the first tool after Render finishes.
+            const split=i===0&&points.length===7
+            const start=j===6?1.07:.39
+            const end=split&&j===0?1.07:1.81
+            const f=clamp01((elapsed-start)/(end-start))
+            const route=floor.getObjectByName('route'+j)!
+            const baseGroup=floor.getObjectByName('base'+j)!
+            const curve=route.userData.curve
+            const road=ease(f,0,.4)
+            route.visible=road===1
+            floor.getObjectByName('marker'+j)!.visible=road===1
+            const amount=ease(f,.4,1)
+            build.outline(baseGroup,amount,baseEnd,trace)
+            if(elapsed<start||split&&j===0&&elapsed>=end)continue
+            u=f
+            if(road<1){
+              curve.getPoint(road,tip)
+              for(let s=0;s<24;s++){
+                curve.getPoint(s*road/24,a);curve.getPoint((s+1)*road/24,b)
+                trace(a,b)
+              }
+            }else tip.copy(baseEnd)
+          }
         }else if(!display&&target>=0&&age<1.68&&(!nav||i!==0)){
           const station=floor.getObjectByName('station'+target)
           const dest=points[target]
@@ -431,7 +493,10 @@ function create(){
       }else tool.pos.lerp(orbit,1-Math.exp(-h*10))
       tool.ready=true
       tool.phase=phase;tool.work=w
-      if(!awaken)continue
+      const slot=instruments[i]
+      p.copy(tool.pos).project(camera)
+      slot.x=(p.x+1)*innerWidth/2;slot.y=(1-p.y)*innerHeight/2
+      if(!awaken||slot.busy)continue
       const speed=tool.pos.distanceTo(tool.last)
       if(!cheap&&!still&&speed>h*2&&speed<1.3){
         a.lerpVectors(tool.pos,tool.last,Math.min(.83,(.13+run*.09)/speed))
@@ -458,13 +523,17 @@ function create(){
   }
   return {root,frame,dispose(){
     if(started)handoff={time:performance.now(),angle,form,offsets:tools.map(tool=>tool.pos.clone().sub(center).clampLength(0,1.8))}
-    texture.dispose();disposeTree(root)
+    build.finish();texture.dispose();disposeTree(root)
   }}
 }
 
 export function Genesis(props:Props){
   const [controller]=useState(create)
-  useEffect(()=>()=>controller.dispose(),[controller])
+  const invalidate=useThree(state=>state.invalidate)
+  useEffect(()=>{
+    bridge.scene=true;bridge.wake=invalidate
+    return ()=>{bridge.scene=false;bridge.wake=undefined;controller.dispose()}
+  },[controller,invalidate])
   useFrame(({camera,size},dt)=>controller.frame(props,camera,dt,size.width<760))
   return <primitive object={controller.root}/>
 }

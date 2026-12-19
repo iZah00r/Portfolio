@@ -135,8 +135,8 @@ export function Studio({universe,vision,point,index,scale,motion,finished,active
   return <>
     {vision&&<PathGuide curve={path.curve} color={purple} handles/>}
     <mesh name={"route"+index} userData={{curve:path.curve}} geometry={path.geometry}><meshBasicMaterial color={finished?accent:'#9782ed'}/></mesh>
-    <mesh ref={pulse}><sphereGeometry args={[.046,10,8]}/><meshBasicMaterial color={purple}/></mesh>
-    <group position={[point.x,0,point.y]} scale={scale} visible={active<0||active===index}>
+    <mesh name={"marker"+index} ref={pulse}><sphereGeometry args={[.046,10,8]}/><meshBasicMaterial color={purple}/></mesh>
+    <group name={"base"+index} position={[point.x,0,point.y]} scale={scale} visible={active<0||active===index}>
       <mesh rotation-x={-Math.PI/2} position-y={.01}>
         <circleGeometry args={[.78,56]}/><meshBasicMaterial color={ink} transparent opacity={.06}/>
       </mesh>

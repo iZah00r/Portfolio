@@ -165,8 +165,8 @@ export function Circuit({universe,vision,point,index,scale,motion,finished,activ
   return <>
     <group name={"route"+index} userData={{curve:route.path}}><Wires geometry={route.geometry}/></group>
     {vision&&<Markers points={markers} size={[.09,.09,.09]} color={cyan}/>}
-    <group ref={packet}><Packet size={.066}/></group>
-    <group position={[point.x,0,point.y]} scale={scale} visible={active<0||active===index}>
+    <group name={"marker"+index} ref={packet}><Packet size={.066}/></group>
+    <group name={"base"+index} position={[point.x,0,point.y]} scale={scale} visible={active<0||active===index}>
       <mesh rotation-x={-Math.PI/2} position-y={.022}>
         <ringGeometry args={[.66,.684,6]}/><meshBasicMaterial color={finished?cyan:dim}/>
       </mesh>

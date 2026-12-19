@@ -62,3 +62,4 @@ D25 · Owner approved Phase 09.1 and authorized Living Universe. Binary transfor
 
 - D31 · Owner technically accepted 10.3 and authorized final regression only. Keep publication blocked until content, host and manual acceptance gates receive approval.
 - D32 · Cursor Genesis uses six procedural world-space tools in the existing frame loop. Keep the first-visit opening skippable and bypass construction for reduced motion.
+- D33 · Share six instrument slots between spatial geometry and HTML construction. Keep the original document interactive and bypass the layer in reduced motion and lightweight mode.

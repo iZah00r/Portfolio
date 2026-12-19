@@ -100,7 +100,7 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
     const seconds=zoned?8:elapsed
     platform.current!.visible=seconds>=3
     platform.current!.scale.setScalar(1)
-    gates.current!.scale.setScalar(engineering?MathUtils.smoothstep(elapsed,.55,1.32):zoned?MathUtils.smoothstep(elapsed,.12,1.4):1)
+    gates.current!.scale.setScalar(1)
     body.current!.visible=seconds>=2.2
     if(!display&&zone&&zone.active>=0&&points[zone.active].x<0&&motion.action==='Trace')rig.root.scale.x=-1
     else rig.root.scale.x=1
@@ -179,7 +179,7 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
       project.project(camera)
       const x=(project.x+1)*size.width/2,y=(1-project.y)*size.height/2
       const hide=zoned?
-        elapsed<1.15||(zone.active>=0&&(zone.active!==i||!zone.openProjects))||x<40||x>size.width-40||y<(engineering?60:80)||y+radius>size.height-62||motion.position.distanceTo(point)<.9*scale:
+        elapsed<1.55||(zone.active>=0&&(zone.active!==i||!zone.openProjects))||x<40||x>size.width-40||y<(engineering?60:80)||y+radius>size.height-62||motion.position.distanceTo(point)<.9*scale:
         seconds<7||x<42||x>size.width-42||y<80||y+radius*1.82>size.height-(size.height<540?50:75)||motion.position.distanceTo(point)<.85*scale
       if(button.hidden!==hide)button.hidden=hide
       const transform='translate('+Math.round(x)+'px, '+Math.round(y)+'px) translate(-50%,-50%)'
@@ -201,7 +201,7 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
       <meshBasicMaterial transparent depthWrite={false} color={engineering?'#22d3ee':'#6548f5'}/>
     </mesh>
     <group ref={platform}><Floor paper={zoned&&!engineering} dark={engineering} rig={rig} motion={motion} follow={follow}/>
-      <group ref={gates}>{engineering?<SystemCore/>:zoned&&<Core/>}{points.map((point,i)=>zone?<Station universe={universe} vision={!!options.vision} key={i} index={i} point={point} scale={scale} motion={motion} finished={zone.finished[i]} active={zone.active} reduced={options.reduced}/>:<Portal universe={universe} vision={!!options.vision} key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
+      <group ref={gates}><group name="core">{engineering?<SystemCore/>:zoned&&<Core/>}</group>{points.map((point,i)=>zone?<Station universe={universe} vision={!!options.vision} key={i} index={i} point={point} scale={scale} motion={motion} finished={zone.finished[i]} active={zone.active} reduced={options.reduced}/>:<Portal universe={universe} vision={!!options.vision} key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
     </group>
     {display?.fusion&&<Echo rig={rig} dark={engineering} progress={progress}/>}
     {display&&!display.lab&&zone&&<Display fusion={display.fusion} dark={engineering} reduced={options.reduced} vision={!!options.vision} index={zone.active} step={display.step} technical={display.technical} progress={progress}/>}
