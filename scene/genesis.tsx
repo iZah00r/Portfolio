@@ -1,5 +1,6 @@
+import {inspection} from './inspection'
 import {assembly} from './assembly'
-import {instruments,bridge} from '../foundation/construction'
+import {instruments,bridge,buildTime,pace,visitor} from '../foundation/construction'
 import * as T from 'three'
 import {useEffect,useState,type RefObject} from 'react'
 import {useFrame,useThree} from '@react-three/fiber'
@@ -56,7 +57,9 @@ function batch(fill=false){
 // Only numeric pose data crosses a client route change. GPU objects stay scene-owned.
 let handoff:{time:number,angle:number,form:number,offsets:T.Vector3[]}|undefined
 function create(){
-  const build=assembly()
+  const build=assembly(),inspect=inspection()
+  const projected=new V(),face=new V()
+  const followers=new Map<number,number>()
   const root=new T.Group(), lines=batch(),fill=batch(true)
   const dot=new T.Mesh(new T.SphereGeometry(.036,16,12),new T.MeshBasicMaterial({color:graphite}))
   const canvas=document.createElement('canvas')
@@ -181,7 +184,7 @@ function create(){
     if(document.hidden)return
     if(o.paused&&!display)dt=0
     const still=o.reduced,night=o.form==='Engineer',cheap=compact||o.quality==='Low'
-    const elapsed=still||opening===null?9:Math.max(0,(performance.now()-opening)/1000)
+    const elapsed=still?9:buildTime(opening,!!zone)
     const t=zone?9:elapsed
     if(opening!==null)entry=true
     const drawing=t<6.45||zone&&(!entry&&clock<.25||elapsed<1.86)
@@ -233,8 +236,8 @@ function create(){
       command=cue;since=clock;target=next;scroll=scrollTop
       for(const tool of tools)tool.launch.copy(tool.pos)
     }
-    const age=clock-since
-    const visionAge=clock-visionAt
+    const age=(clock-since)*pace
+    const visionAge=(clock-visionAt)*pace
     const unfolding=props.progress.current
     const exhibition=view&&display
     const title=exhibition?copy?.querySelector('h2')?.textContent??'':''
@@ -288,6 +291,20 @@ function create(){
         }
       }
     }
+    const recent=performance.now()-visitor.moved
+    const interactive=!still&&opening===null&&!o.paused&&!display&&!nav&&!m.speed&&(!m.action||m.action==='Point')
+    inspect.update(floor,camera,labels,!!zone,interactive&&visionAge>=1.76)
+    const attention=interactive?1-ease(recent,430,1520):0
+    if(!attention)followers.clear()
+    if(attention&&followers.size===0){
+      const distance=(i:number)=>Math.hypot(instruments[i].x-visitor.x,instruments[i].y-visitor.y)
+      for(const {id} of [...instruments].sort((a,b)=>distance(a.id)-distance(b.id))){
+        if(!instruments[id].busy&&!instruments[id].working)followers.set(id,followers.size)
+        if(followers.size>=3)break
+      }
+    }
+    rig.head.getWorldPosition(face).project(camera)
+    const fx=(face.x+1)*innerWidth/2,fy=(1-face.y)*innerHeight/2
     for(const tool of tools){
       const i=tool.id,side=i%2?1:-1
       const phi=i*tau/6+angle+.08*sin(angle*2+i)
@@ -476,6 +493,18 @@ function create(){
           }
         }
       }
+      const probing=interactive&&(!w||pointing)?inspect.trace(i,tip,tool.ink,line):0
+      if(probing)w=probing
+      const follow=!w&&followers.has(i)&&!instruments[i].busy?attention:0
+      if(follow){
+        const theta=(followers.get(i)??0)*tau/3+.28*sin(angle+i)
+        const radius=42+9*(i%3)
+        let x=visitor.x+radius*cos(theta),y=visitor.y+radius*sin(theta)
+        if(tech){x=Math.round(x/8)*8;y=Math.round(y/8)*8}
+        const depth=projected.copy(orbit).project(camera).z
+        projected.set(x*2/innerWidth-1,1-y*2/innerHeight,depth).unproject(camera)
+        orbit.lerp(projected,follow)
+      }
       const awaken=ease(t,2.2+i*.032,2.96)
       tool.last.copy(tool.pos)
       const phase=w===0?'orbit':w===1?u>=1?'complete':'construct':tool.work>w?'return':w<.35?'deploy':'approach'
@@ -490,19 +519,23 @@ function create(){
         tool.pos.lerpVectors(from,tip,w)
         if(!tech)tool.pos.y+=.22*sin(w*PI)
         else tool.pos.x=lerp(orbit.x,tip.x,ease(w,0,.78))
-      }else tool.pos.lerp(orbit,1-Math.exp(-h*10))
+      }else tool.pos.lerp(orbit,1-Math.exp(-h*(follow?5.6+.58*i:8)))
       tool.ready=true
       tool.phase=phase;tool.work=w
       const slot=instruments[i]
       p.copy(tool.pos).project(camera)
+      slot.working=w>0
       slot.x=(p.x+1)*innerWidth/2;slot.y=(1-p.y)*innerHeight/2
       if(!awaken||slot.busy)continue
+      if(recent<1800&&Math.hypot(slot.x-visitor.x,slot.y-visitor.y)<22||
+        !w&&attention&&Math.hypot(slot.x-fx,slot.y-fy)<innerHeight*.065)continue
       const speed=tool.pos.distanceTo(tool.last)
       if(!cheap&&!still&&speed>h*2&&speed<1.3){
         a.lerpVectors(tool.pos,tool.last,Math.min(.83,(.13+run*.09)/speed))
         line(a,tool.pos,tool.ink)
       }
-      tool.angle+=((tech?0:sin(phi)*.27)-(.24*w+PI*ease(.4-tool.pos.y,0,.25))-tool.angle)*blend
+      const bearing=Math.atan2(visitor.y-slot.y,visitor.x-slot.x)+Math.PI*.75
+      tool.angle+=((follow?Math.atan2(sin(bearing),cos(bearing))*follow:tech?0:sin(phi)*.27)-(.24*w+PI*ease(.4-tool.pos.y,0,.25))-tool.angle)*blend
       const rot=tool.angle,cs=cos(rot),sn=sin(rot),size=(compact?.015:.016)*(1+.16*w)*(1-.42*w*Number(!!view))
       const shape=lerp(.07+.93*w,1,mix)
       for(let j=0;j<16;j+=2){

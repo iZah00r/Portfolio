@@ -1,6 +1,7 @@
 'use client'
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {useMemo,useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {buildTime} from '../foundation/construction'
 import {Genesis} from './genesis'
 import {Echo} from './fusion'
 import {Display} from './unfold'
@@ -96,7 +97,7 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
     if(intensity.current!==goal)invalidate()
     if(options.paused){pauseLatch.current=true;if(!display&&previous.current)return}
     if(pauseLatch.current){dt=0;pauseLatch.current=false}
-    const elapsed=opening===Infinity?0:opening===null?8:(performance.now()-opening)/1000
+    const elapsed=buildTime(opening,zoned)
     const seconds=zoned?8:elapsed
     platform.current!.visible=seconds>=3
     platform.current!.scale.setScalar(1)

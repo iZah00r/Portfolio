@@ -4,7 +4,15 @@ import {usePathname} from 'next/navigation'
 import {useSettings} from './settings'
 
 // Each slot has exactly one visible owner, either the scene or the interface.
-export const instruments=Array.from({length:6},(_,id)=>({id,x:0,y:0,busy:false}))
+export const pace=.55
+export function buildTime(start:number|null,zoned:boolean){
+  if(start===null)return 9
+  const elapsed=Math.max(0,(performance.now()-start)/1000)
+  const birth=zoned?0:3
+  return Math.min(elapsed,birth)+Math.max(0,elapsed-birth)*pace
+}
+export const visitor={x:0,y:0,moved:-Infinity,changed:-Infinity,click:-Infinity,target:null as Element|null,serial:0}
+export const instruments=Array.from({length:6},(_,id)=>({id,x:0,y:0,busy:false,working:false}))
 export const bridge={frame:undefined as undefined|((start:boolean,free:number)=>void),scene:false,wake:undefined as undefined|(()=>void)}
 const clamp=(x:number)=>Math.max(0,Math.min(1,x))
 const smooth=(x:number)=>clamp(x)**2*(3-2*clamp(x))
@@ -13,13 +21,13 @@ const selector='h1,h2,h3,h4,p,li,dt,dd,summary,button,a,label,small,output,pre,c
 const exclude='.bypass,.skip,.source-art,.origin-pending,[hidden],dialog:not([open]),.compiling,svg *,[data-ink-layer]'
 type Point={x:number,y:number}
 type Task={el:HTMLElement,finish:()=>void,paint:(ctx:CanvasRenderingContext2D,u:number)=>Point,duration:number}
-function prepare(el:HTMLElement,panel=false):Task{
+function prepare(el:HTMLElement,panel=false,inspect=false):Task{
   const style=el.style,opacity=style.opacity,mask=style.mask
   const svg=panel?null:el.querySelector('svg')??(el instanceof SVGSVGElement?el:null)
   const shapes=Array.from(svg?.querySelectorAll<SVGGeometryElement>('path,line,circle,ellipse,rect,polygon,polyline')??[])
     .filter(s=>!s.closest('defs,clipPath,mask')&&s.getTotalLength()>0)
   const cs=getComputedStyle(el)
-  const box=panel||!el.classList.contains("gate")&&el.matches('button,article,dialog,figure,input,select,textarea,img,video,.notice,.lab-view,.unfold-copy')||parseFloat(cs.borderTopWidth)>0
+  const box=panel||inspect&&el.matches('.notice,.flow,.palette,.lab-view,figure,img,video,article')||!el.classList.contains("gate")&&el.matches('button,article,dialog,figure,input,select,textarea,img,video,.notice,.lab-view,.unfold-copy')||parseFloat(cs.borderTopWidth)>0
   const radius=parseFloat(cs.borderTopLeftRadius)||0
   const text:Text[]=[]
   const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT)
@@ -48,13 +56,22 @@ function prepare(el:HTMLElement,panel=false):Task{
     }
     measured=true
   }
-  style.opacity='0'
-  const frame=panel?1:box?.30:0,icon=shapes.length?(chars?.33:1-frame):0
-  const duration=panel?175:Math.min(860,145+chars*9+Number(box)*105+Number(!!shapes.length)*135)
-  return {el,duration,finish(){style.opacity=opacity;style.mask=mask},paint(ctx,u){
+  if(!inspect)style.opacity='0'
+  const frame=panel||inspect&&box&&!shapes.length?1:box?.30:0,icon=shapes.length?(inspect?1:chars?.33:1-frame):0
+  const duration=inspect?940:(panel?175:Math.min(1200,145+chars*11+Number(box)*105+Number(!!shapes.length)*135))/pace
+  return {el,duration,finish(){if(inspect)return;style.opacity=opacity;style.mask=mask},paint(ctx,u){
     const rect=el.getBoundingClientRect()
     const {x,y,width:w,height:h}=rect
     if(!measured)measure(rect)
+    if(inspect&&box){
+      ctx.save()
+      ctx.globalAlpha=.05*Math.sin(Math.PI*u)
+      ctx.fillRect(x,y,w,h)
+      ctx.restore()
+      ctx.strokeRect(x+w-2,y+h-2,4,4)
+      ctx.strokeRect(x-2,y+h-2,4,4)
+      ctx.strokeRect(x+w-2,y-2,4,4)
+    }
     const handle=(a:number,b:number)=>ctx.strokeRect(a-2,b-2,4,4)
     if(box){
       const f=clamp(u/frame)
@@ -78,12 +95,13 @@ function prepare(el:HTMLElement,panel=false):Task{
         }
       }
       handle(x+w,y+h)
+      if(inspect&&!shapes.length)return {x:x+r,y}
       if(panel){style.opacity=opacity;return {x,y}}
     }
     const masks:string[]=[]
     const reveal=(a:number,b:number,c:number,d:number)=>masks.push('linear-gradient(black,black) '+a+'px '+b+'px / '+Math.max(.1,c)+'px '+d+'px no-repeat')
     if(icon&&svg){
-      const k=clamp((u-frame)/icon)*shapes.length
+      const k=clamp((u-frame)/(inspect?1-frame:icon))*shapes.length
       if(k<shapes.length){
         let tip={x,y}
         for(let j=0;j<=Math.floor(k);j++){
@@ -118,10 +136,19 @@ function prepare(el:HTMLElement,panel=false):Task{
       }
       const height=Math.min(60,parseFloat(cs.fontSize)||16)
       ctx.fillRect(tip.x,tip.y-height/2,1.6,height)
+      if(inspect){
+        for(const row of rows){
+          const baseline=y+row.bottom-1
+          ctx.fillRect(x+row.left,baseline,(baseline>tip.y+height?0:baseline<tip.y?row.right:tip.x-x)-row.left,1)
+          if(baseline>tip.y)break
+        }
+        return tip
+      }
     }else{
       reveal(0,0,w*f,h)
       ctx.fillRect(tip.x,y,1,h)
     }
+    if(inspect)return tip
     style.mask=masks.join(',')
     style.opacity=opacity
     return tip
@@ -137,7 +164,8 @@ function install(){
   layer.attachShadow({mode:'open'}).append(canvas)
   const ctx=canvas.getContext('2d')!
   document.body.append(layer)
-  const slots=instruments.map(tool=>({tool,task:null as Task|null,at:0,tip:{x:0,y:0},from:{x:0,y:0}}))
+  const slots=instruments.map(tool=>({tool,hover:false,task:null as Task|null,at:0,tip:{x:0,y:0},from:{x:0,y:0}}))
+  let handled=-1,cooldown=0,trackingLast=false
   const known=completed
   let queue:Task[]=[],dirty=true,raf=0,opening=false,last=0,skipUntil=0
   function clear(){
@@ -199,7 +227,30 @@ function install(){
 
     last=performance.now()
     if(dirty)scan()
-    if(!queue.length&&!slots.some(s=>s.task)||!free&&!slots.some(s=>s.task))return
+    const el=visitor.target
+    const clicked=last-visitor.click<380
+    const tracking=!bridge.scene&&last-visitor.moved<1250
+    const pending=el instanceof HTMLElement&&!el.matches(".gate,canvas")&&el.isConnected&&handled!==visitor.serial&&last-visitor.moved<2200
+    if(free&&pending&&!queue.length&&(clicked||last-visitor.changed>330&&last-visitor.moved>120&&last>cooldown)){
+      const id=el.matches('button,input,select')?1:el.querySelector('svg')?0:el.matches('img,figure,article,video')?5:2
+      const available=(s:typeof slots[number])=>!s.task&&!s.tool.working
+      const s=available(slots[id])?slots[id]:slots.find(available)
+      if(s){
+        handled=visitor.serial;cooldown=last+1700
+        s.hover=true;s.task=prepare(el,false,true)
+        if(clicked)s.task.duration=320
+        s.at=last;s.from={x:bridge.scene?s.tool.x:visitor.x+30,y:bridge.scene?s.tool.y:visitor.y+25}
+      }
+    }
+    const finalPass=trackingLast&&!tracking
+    trackingLast=tracking
+    if(!tracking&&!finalPass&&!slots.some(s=>s.task)&&(!queue.length||!free)){
+      if(pending&&free){
+        if(bridge.scene)bridge.wake?.()
+        else if(!raf)raf=requestAnimationFrame(tick)
+      }
+      return
+    }
     const dpr=Math.min(2,devicePixelRatio)
     if(canvas.width!==Math.round(innerWidth*dpr)||canvas.height!==Math.round(innerHeight*dpr)){
       canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr)
@@ -211,34 +262,58 @@ function install(){
     ctx.lineWidth=1.35
     for(const s of slots){
       const tool=s.tool
+      if(s.hover&&(queue.length||tool.working||!free||!s.task?.el.isConnected)){
+        s.task=null;s.hover=false;tool.busy=false
+      }
       if(!s.task&&tool.id<free){
         const task=queue.shift()
         if(task){
-          s.task=task;s.at=last+tool.id*9+(task.el.parentElement?.closest('dialog:not(.unfold),.unfold-copy,figure,article')?150:0)
+          s.hover=false;s.task=task;s.at=last+tool.id*48+(task.el.parentElement?.closest('dialog:not(.unfold),.unfold-copy,figure,article')?285:0)
           s.from={x:bridge.scene?tool.x:innerWidth/2,y:bridge.scene?tool.y:innerHeight/2}
           tool.busy=true
+        }
+      }
+      if(!s.task&&tracking&&tool.id<3){
+        const a=tool.id*2.094+.2,delta=last-visitor.moved
+        const x=visitor.x+Math.cos(a)*46,y=visitor.y+Math.sin(a)*46
+        if(!s.tip.x&&!s.tip.y)s.tip={x:innerWidth/2,y:innerHeight/2}
+        const k=.105+.015*tool.id
+        s.tip.x+=(x-s.tip.x)*k;s.tip.y+=(y-s.tip.y)*k
+        if(Math.hypot(s.tip.x-visitor.x,s.tip.y-visitor.y)>22){
+          ctx.save();ctx.translate(s.tip.x,s.tip.y);ctx.scale(1-smooth((delta-690)/560),1-smooth((delta-690)/560))
+          ctx.rotate(a-.75);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(3,12);ctx.lineTo(6,6);ctx.lineTo(12,3);ctx.closePath();ctx.fill();ctx.restore()
         }
       }
       if(!s.task)continue
       const task=s.task
       const time=last-s.at
-      if(!task.el.isConnected||task.el.closest('[hidden],dialog:not([open])')||time>task.duration+175){
-        task.finish();s.task=null;tool.busy=false;continue
+      if(!task.el.isConnected||task.el.closest('[hidden],dialog:not([open])')||time>task.duration+435){
+        task.finish();s.task=null;s.hover=false;tool.busy=false;continue
       }
       const r=task.el.getBoundingClientRect()
       if(time<0){tool.busy=false;continue}
       tool.busy=true
-      if(time<85){
-        const f=smooth(time/85)
+      if(time<160){
+        const f=smooth(time/160)
         s.tip={x:s.from.x+(r.left-s.from.x)*f,y:s.from.y+(r.top-s.from.y)*f}
-      }else if(time<=task.duration+85)s.tip=task.paint(ctx,(time-85)/task.duration)
+      }else if(time<=task.duration+160)s.tip=task.paint(ctx,smooth((time-160)/task.duration))
       else{
         task.finish()
-        const f=smooth((time-task.duration-85)/90)
+        const f=smooth((time-task.duration-255)/180)
         s.tip.x+=(tool.x-s.tip.x)*f;s.tip.y+=(tool.y-s.tip.y)*f
       }
       const {x,y}=s.tip
-      if(time>85&&time<task.duration+85&&task.el.matches('p,h1,h2,h3,h4,small,span,li,dt,dd'))continue
+      if(Math.hypot(x-visitor.x,y-visitor.y)<19)continue
+      if(s.hover&&document.querySelector('.engineering')){
+        ctx.fillRect(x-6,y,12,1);ctx.fillRect(x,y-6,1,12);continue
+      }
+      if(s.hover&&task.el.matches('img,video,figure,article')){
+        ctx.strokeRect(x-3,y-3,6,6);continue
+      }
+      if(s.hover&&document.querySelector('.design-world')){
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+3,y+10);ctx.lineTo(x+10,y+3);ctx.closePath();ctx.stroke();continue
+      }
+      if(time>160&&time<task.duration+160&&task.el.matches('p,h1,h2,h3,h4,small,span,li,dt,dd'))continue
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+3,y+12);ctx.lineTo(x+6,y+7);ctx.lineTo(x+12,y+6);ctx.closePath();ctx.fill()
     }
     if(bridge.scene)bridge.wake?.()
@@ -263,6 +338,25 @@ function install(){
     if(opening)skipUntil=performance.now()+220
     clear();schedule()
   }
+  function point(e:PointerEvent){
+    if(e.pointerType==='touch'&&e.type!=='pointerdown')return
+    const hit=e.target instanceof Element?e.target:null
+    const element=hit?.closest('.gate')??hit?.closest('canvas,button,a,summary,select,input,img,video,figure,h1,h2,h3,p,article,label,li,svg')??null
+    const target=element?.matches('svg')?element.closest('button,a,figure')??element.parentElement:element
+    const now=performance.now()
+    visitor.x=e.clientX;visitor.y=e.clientY;visitor.moved=now
+    if(e.type==='pointerdown'||target!==visitor.target){
+      visitor.target=target;visitor.changed=now;visitor.serial++
+      visitor.click=e.type==='pointerdown'?now:-Infinity
+    }
+    if(bridge.scene)bridge.wake?.()
+    else if(!raf)raf=requestAnimationFrame(tick)
+  }
+  function leave(){visitor.target=null;visitor.moved=-Infinity;visitor.serial++}
+  window.addEventListener('pointermove',point,true)
+  window.addEventListener('pointerdown',point,true)
+  window.addEventListener('blur',leave)
+  document.addEventListener('pointerleave',leave)
   bridge.frame=draw
   document.addEventListener('scroll',schedule,true)
   document.addEventListener('focusin',interrupt,true)
@@ -272,6 +366,11 @@ function install(){
   document.addEventListener('visibilitychange',interrupt)
   schedule()
   return ()=>{
+    leave()
+    window.removeEventListener('pointermove',point,true)
+    window.removeEventListener('pointerdown',point,true)
+    window.removeEventListener('blur',leave)
+    document.removeEventListener('pointerleave',leave)
     bridge.frame=undefined
     observer.disconnect();cancelAnimationFrame(raf);clear();layer.remove()
     document.removeEventListener('scroll',schedule,true)

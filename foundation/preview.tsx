@@ -8,6 +8,7 @@ import {Boundary} from '../app/boundary'
 import {useSettings} from './settings'
 import {profile} from './profile'
 import {portfolio,zoneProjects,type Mode} from './catalog'
+import {pace} from './construction'
 import {carryLine} from './line'
 import {Experiment} from './lab'
 import {ExhibitionFrame,Unfold} from './unfold'
@@ -151,7 +152,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    if(reduced||!permitted||error){start(null);return}
    if(opening===Infinity&&state!=='Loading'){start(performance.now());return}
    const skip=()=>start(null)
-   const timer=opening===Infinity?undefined:setTimeout(skip,Math.max(0,opening+(zoned?2250:7500)-performance.now()))
+   const timer=opening===Infinity?undefined:setTimeout(skip,Math.max(0,opening+(zoned?2250/pace:3000+4500/pace)-performance.now()))
    window.addEventListener('pointerdown',skip,true)
    window.addEventListener('keydown',skip,true)
    return ()=>{clearTimeout(timer);window.removeEventListener('pointerdown',skip,true);window.removeEventListener('keydown',skip,true)}
