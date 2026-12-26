@@ -72,3 +72,4 @@ D25 · Owner approved Phase 09.1 and authorized Living Universe. Binary transfor
 - D40 · WORLD FORGE follows the approved 9.5-second birth with 15.5 seconds of skippable creation. Use the existing rig, swarm, geography and bridge graph.
 - D41 · Living Reality uses the existing Origin swarm, reversible wireframe targets and an opt-in Atlas guide along the existing bridge graph. The guide leaves steering to the visitor.
 - D42 · Origin presentations require explicit activation. Reuse the Genesis pens and existing profile, demo art and process records. Keep the original Atlas and independent HTML routes. No CV release.
+- D43 · Infinite Atelier replaces circular Origin floors with rectangular decks and a shared three-elevation travel graph. Keep the existing presentations, opening, portfolio records and world interiors. Explicit travel uses a shared skippable corridor.

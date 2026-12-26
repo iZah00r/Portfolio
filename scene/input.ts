@@ -10,6 +10,8 @@ export function bind(canvas:HTMLCanvasElement,camera:Camera,m:Motion,options:()=
   const config={signal:group.signal}
   const held=new Set<string>()
   const ray=new Raycaster(),plane=new Plane(new Vector3(0,1,0),0)
+  let dragging=false
+  canvas.addEventListener("pointercancel",()=>{down=null},config)
   let down:PointerEvent|null=null
   let shift=false
   function clear(){if(trip){trip.input.setScalar(0);trip.boost=false}held.clear();shift=false;down=null;m.manual.set(0,0)}
@@ -43,6 +45,7 @@ export function bind(canvas:HTMLCanvasElement,camera:Camera,m:Motion,options:()=
     if(e.shiftKey&&e.code.startsWith("Digit")||e.ctrlKey&&e.key!=='Control'||e.metaKey||e.altKey||options().paused)return
     const k=e.key.toLowerCase()
     if(k==='escape'){m.power.stop();clear();m.cancel();trip?.cancel()}
+    if(trip?.postcard)return
     if(trip&&k==='f'&&!e.repeat){trip.fly();return}
     if(!e.repeat&&!e.isComposing&&/^[1-9]$/.test(k)&&/^Digit[1-9]$/.test(e.code)){
       if(!options().paused)m.power.use(powers[Number(k)-1],m,trip)
@@ -73,10 +76,19 @@ export function bind(canvas:HTMLCanvasElement,camera:Camera,m:Motion,options:()=
     held.delete(e.key.toLowerCase());sync()
   },config)
   canvas.addEventListener('pointerdown',e=>{
+    dragging=false
     down=e.isPrimary&&e.button===0?e:null
   },config)
-  canvas.addEventListener('pointercancel',()=>{down=null},config)
-  canvas.addEventListener('pointerup',e=>{
+  canvas.addEventListener('pointermove',e=>{
+    if(!down||!trip||down.pointerId!==e.pointerId||!e.buttons||options().paused)return
+    if(Math.hypot(down.clientX-e.clientX,down.clientY-e.clientY)>8){
+      trip.orbit+=(down.clientX-e.clientX)*.005
+      trip.tilt=Math.min(.92,Math.max(-.1,trip.tilt+(e.clientY-down.clientY)*.004))
+      down=e;dragging=true
+    }
+  },config)
+    canvas.addEventListener('pointerup',e=>{
+    if(dragging||trip?.postcard){down=null;return}
     if(!down||down.pointerId!==e.pointerId||Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>9)return
     const r=canvas.getBoundingClientRect()
     ray.setFromCamera(new Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),camera)

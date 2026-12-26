@@ -120,7 +120,9 @@ export class Presentation{
    const depth=width/(2*lens.aspect*Math.tan(lens.fov*PI/360))
    const x=p.x+(mobile?0:width*.18),y=levels[this.id]+(mobile?3-width/lens.aspect*.24:3)
    this.target.set(0,0,-1).applyQuaternion(lens.quaternion).multiplyScalar(depth).add(lens.position)
-   lens.position.lerp(this.eye.set(x,Math.max(y+.65,levels[this.id]+3.8),p.y+depth),f)
+   const side=[-2,0,0,-2.4,1.8,3.1,(this.index-2.5)*.72,1.5,0,-1.5,0][this.id]
+   const height=[1,1,1,1,-1,5,1,2,0,1,.7][this.id]
+   lens.position.lerp(this.eye.set(x+side,Math.max(y+height,levels[this.id]+.65),p.y+depth),f)
    lens.lookAt(this.target.lerp(this.eye.set(x,y,p.y),f))
    lens.updateMatrixWorld()
    return lerp(zoom,1,f)
@@ -193,11 +195,11 @@ export class Presentation{
      text('Software Engineer',.6,2.52,5.35,2.41,cyan)
      text(fields[j],.6,1.43,3.05,3,ink)
    }else if(id===6){
-     oval(.6,3.1,2.8,1.66,.66,violet)
+     path([v(-3.24,4.55),v(4.42,4.55)],.54,2.71,violet)
      historyItems.forEach((item,k)=>{
-       const a=k*tau/historyItems.length,x=.6+3.33*sin(a),y=3.23+2.31*cos(a)
+       const x=-2.56+k*1.26,y=5.27
        text(item.start||'--',x,y,1.04,1.1+k*.18,k===j?hot:ink)
-       text(item.id==='club'?'Club':item.organization.split(' ')[0],x,y-.36,1.12,1.52+k*.2,k===j?hot:ink)
+       text(item.id==='club'?'Club':item.organization.split(' ')[0],x,y-.37,.91,1.52+k*.2,k===j?hot:ink)
      })
      if(this.step){
        const key=historyItems[j].id
@@ -215,7 +217,7 @@ export class Presentation{
      for(let k=0;k<6;k++){
        const a=k*tau/6
        const center=(j===1||j===3?-12:j===5?12:0)
-       this.links.push({source:v(center+4.6*cos(a),7+5*sin(a),-9+3*sin(a*2)+Math.abs(center)/2),to:this.jobs[k+8].a})
+       this.links.push({source:v(center+5.75*Math.sign(cos(a)),6+5.75*Math.sign(sin(a)),-4),to:this.jobs[k+8].a})
      }
    }
    else if(id===8){
@@ -229,10 +231,9 @@ export class Presentation{
    }else if(id===9){
      const item=work[j]
      text(item.title,.65,5.5,3.28,.88)
-     const theta=j*tau/5
      for(let k=0;k<4;k++){
        const dx=k<2?-1:1,dy=k===0||k===3?-1:1
-       this.links.push({source:v(15*sin(theta)+dx*1.9,5+dy*2.5,-15*cos(theta)),to:v(.38+dx*2.89,2.94+dy*1.5)})
+       this.links.push({source:v((j-2)*12.5+dx*5.8,5+dy*4.9,-5),to:v(.38+dx*2.89,2.94+dy*1.5)})
      }
      for(let k=0;k<=this.step;k++)rect(.38+k*.23,2.94-k*.18,2.89,1.5,.91+k*.36,k?cyan:violet,k*.24)
      if(!this.step)path([v(-2.5,1.42),v(3.26,4.44),v(-2.5,4.44),v(3.26,1.42)],1.4,1.65)
@@ -243,7 +244,7 @@ export class Presentation{
      curve(a=>v(.56+1.55*cos(a-.68),3.88+1.55*sin(a-.68)),.82,1.58,violet)
      path([v(1.22,4.69),v(1.22,3.18),v(1.92,3.18),v(2.09,3.88)],1.33,1.11)
      text(profile.email,.65,1.65,6.94,1.52)
-     for(let k=0;k<12;k++)this.links.push({source:v((k-6)*2,.3,-6),to:this.jobs[k*5].a})
+     for(let k=0;k<12;k++)this.links.push({source:v((k<6?-6:6)+3.25*(k%2?1:-1),k%3?9.5:.5,-5),to:this.jobs[k*5].a})
    }else if(id===4){
      oval(.55,3,.09,.09,.48)
      path([v(.55,3),v(-2.64,3),v(3.74,3)],1,.9)

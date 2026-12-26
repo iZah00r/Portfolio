@@ -1,17 +1,18 @@
 import {chromium} from '@playwright/test'
 import assert from 'node:assert/strict'
 import {mkdirSync} from 'node:fs'
-mkdirSync('docs/evidence/mobility',{recursive:true})
+const dir=process.env.EVIDENCE||'docs/evidence/atelier/mobility'
+mkdirSync(dir,{recursive:true})
 const browser=await chromium.launch({channel:'chrome'})
 const p=await browser.newPage({viewport:{width:1140,height:750}})
 const errors=[]
 p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
 const btn=name=>p.getByRole('button',{name,exact:true})
-const shot=async name=>p.screenshot({path:'docs/evidence/mobility/'+name+'.jpg',quality:90})
+const shot=async name=>p.screenshot({path:dir+'/'+name+'.jpg',quality:90})
 const wait=ms=>p.waitForTimeout(ms)
 try{
  await p.addInitScript(()=>localStorage.setItem('origin.seen','1'))
- await p.goto(process.env.URL||'http://127.0.0.1:3050')
+ await p.goto(process.env.URL||'http://127.0.0.1:3085')
  await p.locator('.origin:not([data-state=Loading])').waitFor()
  await wait(5500)
  await shot('bridges')
@@ -45,7 +46,7 @@ try{
  await btn('Fly · F').click();await wait(1800);await shot('mobile')
  await btn('Lower').hover()
  await p.mouse.down()
- await btn('Run').waitFor({timeout:16000})
+ await btn('Walk').waitFor({timeout:16000})
  await p.mouse.up()
  assert.deepEqual(errors,[])
  console.log('Zoom, ascent, hover, flight, return, walking and mobile layout passed')

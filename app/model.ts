@@ -14,8 +14,9 @@ export type Controls = {
   reset():void
   gesture(name:Gesture):void
 }
-export type Options = {vision?:boolean, interactions?:boolean, form?:Form, run:boolean, reduced:boolean, paused:boolean, quality?:string, manual?:boolean}
+export type Options = {steady?:boolean,vision?:boolean, interactions?:boolean, form?:Form, run:boolean, reduced:boolean, paused:boolean, quality?:string, manual?:boolean}
 export type SceneProps = {
+  corridor?:import('../scene/corridor').Corridor
   expedition?:import('../scene/geography').Expedition
   controls: React.RefObject<Controls|null>
   zone?:{openProjects?:()=>void,active:number,finished:boolean[]}

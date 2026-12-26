@@ -3,7 +3,7 @@ import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {useMemo,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {awaken,openingCamera} from './awakening'
 import {forge,strike} from './forge'
-import {forgeDuration,genesisDuration,buildTime} from '../foundation/construction'
+import {genesisDuration,buildTime} from '../foundation/construction'
 import {Landscape} from './landscape'
 import {sites,staircase} from './geography'
 import {Genesis} from './genesis'
@@ -28,7 +28,7 @@ import {useMonitor} from './monitor'
 import {bind} from './input'
 import {disposeTree} from './geometry'
 
-function World({expedition:trip,display,zone,controls,options,status,fail,labels,opening,enter}:SceneProps & {labels:(HTMLButtonElement|null)[]}){
+function World({corridor,expedition:trip,display,zone,controls,options,status,fail,labels,opening,enter}:SceneProps & {labels:(HTMLButtonElement|null)[]}){
   const [rig]=useState(makeRig)
   const [viewRay]=useState(()=>new Vector3())
   const [director]=useState(forge)
@@ -100,6 +100,7 @@ function World({expedition:trip,display,zone,controls,options,status,fail,labels
     }
     if(trip){
       const api=controls.current
+      if(trip.current!==2){motion.position.copy(trip.position);follow.focus.copy(trip.position)}
       trip.present=()=>{
         if(trip.active<0||trip.airborne||trip.walking.length||motion.jumpTime>=0||!trip.explore.enabled||trip.show.active)return
         io.clear();motion.power.stop();motion.cancel();motion.speed=0
@@ -179,7 +180,7 @@ function World({expedition:trip,display,zone,controls,options,status,fail,labels
     const elapsed=buildTime(opening,zoned)
     const seconds=zoned?8:elapsed
     const filming=!!trip&&opening!==null&&seconds>=3
-    const ft=filming?Math.min(forgeDuration,(seconds-3)*forgeDuration/4.5):-1
+    const ft=filming?Math.min(15.5,(seconds-3)*15.5/4.5):-1
     if(trip){
       if(trip.forging){
         motion.power.active=null;motion.power.time=0
@@ -210,7 +211,7 @@ function World({expedition:trip,display,zone,controls,options,status,fail,labels
     power.reduced=options.reduced
     power.tick(Math.min(dt,.1),motion,trip)
     if(trip)motion.sitAllowed=false
-    const ambient=!trip?.show.active&&!trip?.explore.selected&&!power.active&&!trip?.airborne&&options.interactions!==false&&!options.reduced&&!display&&opening===null&&visit.current===null
+    const ambient=!trip?.postcard&&!trip?.show.active&&!trip?.explore.selected&&!power.active&&!trip?.airborne&&options.interactions!==false&&!options.reduced&&!display&&opening===null&&visit.current===null
     if(opening===null)awareness.update(motion,Math.min(dt,.1),ambient,!!options.vision)
     if(trip?.walking.length){
       if(motion.manual.lengthSq())trip.clearModes()
@@ -267,7 +268,7 @@ function World({expedition:trip,display,zone,controls,options,status,fail,labels
     if(trip){
       const state=trip.explore
       if(trip.show.active)trip.show.update(Math.min(.1,dt),motion,options.reduced)
-      else if(opening===null)state.update(trip,motion,Math.min(.1,dt),options.reduced,options.interactions!==false)
+      else if(opening===null)state.update(trip,motion,Math.min(.1,dt),options.reduced,options.interactions!==false&&!trip.postcard)
       else state.enabled=false
     }
     if(visit.current!==null){
@@ -325,7 +326,7 @@ function World({expedition:trip,display,zone,controls,options,status,fail,labels
       if(trip?.show.active)trip.show.pose(rig)
       else if(trip?.explore.enabled)trip.explore.pose(rig,motion)
       const cx=follow.focus.x,cz=follow.focus.y
-      if(trip?.explore.enabled&&!options.reduced){
+      if(trip?.explore.enabled&&!options.reduced&&!options.steady){
         lens.position.z+=trip.explore.intensity*.67
         lens.position.x+=trip.explore.direction.x*trip.explore.intensity*.23
       }
@@ -362,15 +363,15 @@ function World({expedition:trip,display,zone,controls,options,status,fail,labels
       }
       const home=(1-MathUtils.smoothstep(motion.position.length(),1,13))*(1-MathUtils.smoothstep(Math.abs((trip?.distance??1)-1),0,.7))*MathUtils.smoothstep(seconds,3,4.55)*(1-lift)
       if(home){
-        lens.position.y=MathUtils.lerp(lens.position.y,deep?5:4.5,home)
-        lens.position.z-=home*(deep?13:0)
-        project.y=MathUtils.lerp(project.y,deep?5.55:3.95,home)
+        lens.position.y=MathUtils.lerp(lens.position.y,deep?4.3:4.9,home)
+        lens.position.z-=home*(deep?15:1)
+        project.y=MathUtils.lerp(project.y,deep?5.45:5.3,home)
         lens.lookAt(project)
         if(scene.fog&&'near' in scene.fog){scene.fog.near+=home*104;scene.fog.far+=home*104}
       }
       lens.updateMatrixWorld()
       const zoom=1-wide*(1-MathUtils.smoothstep(trip?.distance??1,2,9))*(.25+.37*portal+board*(deep?.36:.16)+core*.465+identity*.32+skills*.29+contact*.29+gallery*.13+.09*lift)+Math.min(.86,size.width/size.height)*(.73*(1-MathUtils.smoothstep(seconds,2.3,3.95))+.11*(1-MathUtils.smoothstep(seconds,6.5,7.5)))
-      let composed=seconds<3?openingCamera(lens,age,size.width/size.height,zoom):MathUtils.lerp(zoom,Math.min(.81,size.width/size.height*.66),home)
+      let composed=seconds<3?openingCamera(lens,age,size.width/size.height,zoom):MathUtils.lerp(zoom,Math.min(.68,size.width/size.height*.45),home)
       if(filming){
         director.pose(rig,ft)
         composed=director.camera(lens,rig,ft,size.width/size.height,composed)
@@ -391,6 +392,17 @@ function World({expedition:trip,display,zone,controls,options,status,fail,labels
         composed=MathUtils.lerp(composed,Math.min(1.12,size.width/size.height*.77),f)
         lens.updateMatrixWorld()
       }
+      if(trip&&opening===null){
+        const speed=options.reduced||options.steady?0:Math.min(1,trip.velocity.length()/26+motion.speed*.035+motion.height*.065+power.impact*.06)
+        composed*=1-.105*speed
+        if(trip.orbit||trip.tilt){
+          const target=viewRay.set(cx,y+1.63,cz)
+          const d=lens.position.distanceTo(target)
+          const a=trip.orbit,b=Math.min(1.49,Math.max(.05,Math.asin((lens.position.y-target.y)/d)+trip.tilt))
+          lens.position.set(target.x+d*Math.sin(a)*Math.cos(b),target.y+d*Math.sin(b),target.z+d*Math.cos(a)*Math.cos(b))
+          lens.lookAt(target);lens.updateMatrixWorld()
+        }
+      }
       if(trip?.show.active)composed=trip.show.camera(lens,composed)
       if(lens.zoom!==composed){lens.zoom=composed;lens.updateProjectionMatrix()}
     }
@@ -410,13 +422,20 @@ function World({expedition:trip,display,zone,controls,options,status,fail,labels
       lens.zoom=1
       lens.clearViewOffset()
     }
+    if(corridor?.pending){
+      corridor.update(rig,lens)
+      if(corridor.progress>.28)platform.current!.visible=false
+      scene.background=corridor.bg
+    }else if(corridor&&scene.background===corridor.bg){
+      scene.background=null;rig.setForm(options.form??'Origin')
+    }
     points.forEach((point,i)=>{
       const button=labels[i]
       if(!button)return
       if(!zoned){
-        project.set(point.x,i?7:1,point.y+7).project(camera)
-        button.hidden=(filming?ft<10.81||ft>12.94&&ft<15.23:seconds<6.5)||motion.position.length()>7||Math.abs(project.x)>.91||project.z>1||(trip?.distance??1)>1.55
-        button.style.left=MathUtils.clamp((1+project.x)*size.width/2,70,size.width-70)+'px'
+        project.set(point.x,i?14:12,point.y+4).project(camera)
+        button.hidden=!!trip?.orbit||!!trip?.tilt||(filming?ft<10.81||ft>12.94&&ft<15.23:seconds<6.5)||motion.position.length()>7||Math.abs(project.x)>.91||project.z>1||(trip?.distance??1)>1.55
+        button.style.left=MathUtils.clamp((1+project.x)*size.width/2,61,size.width-61)+'px'
         button.style.top=(1-project.y)*50+'%'
         return
       }
@@ -445,8 +464,8 @@ function World({expedition:trip,display,zone,controls,options,status,fail,labels
   })
   const Station=engineering?Circuit:Studio
   return <>
-    {trip&&<fog attach="fog" args={["#f5f5f2",24,105]}/>}
-    <hemisphereLight intensity={2.1}/>
+    {trip&&<fog attach="fog" args={["#f3f2ef",24,105]}/>}
+    <hemisphereLight intensity={2.1} groundColor={trip?"#edeae5":"#ffffff"}/>
     <directionalLight position={[-4,7,4]} intensity={1.7}/>
     <mesh ref={ripple} visible={false} rotation-x={-Math.PI/2}>
       <ringGeometry args={[.984,1,64]}/>
@@ -457,7 +476,7 @@ function World({expedition:trip,display,zone,controls,options,status,fail,labels
     </group>
     {display?.fusion&&<Echo rig={rig} dark={engineering} progress={progress}/>}
     {display&&!display.lab&&zone&&<Display fusion={display.fusion} dark={engineering} reduced={options.reduced} vision={!!options.vision} index={zone.active} step={display.step} technical={display.technical} progress={progress}/>}
-    <Genesis director={director} expedition={trip} pointing={awareness} {...{rig,motion,options,opening,zone,display,progress,points,scale,platform,labels}}/>
+    <Genesis corridor={corridor} director={director} expedition={trip} pointing={awareness} {...{rig,motion,options,opening,zone,display,progress,points,scale,platform,labels}}/>
     <group ref={body}><primitive object={rig.root}/></group>
   </>
 }

@@ -1,5 +1,5 @@
 import {MathUtils,Vector2,Vector3} from 'three'
-import {sites,levels,radii,spans,itinerary,type Expedition} from './geography'
+import {sites,levels,clearance,spans,itinerary,type Expedition} from './geography'
 import type {Motion} from './controller'
 import type {Rig} from './rig'
 export const operations=['Pull','Push','Rotate','Unfold','Fragment','Reconstruct'] as const
@@ -147,7 +147,7 @@ export class Exploration{
    this.airborne=flying
    this.lift=m.height
    this.intensity=reduced?0:MathUtils.damp(this.intensity,Math.min(1,speed*.104+(flying?.08:0)+this.ripple*.36+(m.power.active?.17:0)),6,dt)
-   this.safeEdge=t.active>=0&&radii[t.current]-pos.distanceTo(home)<1.75&&pos.y>home.y+2
+   this.safeEdge=t.active>=0&&clearance(t.current,pos)<1.75&&pos.y>home.y+2
    this.scout(t,m,dt,interactions)
    const quiet=!busy&&!this.panel&&!this.selected&&interactions&&!reduced&&!this.detail&&!m.action&&!t.tips.some(a=>a.weight>0)
    this.idle=quiet?this.idle+dt:0

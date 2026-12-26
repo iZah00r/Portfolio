@@ -1,7 +1,7 @@
 import {chromium} from '@playwright/test'
 import assert from 'node:assert/strict'
 import {mkdirSync} from 'node:fs'
-const dir='docs/evidence/presenter/'
+const dir='docs/evidence/atelier/presenter/'
 mkdirSync(dir,{recursive:true})
 const browser=await chromium.launch({channel:'chrome'})
 try{
@@ -10,7 +10,7 @@ try{
  const errors=[]
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
  await p.addInitScript(()=>localStorage.setItem('origin.seen','1'))
- await p.goto(process.env.URL||'http://127.0.0.1:3075')
+ await p.goto(process.env.URL||'http://127.0.0.1:3085')
  const btn=name=>p.getByRole('button',{name,exact:true})
  const wait=ms=>p.waitForTimeout(ms)
  const dialog=p.locator('dialog.presenter')
@@ -53,7 +53,7 @@ try{
    await travel(world)
    await btn('Enter '+world+' ↗').click()
    await p.waitForURL('**/'+world.toLowerCase())
-   await p.goto(process.env.URL||'http://127.0.0.1:3075')
+   await p.goto(process.env.URL||'http://127.0.0.1:3085')
    await btn('Atlas ↗').waitFor()
  }
  await p.locator('.dock a[href="/lite"]').click()

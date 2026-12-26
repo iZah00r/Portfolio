@@ -1,0 +1,76 @@
+body:has(.origin:not(.design-world)){--origin:#f3f2ef;--ink:#202124}
+body:has(.origin:not(.design-world)) .mast{pointer-events:none}
+body:has(.origin:not(.design-world)) .mast :is(a,button){pointer-events:auto}
+body:has(.origin:not(.design-world)) .mast nav{display:none}
+body:has(.origin:not(.design-world)) .mast .tools{margin-left:auto}
+.origin:not(.design-world) :is(.identity,.location,span.hint){display:none}
+.origin:not(.design-world) .dock{display:contents}
+.origin:not(.design-world) .dock>*{position:absolute;pointer-events:auto;border-radius:5px;background:#fff;color:#202124;font:500 13px Inter;min-height:42px}
+.origin:not(.design-world) .dock button:first-child{right:calc(var(--gap) + 58px);top:max(9px,5dvh - 21px);z-index:1}
+.origin:not(.design-world) .dock button:nth-child(2){display:none}
+.origin:not(.design-world) .dock .vision-toggle{right:var(--gap);top:calc(50% - 164px);width:44px;padding:0}
+.origin:not(.design-world) .vision-toggle span{display:none}
+.origin:not(.design-world) .dock a{right:var(--gap);bottom:24px}
+.origin:not(.design-world) .dock button.hint{left:50%;bottom:95px;transform:translateX(-50%)}
+.origin .atelier-location{position:absolute;left:var(--gap);top:max(52px,5dvh + 18px);font:11px Jet,monospace;text-transform:uppercase;letter-spacing:.09em}
+.origin .compass{position:absolute;bottom:22px;left:50%;top:auto;transform:translateX(-50%);max-width:62vw;justify-content:center;width:max-content;padding:4px;gap:2px;background:#fffffff2;border:1px solid #20212420;box-shadow:0 5px 18px #2425270a;border-radius:7px}
+.origin .compass button,.origin .atlas-access,.origin .exit-post{border:0;background:transparent;border-radius:4px;padding:8px 13px;font:500 13px Inter;min-height:42px}
+.origin .compass button:is(:hover,[aria-pressed=true]),.origin .compass button:last-child{background:#202124;color:white}
+.origin .atlas-access,.origin .exit-post{position:absolute;left:var(--gap);bottom:24px;background:white;border:1px solid #20212424}
+.origin .lens-controls{top:50%;bottom:auto;right:var(--gap);transform:translateY(-35%);gap:6px}
+.origin .lens-controls :is(summary,button),.origin:not(.design-world) .power-tools summary,.origin .mind summary{display:grid;place-content:center;background:white;border-radius:5px;border:1px solid #20212422;padding:6px;min-width:44px;min-height:44px}
+.origin .lens-controls section{position:absolute;right:54px;top:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;width:min(226px,65vw);padding:12px;background:white;border:1px solid #ddd}
+.lens-controls section small{grid-column:1/-1}
+.origin:not(.design-world) .power-tools{top:calc(50% - 114px)}
+.origin:not(.design-world) .power-tools summary{font-size:0}
+.origin:not(.design-world) .power-tools summary:after{content:'✳';font-size:19px}
+.origin:not(.design-world) .power-tools details[open]>div{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:390px;height:390px;max-height:none;background:#fff;border:1px solid #ddd;border-radius:50%;box-shadow:0 10px 45px #16162414;display:grid;place-items:center}
+.origin:not(.design-world) .power-tools details button{position:absolute;transform:rotate(var(--angle)) translateY(-139px) rotate(calc(-1 * var(--angle)));width:92px;padding:5px;text-align:center;font:500 12px Inter;border-radius:5px}
+.origin:not(.design-world) .power-tools small{max-width:160px;text-align:center}
+.origin .mind{bottom:84px}
+.origin .mind summary{font-size:12px;padding-inline:10px}
+.origin .world-title{font:600 clamp(17px,1.8vw,29px) Space;letter-spacing:.01em;background:transparent;border-radius:0}
+.origin .world-title small{margin-top:1px;color:#38373a}
+.origin .index-list>div{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ddd}
+.index-list button{border:0;background:none}.index-list a{font-size:13px}
+.origin:is([data-genesis],:has(.exit-post),:has(.presenter[open])) :is(.compass,.dock,.atlas-access,.atelier-location,.power-tools,.pilot,.lens-controls,.mind,.world-title,.guide-stop),body:has(.exit-post) .mast{visibility:hidden}
+@media(max-width:850px){
+.origin .compass{bottom:10px;max-width:94vw}
+.origin .compass button{padding:6px 9px;font-size:12px}
+.origin .atlas-access,.origin:not(.design-world) .dock a{bottom:76px}
+.origin .mind{bottom:128px}
+.origin .world-title{font-size:16px;padding:3px}.origin .world-title small{font-size:10px}
+.origin:not(.design-world) .dock button:first-child{font-size:12px;padding:6px;right:calc(var(--gap) + 46px)}
+body:has(.origin:not(.design-world)) .mast .brand{font-size:12px;gap:4px}
+body:has(.origin:not(.design-world)) .mast .brand svg{width:30px}
+.origin .pilot{bottom:142px}
+.origin .guide-stop{bottom:182px}
+}
+@media(max-width:460px),(max-height:500px){
+.origin:not(.design-world) .power-tools details[open]>div{width:min(92vw,350px);height:auto;grid-template-columns:1fr 1fr;border-radius:6px;max-height:75dvh;gap:4px}
+.origin:not(.design-world) .power-tools details button{position:static;transform:none;width:100%}
+.origin:not(.design-world) .power-tools small{max-width:none}
+}
+@media(max-height:540px){.origin .lens-controls{display:flex;top:auto;bottom:65px;transform:none}.origin .lens-controls section{top:auto;bottom:52px;right:0}.origin:not(.design-world) .power-tools{top:26%}.origin:not(.design-world) .dock .vision-toggle{top:44%}.origin .atlas-access,.origin:not(.design-world) .dock a{bottom:10px}.origin .compass{bottom:10px;max-width:60vw}.origin .pilot{bottom:65px}.origin .mind{bottom:65px}}
+@media(max-width:650px) and (min-height:541px){
+.origin .lens-controls{display:flex;transform:none;bottom:135px;top:auto;gap:2px}
+.origin .lens-controls section{bottom:50px;top:auto;right:0}
+.origin:not(.design-world) .power-tools{top:92px}
+.origin:not(.design-world) .dock .vision-toggle{top:145px}
+.origin .mind{bottom:135px}
+.origin .world-title{font-size:14px}.origin .world-title small{font-size:9px}
+}
+.origin[data-shift]>:not(.passage):not(:has(canvas)){visibility:hidden!important}
+.origin[data-shift] canvas{pointer-events:none}
+body:has(.origin[data-shift]) .mast{visibility:hidden}
+.passage{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);z-index:7}
+.passage :is(span,button){background:white;color:#202124;display:block;padding:12px 22px;border-radius:5px;white-space:nowrap}
+@media(max-width:850px),(max-height:540px){
+ .origin .compass{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:thin;overscroll-behavior-x:contain}
+ .origin .compass button{flex:none;white-space:nowrap}
+ .origin .compass button:focus-visible{outline-offset:-3px}
+ .origin .compass[data-home=false] button{padding-inline:7px}
+}
+@media(max-width:600px) and (min-height:541px){
+ .origin .compass[data-home=false] button:last-child{order:-1}
+}

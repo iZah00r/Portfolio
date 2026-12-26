@@ -5,7 +5,7 @@ import {useSettings} from './settings'
 
 // Each slot has exactly one visible owner, either the scene or the interface.
 export const pace=.55
-export const genesisDuration=9.5,forgeDuration=15.5
+export const genesisDuration=9.5,forgeDuration=18
 export function buildTime(start:number|null,zoned:boolean){
   if(start===null)return 9
   const elapsed=Math.max(0,(performance.now()-start)/1000)

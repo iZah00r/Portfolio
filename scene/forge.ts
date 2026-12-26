@@ -11,8 +11,8 @@ export function pulseRadius(t:number){
   return d*12+d*d*29
 }
 export function forge(){
-  const path=new CatmullRomCurve3([[0,0,0],[-6,6,-11],[-31,15,-30],[-29,24,-66],
-    [0,33,-83],[37,22,-68],[22,18,-43],[0,12,-26]].map(([x,y,z])=>new Vector3(x,y,z)))
+  const path=new CatmullRomCurve3([[0,0,0],[0,3,-21],[-45,8,-18],[-66,24,-43],
+    [-23,38,-83],[23,25,-62],[14,20,-45],[0,12,-26]].map(([x,y,z])=>new Vector3(x,y,z)))
   const eye=new Vector3(),aim=new Vector3(),tangent=new Vector3()
   const trail=Array.from({length:129},(_,i)=>path.getPointAt(i/128))
   function travel(t:number){
@@ -77,7 +77,7 @@ export function forge(){
     r.update();r.root.updateWorldMatrix(true,true)
   }
   function camera(l:PerspectiveCamera,r:Rig,t:number,aspect:number,zoom:number){
-    const enter=s(t,0,.54),exit=s(t,14.56,15.5)
+    const enter=s(t,0,.54),exit=s(t,14.25,15.5)
     const wide=s(t,strike,3.93)*(1-s(t,6.53,hover))*(1-.78*s(t,4.11,4.94)*(1-s(t,5.5,6.12)))
     const gates=s(t,7.21,hover)*(1-s(t,13,14.12))
     const dist=7+wide*42+gates*9+6*s(t,12.97,13.53)*(1-s(t,13.75,14.41))
@@ -85,9 +85,14 @@ export function forge(){
     eye.set(dist*sin(angle)*(1-gates),2+wide*49+gates*1.5,dist*cos(angle*(1-gates))).add(r.root.position)
     aim.copy(r.root.position);aim.y+=1.35+gates*1.1
     aim.z-=wide*8
+    const core=s(t,5.8,6.75)*(1-s(t,7.35,8.39))
+    aim.lerp(tangent.set(0,19,-83),core)
+    eye.lerp(tangent.set(-31,26,-22),core)
+    const pan=s(t,8.1,9.26)-2*s(t,10,11.44)+s(t,12,13.22)
+    aim.x-=pan*4.5;aim.y+=gates*2
     const mix=enter*(1-exit)
     l.position.lerp(eye,mix)
-    eye.set(0,lerp(1.57,aspect<1?5.55:3.95,exit),-3*exit)
+    eye.set(0,lerp(1.57,aspect<1?5.45:5.3,exit),-3*exit)
     l.lookAt(eye.lerp(aim,mix))
     return lerp(zoom,lerp(Math.min(1,aspect*1.34)-.31*wide*Math.min(1,aspect),Math.min(.62,aspect*.44),gates),mix)
   }

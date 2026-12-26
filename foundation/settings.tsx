@@ -1,9 +1,9 @@
 'use client'
 import {createContext,useContext,useEffect,useRef,useState} from 'react'
-export const choices={visionShortcut:['On','Off'],vision:['Off','On'],interactions:['On','Off'],mode:['Guided','Explore','Quick Access'],quality:['Auto','Low','Medium','High'],motion:['System','Reduced','Standard'],theme:['System','Light','Dark'],sound:['Off','On'],hints:['On','Off'],lightweight:['Off','On']} as const
+export const choices={opening:['First visit','Always','Skip'],camera:['Standard','Steady'],visionShortcut:['On','Off'],vision:['Off','On'],interactions:['On','Off'],mode:['Guided','Explore','Quick Access'],quality:['Auto','Low','Medium','High'],motion:['System','Reduced','Standard'],theme:['System','Light','Dark'],sound:['Off','On'],hints:['On','Off'],lightweight:['Off','On']} as const
 type Key=keyof typeof choices
 type Preferences=Record<Key,string>
-const defaults:Preferences={visionShortcut:'On',vision:'Off',interactions:'On',mode:'Guided',quality:'Auto',motion:'System',theme:'System',sound:'Off',hints:'On',lightweight:'Off'}
+const defaults:Preferences={opening:'First visit',camera:'Standard',visionShortcut:'On',vision:'Off',interactions:'On',mode:'Guided',quality:'Auto',motion:'System',theme:'System',sound:'Off',hints:'On',lightweight:'Off'}
 export function parsePreferences(raw:string|null){
  const result={...defaults}
  try{const value=JSON.parse(raw??'{}'); for(const key of Object.keys(choices) as Key[])if((choices[key] as readonly string[]).includes(value?.[key]))result[key]=value[key]}catch{}

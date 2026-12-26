@@ -18,7 +18,7 @@ const clamp01=(v:number)=>Math.max(0,Math.min(1,v))
 const {sin,cos,PI}=Math, tau=2*PI
 const {smoothstep:ease,lerp}=T.MathUtils
 const V=T.Vector3
-type Props=Pick<SceneProps,'expedition'|'opening'|'zone'|'display'|'options'> & {
+type Props=Pick<SceneProps,'corridor'|'expedition'|'opening'|'zone'|'display'|'options'> & {
   director:ReturnType<typeof forge>
   pointing:{pointing:number},motion:Motion,rig:Rig,points:T.Vector2[],scale:number,progress:RefObject<number>,
   platform:RefObject<T.Group|null>,labels:(HTMLButtonElement|null)[]
@@ -350,7 +350,7 @@ function create(){
     const floor=props.platform.current!
     if(document.hidden)return
     if(o.paused&&!display)dt=0
-    const still=o.reduced,night=o.form==='Engineer',cheap=compact||o.quality==='Low'
+    const still=o.reduced,night=(props.corridor?.pending?props.corridor.form:o.form)==='Engineer',cheap=compact||o.quality==='Low'
     const elapsed=still?9:buildTime(opening,!!zone)
     const t=zone?9:elapsed
     if(opening!==null)entry=true
@@ -373,7 +373,7 @@ function create(){
       started=true
     }
     center.set(m.position.x,0,m.position.y)
-    const goal=night?-1:zone?1:0
+    const goal=night?-1:props.corridor?.pending?Number(props.corridor.form==='Creator'):zone?1:0
     form=still?goal:lerp(form,goal,1-Math.exp(-h*4))
     clock+=h
     angle+=still?0:h*(m.idle>8?.062:.29)*(1-.72*m.seated)
@@ -480,9 +480,11 @@ function create(){
     const construction=trip?.tips.filter(t=>t.weight>0)??[]
     const show=trip?.show.active?trip.show:null
     if(show)show.draw(line,rig)
-    const exploring=!show&&!!trip?.explore.enabled&&opening===null&&!o.paused
+    const corridor=props.corridor?.pending?props.corridor:null
+    if(corridor)corridor.draw(line,fill)
+    const exploring=!corridor&&!show&&!!trip?.explore.enabled&&opening===null&&!o.paused
     if(exploring)nearby.draw(trip,rig,m,line,cheap)
-    const demand=show?show.demand:forging?Number(drawing)*8:exploring&&trip.explore.selected&&trip.explore.time<1.34&&(trip.explore.action==='Unfold'||trip.explore.action==='Fragment')?4:creation<divide?0:drawing||instruments.filter(slot=>slot.busy).length>=5||construction.length||trip?.steps.length||trip?.boost||trip?.powerBoost||ability&&ability!=='Cursor Surf'||unfoldingScene?8:
+    const demand=corridor?(corridor.progress<.67?8:0):show?show.demand:forging?Number(drawing)*8:exploring&&trip.explore.selected&&trip.explore.time<1.34&&(trip.explore.action==='Unfold'||trip.explore.action==='Fragment')?4:creation<divide?0:drawing||instruments.filter(slot=>slot.busy).length>=5||construction.length||trip?.steps.length||trip?.boost||trip?.powerBoost||ability&&ability!=='Cursor Surf'||unfoldingScene?8:
       trip?.path.length||vision&&visionAge<1.6?4:0
     if(creation<divide)swarm.update(1,0,true)
     else swarm.update(h,demand,still)
@@ -495,7 +497,7 @@ function create(){
     const fxColor=zone?main:graphite
     const close=!display&&opening===null&&!trip?.airborne&&(!trip||trip.active>=0)&&Math.hypot(m.position.x-ox,m.position.y-oz)<9
     // The suspended polygon and its attachment are decorative. Never alter the deck.
-    if(close&&!show){
+    if(close&&!show&&!corridor){
       const swing=ability==='Line Swing'
       const fracture=ability==='Reality Break'&&!still?power.arc:0
       const top=ground+6
@@ -523,6 +525,24 @@ function create(){
         }
       }
     }
+    if(trip&&!still&&(forging||construction.length||show||corridor||trip.explore.selected||ability==='Reality Pulse')){
+      // Each nib receives one binary unit, compresses it to a point and marks its axes.
+      for(let j=0;j<(cheap?6:12);j++){
+        const u=forging?ease(ft,.15+.046*j,1.94):show?ease(show.time,.02,.87):corridor?ease(corridor.progress,.08,.61):trip.explore.selected?ease(trip.explore.time,0,.72):ability==='Reality Pulse'?power.u:clock%1
+        if(!u||u>=1)continue
+        const d=1-u,theta=j*2.4+u*2
+        const dest=tools[j].pos
+        base.set(dest.x+cos(theta)*d*4,dest.y+sin(theta)*3*d+1.7*d,dest.z-2*d)
+        const h=.13*d+.015
+        a.copy(base);a.y+=h;b.copy(base);b.y-=h
+        const c=j%3===0?matter:j%3===1?violet:graphite
+        line(a,b,c)
+        if(j%2===0){
+          p.copy(a);p.x+=h;line(a,p,c);q.copy(b);q.x+=h;line(b,q,c);line(p,q,c)
+        }
+        if(u>.64){a.copy(base);b.copy(base);a.x-=h*2;b.x+=h*2;line(a,b,c)}
+      }
+    }
     if(forging){
       const {travel,trail}=props.director
       const pos=rig.root.position
@@ -539,6 +559,10 @@ function create(){
           }
         }
       }
+      if(ft>1.37&&ft<5.5){
+        a.set(0,.09,0);b.set(0,.09,-78*ease(ft,1.37,3.87));line(a,b,graphite)
+        if(ft<3.87)line(b,pos,matter)
+      }
       if(ft>strike&&ft<5.48||ft>landing){
         const r=ft>landing?(ft-landing)*6:pulseRadius(ft)
         for(let j=0;j<96;j++){
@@ -547,6 +571,13 @@ function create(){
           line(a,b,graphite)
           if(j%8===0)line(a,b.copy(a).multiplyScalar(1.17),matter)
           if(j%24===0)line(a,b.set(0,.1,0),graphite)
+        }
+      }
+      if(ft>5.62&&ft<8.49){
+        for(const side of [-1,1]){
+          a.copy(rig.limbs[side>0?1:0].hand).applyMatrix4(rig.root.matrixWorld)
+          b.set(side*5*sin(ft*3),19,-84).lerp(a,1-ease(ft,5.62,6.66)*(1-ease(ft,7.8,8.49)))
+          line(a,b,side>0?matter:violet)
         }
       }
       if(ft>launch&&ft<10){
@@ -642,7 +673,7 @@ function create(){
         road.geometry.setDrawRange(0,Math.floor(amount*64)*30)
         floor.getObjectByName('pulse'+key)!.visible=amount===1
         gate.children[1].scale.setScalar(amount)
-        const phase=forging?ease(ft,8.96,12.27):amount
+        const phase=forging?ease(ft,8.66+key*1.54,10.74+key*1.54):amount
         if(i%3!==0||!forging)portal(gate,i%3,phase)
         else{
           const wire=gate.children[2].children[0] as T.LineSegments
@@ -815,12 +846,14 @@ function create(){
           }
         }
         w=0
-        if(i>=4&&ft<8.5){
-          const task=trip.tips[i-2]
+        if(i<2&&ft>=1.42&&ft<3.91){
+          tip.set((i?1:-1)*.12,.095,-78*ease(ft,1.37,3.87));w=ease(ft,1.42,1.72)*(1-ease(ft,3.76,3.91))
+        }else if(i>=4&&ft<8.5){
+          const task=trip.tips[i-4]
           if(task?.weight){
             tip.copy(task.point);w=task.weight
           }else{
-            const id=i-4,span=spans[id],built=trip.bridge[id].built
+            const id=i-4,span=spans[id],built=trip.bridge[id]?.built
             if(span&&built>0&&built<64){
               tip.copy(span.points[Math.floor(built)])
               w=ease(built,0,3)*(1-ease(built,60,64))
@@ -831,7 +864,7 @@ function create(){
           const gate=floor.getObjectByName('portal'+key)!
           const mesh=gate.children[2].children[0] as T.LineSegments
           const attr=mesh.geometry.attributes.position
-          const phase=ease(ft,8.96,12.27)*3
+          const phase=ease(ft,8.66+key*1.54,10.74+key*1.54)*3
           const band=Math.min(2,Math.floor(phase)),stride=attr.count/24
           const start=(band*8+worker)*stride
           const progress=(phase-band)*stride/2
@@ -901,6 +934,10 @@ function create(){
         const angle=i*tau/12
         const radius=i<12?.94:1.38
         orbit.set(rig.root.position.x+cos(angle)*radius,ground+.94+.67*sin(angle),rig.root.position.z+.35*sin(2*angle))
+      }
+      if(corridor){
+        w=corridor.assign(i,tip,tool.ink)
+        orbit.copy(rig.root.position);orbit.y+=1+.68*sin(phi);orbit.x+=1.25*cos(phi)
       }
       const phase=w===0?'orbit':w===1?u>=1?'complete':'construct':tool.work>w?'return':w<.35?'deploy':'approach'
       const exact=phase==='construct'||phase==='complete'

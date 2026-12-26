@@ -76,3 +76,16 @@ test('ascent supports pause, reversal and arrival in both directions',()=>{
   expect(t.current).toBe(pair[0]===from?pair[1]:pair[0])
  }
 })
+
+import {clearance,decks} from '../scene/geography'
+test('rectangular corners support Z while space beyond a short side stays open',()=>{
+ sites.forEach((site,i)=>{
+   const [x,z]=decks[i],t=new Expedition()
+   t.altitude=levels[i]
+   const corner=site.clone().add(new Vector2(x-.3,z-.3))
+   expect(clearance(i,corner)).toBeCloseTo(.3)
+   expect(t.support(corner)).toBe(true)
+   expect(t.active).toBe(i)
+   expect(t.support(site.clone().add(new Vector2(0,z+.5)))).toBe(false)
+ })
+})

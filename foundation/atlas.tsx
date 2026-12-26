@@ -49,6 +49,13 @@ export function plot(c:CanvasRenderingContext2D,t:Expedition){
 }
 export function Atlas({trip,enter}:{trip:Expedition,enter:(n:number)=>void}){
  const dialog=useRef<HTMLDialogElement>(null),canvas=useRef<HTMLCanvasElement>(null)
+ const saved=useRef([1,0,0])
+ const [post,setPost]=useState(false)
+ function postcard(){
+   if(!post)saved.current=[trip.zoom,trip.orbit,trip.tilt]
+   else [trip.zoom,trip.orbit,trip.tilt]=saved.current
+   trip.postcard=!post;setPost(!post)
+ }
  const state=trip.explore
  const [presenting,setPresenting]=useState(false)
  const done=useCallback(()=>setPresenting(false),[])
@@ -80,11 +87,14 @@ export function Atlas({trip,enter}:{trip:Expedition,enter:(n:number)=>void}){
 
  return <>
  <div hidden className="canvas-prints">{featured.map(d=><DemoArt key={d.slug} project={d}/>)}</div>
+ <span className="atelier-location">{names[i]??trip.mode}　/　{String(i<0?'—':i<2||i===9?'03':[5,6,7,8].includes(i)?'02':'01')}</span>
+ {post&&<button className="exit-post" onClick={postcard}>Exit postcard ×</button>}
+ <button className="atlas-access" onClick={open}>Atlas ↗</button>
  <div className="compass" data-home={i===2}>
- <button onClick={open}>Atlas ↗</button>
+
  <button onClick={()=>trip.fly()}>{trip.free?'Land':trip.path.length?'Take control':'Fly · F'}</button>
  {!trip.airborne&&<>
- <button aria-pressed={trip.run} onClick={()=>trip.run=!trip.run}>Run</button>
+ <button aria-pressed={trip.run} onClick={()=>trip.run=!trip.run}>{trip.run?'Walk':'Run'}</button>
  <button onClick={()=>trip.jump()}>Jump</button>
  {climbs.some(pair=>pair.includes(i))&&<button onClick={()=>trip.climb()}>Cursor Ascent</button>}</>}
  {trip.free&&trip.landingClimb>=0&&<button onClick={()=>{state.climbAfterLanding=trip.landingClimb;trip.launch(trip.landingClimb)}}>Land & climb</button>}
@@ -104,12 +114,19 @@ export function Atlas({trip,enter}:{trip:Expedition,enter:(n:number)=>void}){
  {state.detail&&<button className="guide-stop" onClick={()=>{state.detail=false;tick("fold")}}>Fold document ×</button>}
  {state.target>=0&&<button className="guide-stop" onClick={()=>state.clearGuide()}>Guide · {names[state.target]} · via {names[state.next]} {levels[state.next]>trip.altitude?'↑':levels[state.next]<trip.altitude?'↓':''} ×</button>}
  <div className="lens-controls">
+ <details><summary aria-label="Camera">◎</summary><section>
+ <small>Drag to orbit · Pinch to zoom</small>
+ <button onClick={()=>trip.orbit-=.32}>Orbit left</button><button onClick={()=>trip.orbit+=.32}>Orbit right</button>
+ <button onClick={()=>{trip.tilt=trip.orbit=0;trip.zoom=10}}>Overview</button>
+ <button onClick={()=>{trip.tilt=trip.orbit=0;trip.zoom=1}}>Reset camera</button>
+ <button disabled={trip.airborne||!!trip.walking.length} onClick={e=>{e.currentTarget.closest('details')!.open=false;postcard()}}>Postcard</button>
+ </section></details>
  <button aria-label="Zoom in" onClick={()=>trip.setZoom(.72)}>+</button>
- <button aria-label="Reset zoom" onClick={()=>trip.zoom=1}>1×</button>
+ <button aria-label="Reset zoom" onClick={()=>{trip.zoom=1;trip.orbit=trip.tilt=0}}>1×</button>
  <button aria-label="Zoom out" onClick={()=>trip.setZoom(1.4)}>−</button>
  </div>
  {trip.free&&<div className="pilot">
- <span>{trip.boundary?'Boundary · turn back':trip.mode}</span>
+ <button onClick={()=>{trip.input.setScalar(0);trip.velocity.setScalar(0)}}>{trip.boundary?'Boundary · turn back':trip.mode==='Flying'?'Hover':trip.mode}</button>
  {hold('↑',0,0,-1)}{hold('Rise',0,1,0)}{hold('←',-1,0,0)}{hold('↓',0,0,1)}{hold('→',1,0,0)}{hold('Lower',0,-1,0)}
  </div>}
  <dialog onClose={()=>{if(preview>=0&&state.target>=0)trip.go(preview);choose(-1)}} className="atlas-panel" ref={dialog} aria-label="Origin Atlas">

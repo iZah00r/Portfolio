@@ -9,7 +9,7 @@ export function crossings(root:T.Group,trip:Expedition){
    const pairs=points.map((p,k)=>{
      side.subVectors(points[Math.min(k+1,64)],points[Math.max(k-1,0)])
      side.set(-side.z,0,side.x).normalize()
-     return [p.clone().addScaledVector(side,-1.65),p.clone().addScaledVector(side,1.65)]
+     return [p.clone().addScaledVector(side,-3.6),p.clone().addScaledVector(side,3.6)]
    })
    const faces=new T.BufferGeometry().setFromPoints(pairs.flat())
    const indices:number[]=[]
@@ -23,19 +23,18 @@ export function crossings(root:T.Group,trip:Expedition){
    })
    const outline=new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineDashedMaterial({color:0xbdbbc3,dashSize:.6,gapSize:.55}))
    outline.computeLineDistances();root.add(outline)
-   return {id,a,b,faces,edges,pairs,outline}
+   const arrow=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(-.44,0,-.55),new T.Vector3(0,0,0),new T.Vector3(.44,0,-.55)]),new T.LineBasicMaterial({color:0xca4f24}))
+   arrow.position.copy(points[32]);arrow.position.y+=.14;root.add(arrow)
+   return {id,a,b,faces,edges,pairs,outline,arrow}
  })
- const shape=new T.Shape()
- shape.moveTo(0,-.65);shape.lineTo(.72,.36);shape.lineTo(.23,.32);shape.lineTo(.23,.62);shape.lineTo(-.23,.62);shape.lineTo(-.23,.32);shape.lineTo(-.72,.36);shape.closePath()
- const step=new T.ExtrudeGeometry(shape,{depth:.065,bevelEnabled:false})
- step.rotateX(-Math.PI/2)
+ const step=new T.BoxGeometry(2.45,.135,.79)
  const material=new T.MeshBasicMaterial({color:0x353338})
  const pads=trip.tips.slice(0,6).map(()=>{const pad=new T.Mesh(step,material);root.add(pad);return pad})
  let last=0
  return (t:number,sec:number,still:boolean)=>{
    const dt=Math.max(0,Math.min(.1,t-last));last=t
    let lead=0
-   for(const {id,a,b,faces,edges,pairs,outline} of paths){
+   for(const {id,a,b,faces,edges,pairs,outline,arrow} of paths){
      const state=trip.bridge[id]
      if(trip.forging){
        const start=3.21+id*.17
@@ -58,11 +57,14 @@ export function crossings(root:T.Group,trip:Expedition){
      faces.setDrawRange(start*6,n*6)
      edges.forEach(edge=>edge.setDrawRange(start,n+1))
      const e=trip.explore
+     arrow.visible=false
      if(e.enabled){
        const endpoint=trip.current===a?pairs[0][0]:trip.current===b?pairs[64][0]:null
        const dx=endpoint?endpoint.x-trip.position.x:0,dz=endpoint?endpoint.z-trip.position.y:0
        const forward=dx*e.direction.x+dz*e.direction.y
        const guide=e.next===a&&trip.current===b||e.next===b&&trip.current===a
+       arrow.visible=guide
+       if(guide)arrow.rotation.y=Math.atan2(trip.explore.guide.x-trip.position.x,trip.explore.guide.z-trip.position.y)
        outline.material.color.set(guide?0xdf491c:0xbdbbc3)
        outline.visible=n<64||guide||!!endpoint&&forward>0&&Math.hypot(dx,dz)<14&&e.intensity>.12
      }else outline.visible=n<64&&(trip.forging?n>0:sec>5)

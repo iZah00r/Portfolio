@@ -1,6 +1,6 @@
 import {Color,MathUtils,Vector3} from 'three'
 import type {Expedition} from './geography'
-import {sites,levels,radii} from './geography'
+import {sites,levels,decks} from './geography'
 import type {Rig} from './rig'
 import type {Motion} from './controller'
 
@@ -28,7 +28,7 @@ export function field(){
      }
    }
    link=e.selected?(quiet?1:s(e.time,0,.31)*(e.action==='Reconstruct'?1-s(e.time,1.28,1.68):1)):0
-   if(t.active>=0&&t.distance<3&&origin.distanceTo(e.center)<10){
+   if(t.active>=0&&t.distance<3&&(t.current!==2||e.panel||e.selected||e.scan>0)&&origin.distanceTo(e.center)<10){
      const [shift,spin,open,broken]=e.shape
      const theta=.61+spin+.18*shift
      const react=e.intensity*.12*(1-link)
@@ -92,7 +92,12 @@ export function field(){
      b.copy(e.guide);b.y-=.43;line(a,b,signal)
      ring(b.x,b.y,b.z,.28,signal)
      const dest=sites[e.target]
-     ring(dest.x,levels[e.target]+.12,dest.y,radii[e.target]*.94,signal)
+     const [x,z]=decks[e.target]
+     for(const side of [-1,1]){
+       a.set(dest.x+side*x,levels[e.target]+.12,dest.y+side*z)
+       b.copy(a);b.x-=side*2*x;line(a,b,signal)
+       b.copy(a);b.z-=side*2*z;line(a,b,signal)
+     }
    }
    if(e.response&&t.active>=0){
      const home=sites[t.active]

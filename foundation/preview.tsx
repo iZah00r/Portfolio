@@ -5,7 +5,8 @@ import {useRouter} from 'next/navigation'
 import {useState,useRef,useEffect} from 'react'
 import {powers} from '../scene/powers'
 import {Atlas} from './atlas'
-import {Expedition} from '../scene/geography'
+import {Corridor,type WorldId} from '../scene/corridor'
+import {Expedition,names,sites,levels} from '../scene/geography'
 import {marks,type Controls} from '../app/model'
 import {Boundary} from '../app/boundary'
 import {useSettings} from './settings'
@@ -21,6 +22,7 @@ import {ApiSample} from './api-sample'
 import './syntax.css'
 import {studios as creativeStudios,sample} from './design'
 import './origin.css'
+import './atelier.css'
 import './stroke.css'
 
 function PointZero({ready=false}:{ready?:boolean}){
@@ -41,13 +43,26 @@ function PointZero({ready=false}:{ready?:boolean}){
    <strong>POINT ZERO</strong><small>INITIALIZING REALITY</small>
  </div>
 }
+let returningTo=-1
+const traversed=new Set<string>()
 const Stage=dynamic(()=>import('../scene/stage'),{ssr:false})
 export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,children:React.ReactNode,world?:'stroke'|'syntax'}){
  const engineering=world==='syntax'
  const studios=engineering?systems:creativeStudios
  const core=engineering?'System Core':'Creative Core'
  const zoned=!!world
- const [trip]=useState(()=>new Expedition())
+ const [trip]=useState(()=>{
+   const t=new Expedition()
+   if(!zoned&&returningTo>=0){
+     t.current=t.active=returningTo;t.position.copy(sites[t.current]);t.altitude=levels[t.current]
+     t.visit(t.current)
+   }
+   return t
+ })
+ const [corridor]=useState(()=>new Corridor())
+ const [shifting,shift]=useState(false)
+ const [routing,route]=useState(false)
+ useEffect(()=>{if(!zoned)returningTo=-1},[zoned])
  const {prefs,ready,update}=useSettings()
  const vision=prefs.vision==='On'
  const toggleVision=()=>update('vision',vision?'Off':'On')
@@ -108,6 +123,34 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  const controls=useRef<Controls|null>(null),worlds=useRef<HTMLDialogElement>(null)
  const permitted=ready&&prefs.lightweight==='Off'&&prefs.mode!=='Quick Access'
  const reduced=prefs.motion==='Reduced'||(prefs.motion==='System'&&system)
+ function finishShift(){
+   if(!corridor.pending)return
+   corridor.pending=false
+   const target=corridor.to
+   if(target==='origin')returningTo=engineering?1:0
+   if(!reduced)carryLine(target==='syntax'||target==='origin'&&engineering,target==='origin')
+   route(true)
+   router.push(target==='origin'?'/':'/'+target)
+ }
+ function travel(target:WorldId){
+   if(shifting||routing)return
+   const source=world??'origin',key=source+'-'+target
+   controls.current?.cancel()
+   router.prefetch(target==='origin'?'/':'/'+target)
+   corridor.begin(source,target,traversed.has(key));traversed.add(key)
+   if(reduced){finishShift();return}
+   shift(true)
+ }
+ useEffect(()=>{
+   if(!shifting||routing)return
+   const key=(e:KeyboardEvent)=>{
+     if(e.key==='Escape'){corridor.pending=false;shift(false);return}
+     if(e.key==='Enter')finishShift()
+   }
+   const timer=setTimeout(finishShift,reduced?0:corridor.duration)
+   window.addEventListener('keydown',key)
+   return ()=>{clearTimeout(timer);window.removeEventListener('keydown',key)}
+ },[shifting,routing,reduced])
  useEffect(()=>{
    const media=matchMedia('(prefers-reduced-motion: reduce)')
    const sync=()=>setSystem(media.matches)
@@ -121,8 +164,8 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    const probe=document.createElement('canvas').getContext('webgl2')
    if(!probe){fail('WebGL unavailable');return}
    probe.getExtension('WEBGL_lose_context')?.loseContext()
-   if(!zoned)try{if(!localStorage.getItem('origin.seen')||new URLSearchParams(location.search).get("intro")==="full"){
-     if(!reduced)start(Infinity)
+   if(!zoned)try{if(prefs.opening==='Always'||prefs.opening!=='Skip'&&!localStorage.getItem('origin.seen')||new URLSearchParams(location.search).get("intro")==="full"){
+     if(!reduced&&trip.current===2)start(Infinity)
      localStorage.setItem('origin.seen','1')
    }}catch{}
    status('Loading')
@@ -160,14 +203,14 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    return ()=>window.removeEventListener('keydown',shortcut)
  },[permitted,error,vision,prefs.visionShortcut])
  useEffect(()=>{
-   if(!world||!permitted||reduced||error)return
+   if(!world||!permitted||error||display||shifting)return
    const home=document.querySelector('.mast .brand')
    const returning=(e:Event)=>{
-     if(e instanceof MouseEvent&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)carryLine(engineering,true)
+     if(e instanceof MouseEvent&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();travel('origin')}
    }
-   home?.addEventListener('click',returning)
-   return ()=>home?.removeEventListener('click',returning)
- },[world,permitted,reduced,error,engineering])
+   home?.addEventListener('click',returning,true)
+   return ()=>home?.removeEventListener('click',returning,true)
+ },[world,permitted,reduced,error,engineering,display,shifting])
  const expanded=useRef(false)
  useEffect(()=>{
    if(zoned&&state!=='Loading'&&!expanded.current){
@@ -197,20 +240,18 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
      <circle cx="13" cy="12" r="10"/><circle cx="41" cy="12" r="10"/><path d="M23 11Q27 8 31 11"/>
    </svg><span>Vision{shortcutEnabled&&' · V'}</span>
  </button>
- return <section data-genesis={!zoned&&intro||undefined} className={'origin'+(engineering?' engineering':'')+(zoned?' design-world'+(intro?' expanding':''):intro&&opening!==Infinity?' opening':'')} aria-label={title} data-state={state}>
-   <Boundary fail={fail}><Stage expedition={zoned?undefined:trip} controls={controls} status={status} fail={fail} opening={assembling?Infinity:intro?opening:null}
+ return <section data-shift={shifting||routing||undefined} data-genesis={!zoned&&intro||undefined} className={'origin'+(engineering?' engineering':'')+(zoned?' design-world'+(intro?' expanding':''):intro&&opening!==Infinity?' opening':'')} aria-label={title} data-state={state}>
+   <Boundary fail={fail}><Stage corridor={corridor} expedition={zoned?undefined:trip} controls={controls} status={status} fail={fail} opening={assembling?Infinity:intro?opening:null}
      display={display}
      zone={zoned?{active,finished,openProjects:work.length?()=>openProjects():experimental?openLab:undefined}:undefined}
-     enter={zoned?select:i=>{
-       if(!reduced)carryLine(i===1)
-       router.push('/'+marks[i].id)
-     }}
-     options={{vision,interactions:prefs.interactions==='On',form:engineering?'Engineer':zoned?'Creator':'Origin',run:false,reduced,paused:hidden||reading,quality:prefs.quality,manual:!zoned||prefs.mode==='Explore'}}/></Boundary>
+     enter={zoned?select:i=>travel(i?'syntax':'stroke')}
+     options={{vision,steady:prefs.camera==='Steady',interactions:prefs.interactions==='On',form:engineering?'Engineer':zoned?'Creator':'Origin',run:false,reduced,paused:hidden||reading,quality:prefs.quality,manual:!zoned||prefs.mode==='Explore'}}/></Boundary>
+   {(shifting||routing)&&<div className="passage">{routing?<span role="status">Opening {corridor.to}…</span>:<button autoFocus onClick={finishShift}>Skip transition →</button>}</div>}
    {!zoned&&(state==='Loading'||intro)&&<PointZero ready={state!=='Loading'}/>}
    {intro&&!zoned&&<><button className="bypass" onClick={()=>start(null)}>Skip intro →</button></>}
    {!intro&&!display&&!reading&&<div className="power-tools">
      <details><summary>Powers</summary><div>
-     {powers.map((name,i)=> <button key={name} onClick={e=>{
+     {powers.map((name,i)=> <button key={name} style={zoned?undefined:{'--angle':i*40+'deg'} as React.CSSProperties} onClick={e=>{
        const panel=e.currentTarget.closest('details')!
        const result=controls.current?.power?.(name)??'Loading'
        announce(result)
@@ -219,7 +260,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
      <small>Focus the grid for keys 1–9. Repeat to release. Escape stops movement.</small>
      </div></details><output>{feedback}</output>
    </div>}
-   {!zoned&&<Atlas trip={trip} enter={i=>{if(!reduced)carryLine(i===1);router.push("/"+marks[i].id)}}/>}
+   {!zoned&&<Atlas trip={trip} enter={i=>travel(i?'syntax':'stroke')}/>}
    {intro&&engineering&&<div aria-hidden="true" className="compiling">{['</>','01','{}','10','[]','=>','11'].map((token,i)=><i key={token} style={{'--i':i} as React.CSSProperties}>{token}</i>)}</div>}
    {zoned?<><div className="studio-heading" aria-live="polite">
     <h1>{active<0?title:studios[active].name}<span aria-hidden="true">{engineering?'_':'.'}</span></h1>
@@ -268,7 +309,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    </dialog></>:<div className="identity"><h1>{profile.name}</h1><p>{profile.title.split(' & ')[0]} <span>&amp;</span> {profile.title.split(' & ')[1]}</p></div>}
    <div className="location"><i/> {engineering?'System Core':zoned?'Design World':'Origin'}{sampleMode==='demo'&&' · Demo'}</div>
    <nav className="dock" aria-label={title+' controls'}>
-     <button onClick={()=>{controls.current?.cancel();worlds.current?.showModal()}}><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>{zoned?'Zones':'Worlds'}</button>
+     <button onClick={()=>{controls.current?.cancel();worlds.current?.showModal()}}><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>{zoned?'Zones':'Atelier Index'}</button>
      <button disabled={state==='Loading'} aria-label="Return Z to center" title="Return to center" onClick={center}>
        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
          <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/>
@@ -286,15 +327,23 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
      {studios.map((s,i)=><button key={s.name} disabled={state==='Loading'} onClick={()=>{select(-1);controls.current?.go(i)}} className="destination"><span>0{i+1}</span> {s.name} <span>→</span></button>)}
      <button onClick={()=>{worlds.current?.close();exhibition.current?.showModal()}} type="button">Sample exhibition ↗</button>
      <button onClick={center}>Return to core</button>
-     <Link className="textlink" href="/" onNavigate={()=>{if(!reduced)carryLine(engineering,true)}}>← Origin</Link>
+     <button onClick={()=>travel('origin')}>← Origin</button>
+     <button onClick={()=>travel(engineering?'stroke':'syntax')}>{engineering?'STROKE':'SYNTAX'} →</button>
      <button>Close</button>
     </form>
    </dialog>:<dialog className="world-menu" ref={worlds} aria-label="Choose a world">
-    <h2>Choose a world</h2>
+    <h2>Atelier Index</h2>
     <label>Travel by <select defaultValue={trip.method} onChange={e=>trip.method=e.target.value}><option>Fly</option><option>Walk</option><option disabled={trip.airborne}>Guide</option><option>Quick Access</option></select></label>
     <form method="dialog"><button onClick={center}>Origin · Center</button>
     {marks.map((m,i)=><button className={'destination '+m.id+'-link'} key={m.id} disabled={state==='Loading'} onClick={()=>trip.method==='Quick Access'?router.push('/'+m.id):controls.current?.go(i)}>{m.name} · {m.text} <span>→</span></button>)}</form>
-    <nav><Link href="/about">About</Link><Link href="/resume">Resume</Link><Link href="/contact">Contact</Link></nav>
+    <form method="dialog" className="index-list">
+    {[3,6,7,9,8,10,4,5,2].map(i=>{
+      const direct=['','','','/about','','','/experience','/skills','/resume','/work','/contact'][i]
+      return <div key={i}><button onClick={()=>trip.method==='Quick Access'&&direct?router.push(direct):trip.go(i)}>{names[i]}</button>
+      {direct&&<Link href={direct}>Read ↗</Link>}</div>
+    })}
+    </form>
+    <Link className="textlink" href="/lite">Lightweight portfolio ↗</Link>
     <form method="dialog"><button>Close</button></form>
    </dialog>}
  </section>

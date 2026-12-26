@@ -2,15 +2,26 @@ import {Presentation} from './presentation'
 import {Exploration} from './exploration'
 import {Vector2,Vector3,MathUtils} from 'three'
 export const names=['STROKE','SYNTAX','Point Zero','Identity','Origin Core','Origin Atlas','Journey','Capabilities','Credentials','Featured Work','Connect']
-export const sites=[[-34,-105],[34,-105],[0,0],[0,-51],[0,-151],[87,-67],[-78,-36],[-100,-118],[51,-17],[124,-119],[-58,-174]].map(([x,z])=>new Vector2(x,z))
-export const levels=[1,7,0,2,21,13,-6,16,4,23,27]
-export const radii=[26,26,13,13,24,16,22,22,15,22,16]
-export const xy=(x:number,z:number)=>[410+x*2.6,462+z*2.48]
+export const sites=[[-44,-108],[44,-108],[0,0],[-46,0],[0,-78],[23,-40],[-100,-44],[106,-44],[62,-44],[0,-154],[46,0]].map(([x,z])=>new Vector2(x,z))
+export const levels=[16,18,0,1,2,10,11,12,7,17,.5]
+export const decks=[[18,18],[18,18],[11,18],[17,10],[13,14],[12,9],[31,9],[21,10],[8,11],[34,10],[13,9]]
+export const radii=decks.map(([w,h])=>Math.max(w,h))
+export function clearance(i:number,p:Vector2){
+ const [x,z]=decks[i]
+ return Math.min(x-Math.abs(p.x-sites[i].x),z-Math.abs(p.y-sites[i].y))
+}
+function edge(i:number,d:Vector2){
+ return Math.min(decks[i][0]/Math.abs(d.x),decks[i][1]/Math.abs(d.y))
+}
+export const xy=(x:number,z:number)=>[394+x*2.96,458+z*2.52]
 export function ground(x:number,z:number){
  return levels[sites.findIndex(p=>p.x===x&&p.y===z)]??0
 }
-const obstacles=[[4,0,-7,3,40],[5,0,-5,2,13],[8,0,-4,2,11],[10,0,-5,3,16],[3,-7,-4,3,19]]
+const obstacles=[[4,0,-8,2.5,36],[5,0,-5,1.8,9],[8,0,-6,1,11],[10,0,-5,1,12],[3,-7,-4,1,19]]
 export class Expedition{
+ orbit=0
+ tilt=0
+ postcard=false
  show=new Presentation()
  present=()=>{}
  explore=new Exploration()
@@ -38,7 +49,7 @@ export class Expedition{
  get mode(){return this.free?(this.velocity.length()>.15?'Flying':'Hover'):this.steps.length?'Cursor Ascent':this.path.length?'Guided flight':this.walking.length?'Guided walk':'Explore'}
  get landingClimb(){
    if(!this.free)return -1
-   return sites.findIndex((p,i)=>climbs.some(pair=>pair.includes(i))&&p.distanceTo(this.position)<radii[i]-1&&this.altitude>=levels[i]&&this.altitude-levels[i]<12)
+   return sites.findIndex((_,i)=>climbs.some(pair=>pair.includes(i))&&clearance(i,this.position)>1&&this.altitude>=levels[i]&&this.altitude-levels[i]<12)
  }
  get airborne(){return this.free||!!this.steps.length||!!this.path.length}
  setZoom(factor:number){this.zoom=MathUtils.clamp(this.zoom*factor,.38,12)}
@@ -52,10 +63,10 @@ export class Expedition{
    const path=itinerary(this.current,i)
    this.walking=[sites[this.current]]
    if(this.active<0){
-     const span=spans.find(({a,b,points})=>(a===this.current||b===this.current)&&points.some(p=>Math.hypot(this.position.x-p.x,this.position.y-p.z)<2))
+     const span=spans.find(({a,b,points})=>(a===this.current||b===this.current)&&points.some(p=>Math.hypot(this.position.x-p.x,this.position.y-p.z)<3.5))
      if(span){
        const pts=span.a===this.current?span.points:[...span.points].reverse()
-       const k=pts.findLastIndex(p=>Math.hypot(this.position.x-p.x,this.position.y-p.z)<2)
+       const k=pts.findLastIndex(p=>Math.hypot(this.position.x-p.x,this.position.y-p.z)<3.5)
        this.walking.unshift(...pts.slice(0,k+1).reverse().map(p=>new Vector2(p.x,p.z)))
      }
    }
@@ -74,12 +85,12 @@ export class Expedition{
  }
  support(p:Vector2){
    for(let i=0;i<sites.length;i++){
-     if(p.distanceTo(sites[i])<=radii[i]-.25&&Math.abs(this.altitude-levels[i])<1){
+     if(clearance(i,p)>=.18&&Math.abs(this.altitude-levels[i])<1){
        if(this.active!==i)this.explore.arrival=-1
        this.current=this.active=i;this.altitude=levels[i];this.visit(i);return true
      }
    }
-   let best=1.42**2,height=this.altitude
+   let best=3.35**2,height=this.altitude
    for(const {points,id} of spans){
      const {built,reverse}=this.bridge[id]
      for(let k=0;k<Math.floor(built);k++){
@@ -91,7 +102,7 @@ export class Expedition{
        if(dist<best&&Math.abs(this.altitude-y)<1){height=y;best=dist}
      }
    }
-   if(best>=1.42**2)return false
+   if(best>=3.35**2)return false
    this.active=-1;this.altitude=height;return true
  }
  startFree(){
@@ -129,7 +140,7 @@ export class Expedition{
    p.x=MathUtils.clamp(p.x,-195,195);p.y=MathUtils.clamp(p.y,-235,75)
    this.altitude=MathUtils.clamp(this.altitude,-42,95)
    for(let i=0;i<sites.length;i++){
-     if(p.distanceTo(sites[i])>radii[i])continue
+     if(clearance(i,p)<0)continue
      const top=levels[i]
      if(previous<top-1.4){this.altitude=Math.min(top-3.9,this.altitude);continue}
      if(this.altitude<top+1.8&&v.y<0)v.y=Math.max(v.y,-2)
@@ -223,14 +234,13 @@ export class Expedition{
  }
 }
 
-export const spans=[[2,3],[2,8],[2,6],[6,0],[0,7],[7,4],[3,0],[3,1],[1,4],[1,5],[5,8],[5,9],[9,1],[4,10],[10,1],[7,6]].map(([a,b],id)=>{
+export const spans=[[2,4],[2,3],[2,10],[3,6],[6,0],[0,4],[4,1],[1,7],[7,8],[8,10],[8,5],[5,4],[0,9],[9,1],[4,9],[5,1]].map(([a,b],id)=>{
  const d=sites[b].clone().sub(sites[a]).normalize()
- const start=sites[a].clone().addScaledVector(d,radii[a]-1)
- const end=sites[b].clone().addScaledVector(d,1-radii[b])
+ const start=sites[a].clone().addScaledVector(d,edge(a,d)-1)
+ const end=sites[b].clone().addScaledVector(d,1-edge(b,d))
  const points=Array.from({length:65},(_,k)=>{
   const u=k/64,p=start.clone().lerp(end,u)
-  const bend=Math.sin(u*Math.PI)*(id===13?9*Math.cos(2*Math.PI*u):4)
-  return new Vector3(p.x-d.y*bend,MathUtils.lerp(levels[a],levels[b],MathUtils.smoothstep(u,0,1)),p.y+d.x*bend)
+  return new Vector3(p.x,MathUtils.lerp(levels[a],levels[b],MathUtils.smoothstep(u,0,1)),p.y)
  })
  return {a,b,points,id}
 })
@@ -242,13 +252,13 @@ export function itinerary(from:number,to:number){
  }
  return paths[to]
 }
-export const climbs=[[2,3],[5,4],[1,9]]
+export const climbs=[[2,5],[3,6],[8,1],[4,9]]
 export function staircase(i:number){
  const pair=climbs.find(pair=>pair.includes(i))
  if(!pair)return []
  const [a,b]=pair,d=sites[b].clone().sub(sites[a]).normalize()
- const start=sites[a].clone().addScaledVector(d,radii[a]-2)
- const end=sites[b].clone().addScaledVector(d,2-radii[b])
+ const start=sites[a].clone().addScaledVector(d,edge(a,d)-2)
+ const end=sites[b].clone().addScaledVector(d,2-edge(b,d))
  const count=Math.ceil(Math.max(start.distanceTo(end)/.8,(levels[b]-levels[a])/.32))
  return Array.from({length:count+1},(_,k)=>{
   const u=k/count,p=start.clone().lerp(end,u),offset=6*Math.sin(Math.PI*u)

@@ -3,13 +3,14 @@ import {useFrame} from '@react-three/fiber'
 import * as T from 'three'
 import {foundationTime,strike} from './forge'
 import {crossings} from './crossings'
-import {sites,radii,names,ground,type Expedition} from './geography'
-import {profile,experience,groups} from '../foundation/profile'
-import {plot,featured} from '../foundation/atlas'
+import {sites,radii,names,ground,decks as dimensions,levels,spans,type Expedition} from './geography'
+import {profile} from '../foundation/profile'
+import {historyItems} from './presentation'
+import {featured} from '../foundation/atlas'
 import {buildTime} from '../foundation/construction'
 import {disposeTree} from './geometry'
 
-const V=T.Vector3,ink='#353438',gray='#aaa9a8',purple='#9166ce',cyan='#159ca5'
+const V=T.Vector3,ink='#202124',gray='#b6b5b0',purple='#7658D2',cyan='#168CA5'
 const {sin,cos,PI}=Math,turn=PI*2
 const smooth=T.MathUtils.smoothstep
 function create(trip:Expedition,low:boolean){
@@ -41,149 +42,138 @@ function create(trip:Expedition,low:boolean){
  }
  const guide=stroke(root,sample(48,()=>new V()),'#e65c34')
  guide.frustumCulled=false
- const sheet=document.createElement('canvas');sheet.width=800;sheet.height=550
- const board=new T.CanvasTexture(sheet);board.colorSpace=T.SRGBColorSpace;textures.add(board)
+ const mini=(x:number,y:number,z:number)=>new V(x*.069,1.5+y*.13,-5+(z+75)*.063)
+ const location=new T.Mesh(new T.SphereGeometry(.17,10,8),new T.MeshBasicMaterial({color:'#d64b16'}))
  const nodes=sites.map((site,i)=>{
    const g=new T.Group(),h=ground(site.x,site.y)
    g.position.set(site.x,h,site.y);root.add(g)
    const color=i===0?purple:i===1?cyan:ink
-   const r=radii[i]
-   const disk=new T.Mesh(new T.CylinderGeometry(r,r-.85,1.35,96),new T.MeshStandardMaterial({color:'#faf9f5',roughness:1}))
-   disk.position.y=-.69;g.add(disk)
-   for(const y of [0,-.38,-1.4])stroke(g,sample(96,u=>new V((r+y*.55)*cos(turn*u),y,(r+y*.55)*sin(turn*u))),y===0?color:gray)
-   const circle=stroke(g,sample(80,u=>new V(2.65*cos(u*turn),.06,2.65*sin(u*turn))),color)
-   const title=label(g,names[i].toUpperCase(),0,3.45,-2,.72,color)
+   const [w,d]=dimensions[i]
+   const disk=new T.Mesh(new T.BoxGeometry(w*2,.36,d*2),[0,1,2,3,4,5].map(k=>new T.MeshBasicMaterial({color:k===2?'#ffffff':k===3?'#cac9c6':'#dfdeda'})))
+   disk.position.y=-.19;g.add(disk)
+   const rim=(y:number,inset:number,c:string)=>stroke(g,sample(80,t=>{
+     const a=w-inset,b=d-inset
+     return new V(a*(1-2*Math.min(1,Math.max(0,4*t-1))+2*Math.max(0,t*4-3)),y,b*(1-2*Math.min(1,t*4)+2*Math.min(1,Math.max(0,4*t-2))))
+   }),c)
+   rim(0,0,gray);rim(-.36,0,gray);rim(.025,.32,'#dfdedb')
+   const circle=stroke(g,[new V(-1,.035,1.9),new V(1,.035,1.9)],color)
+   const title=label(g,names[i].toUpperCase(),0,.67,2,.46,color)
    const parts=new T.Group();g.add(parts)
    const print=(s:string,x:number,y:number,z:number,size=.62,c=color)=>label(parts,s,x,y,z,size,c)
    if(i===2){
-     print('00 / 00',2, .24,1,.38)
-     const seed=new T.Mesh(new T.SphereGeometry(.09),new T.MeshBasicMaterial({color:ink}));g.add(seed)
+     for(const x of [-3.6,3.6])stroke(g,[new V(x,.03,10),new V(x,.03,-18)],gray)
+     stroke(g,[new V(-1,.035,-1),new V(1,.035,-1),new V(-1,.035,1),new V(1,.035,1)])
+     const seed=new T.Mesh(new T.SphereGeometry(.1),new T.MeshBasicMaterial({color:ink}));g.add(seed)
    }
    if(i===3){
-     for(let n=0;n<12;n++)stroke(g,[new V(-13,19,-4-n*.18),new V(-2,19,-4-n*.18),new V(-13,1,-4-n*.18),new V(-2,1,-4-n*.18)],n?gray:ink)
-     print(profile.name,-5,5,-2,1.25)
-     ;['UI/UX','Software','Visual design','Game development','Creative engineering'].forEach((s,j)=>print(s,-9+j*1.8,7+j*1.6,-3,.6))
+     for(let n=0;n<9;n++)stroke(g,[new V(-13,19,-4-n*.17),new V(-2,19,-4-n*.17),new V(-13,1,-4-n*.17),new V(-2,1,-4-n*.17)],n===8?gray:ink)
+     print(profile.name,6,5,-4,1.62);print(profile.title,6,3.7,-4,.65)
    }
    if(i===4){
-     for(let j=0;j<15;j++)stroke(g,sample(150,u=>{
-       const a=u*turn,k=j*PI/15
-       return new V(13*cos(a)*cos(k)+5*sin(a)*sin(k),21+18*sin(a+k*.26),-7+10*cos(a)*sin(k))
-     }),j===2?purple:j===10?cyan:j%4?gray:ink)
-     const nucleus=new T.Mesh(new T.IcosahedronGeometry(1.35,1),new T.MeshStandardMaterial({color:ink}))
-     nucleus.position.set(0,20,-7);g.add(nucleus)
-     ;['∑','01','π','λ','{}','∞'].forEach((s,j)=>print(s,6*cos(j),8+4*sin(j),-4,2))
+     for(let j=0;j<9;j++){
+       const a=j*PI/9,x=6.5*cos(a),z=6.5*sin(a),h=15-j*.76
+       const pt=(k:number,f:number)=>new V(k*x,17+h*f,-7+k*z)
+       stroke(g,[pt(-1,-1),pt(-1,1),pt(1,1),pt(1,-1),pt(-1,-1)],j===2?purple:j===7?cyan:j%2?gray:ink)
+     }
+     for(let j=0;j<2;j++)stroke(g,sample(72,u=>new V(4*sin(turn*u+PI*j),2+30*u,-7+4*cos(turn*u+PI*j))),j?cyan:purple)
+     const nucleus=new T.Mesh(new T.OctahedronGeometry(2),new T.MeshStandardMaterial({color:ink,flatShading:true}))
+     nucleus.position.set(0,17,-7);g.add(nucleus)
+     print('01  10',0,11,-4,.87,cyan)
    }
    if(i===5){
-     frame(g,0,6.55,-5,17.8,12.5)
-     const face=new T.Mesh(new T.PlaneGeometry(17.4,12),new T.MeshBasicMaterial({map:board}))
-     face.position.set(0,6.55,-5);g.add(face);trip.board=face
+     for(const {points} of spans)stroke(g,points.filter((_,j)=>j%4===0).map(p=>mini(p.x,p.y,p.z)),gray)
+     sites.forEach((p,k)=>{
+       const m=mini(p.x,levels[k],p.y),[x,z]=dimensions[k]
+       const model=new T.Mesh(new T.BoxGeometry(.138*x,.14,.126*z),new T.MeshBasicMaterial({color:k===0?purple:k===1?cyan:ink}))
+       model.position.copy(m);parts.add(model)
+       print(String(k).padStart(2,'0'),m.x,m.y+.35,m.z,.39)
+     })
+     parts.add(location)
+     const face=new T.Mesh(new T.PlaneGeometry(800*.069/2.96,550*.063/2.52),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}))
+     face.rotation.x=-PI/2;face.position.set(.14,2.2,-4.85);g.add(face);trip.board=face
    }
    if(i===6){
-     const milestones=[profile.education,...experience.map(e=>e.organization+' '+e.start)]
-     milestones.forEach((s,j)=>{
-       const a=turn*j/milestones.length,x=15*sin(a),y=3,z=-15*cos(a)
-       frame(g,x,y,z,7,3);print(s.slice(0,23),x,y+.23,z,.37)
-       print(j?experience[j-1].title:'BUITEMS · 2026',x,y-.48,z,.25)
+     stroke(g,[new V(-29,.04,-4),new V(29,.04,-4)])
+     historyItems.forEach((item,j)=>{
+       const x=(j-2.5)*9.6
+       frame(g,x,5,-5,8.85,8.5)
+       print(item.start||'—',x,6,-5,2.28);print(item.organization,x,3.9,-5,.68)
      })
-     stroke(g,sample(90,t=>new V(15*sin(turn*t),.05,-15*cos(turn*t))))
    }
-   if(i===7)Object.values(groups).forEach((list,j)=>{
-    const pts=list.map((s,k)=>{
-     const a=turn*k/list.length,b=new V((j-1)*12+4.6*cos(a),7+5*sin(a),-9+3*sin(a*2)+Math.abs(j-1)*6)
-     print(s,b.x,b.y,b.z,.44,j===0?purple:j===1?cyan:ink);return b
-    })
-    stroke(g,pts,j?cyan:purple)
+   if(i===7)['Creative','Engineering','Tools'].forEach((s,j)=>{
+     const x=(j-1)*12
+     frame(g,x,6,-7,11.5,11.5);frame(g,x,6,-4,11.5,11.5,gray)
+     print(s,x,7,-4,1.12,j===0?purple:j===1?cyan:ink)
+     for(const side of [-1,1])stroke(g,[new V(x+side*5.75,.25,-4),new V(x+side*5.75,.25,-7),new V(x+side*5.75,11.75,-7),new V(x+side*5.75,11.75,-4)],gray)
    })
-   if(i===8)for(let j=0;j<4;j++){
-     frame(g,-j*.32,5+j*.18,-4-j*.4,6,9)
-     if(!j){print('CV',0,7,-4,2);print(profile.resume?'Résumé':'Unavailable',0,3,-4)}
+   if(i===8){
+     frame(g,0,6,-6,9,12);frame(g,0,6,-5,6.7,9,gray)
+     print('CV',0,8,-5,2.1);print(profile.resume?'Résumé':'Preview',0,5,-5,.76)
+     for(let k=0;k<4;k++)stroke(g,[new V(-2,4-k*.48,-5),new V(2,4-k*.48,-5)],gray)
    }
    if(i===9)featured.forEach((d,j)=>{
-     const x=15*sin(j*turn/5),z=-15*cos(j*turn/5)
-     frame(g,x,5,z,3.8,5,j<2?purple:cyan)
+     const x=(j-2)*12.5,z=-5
+     frame(g,x,5,z,11.6,9.8,j<2?purple:cyan)
      const art=document.querySelectorAll('.canvas-prints svg')[j]
      if(art){
        const svg=art.cloneNode(true) as SVGElement
        svg.setAttribute('width','600');svg.setAttribute('height','300')
        const map=new T.TextureLoader().load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg)))
        textures.add(map);map.colorSpace=T.SRGBColorSpace
-       const image=new T.Mesh(new T.PlaneGeometry(3.5,1.75),new T.MeshBasicMaterial({map,toneMapped:false}))
+       const image=new T.Mesh(new T.PlaneGeometry(9.8,4.9),new T.MeshBasicMaterial({map,toneMapped:false}))
        image.position.set(x,5.85,z+1.1);parts.add(image)
      }
-     print(d.title,x,4,z,.62);print('DEMO',x,3.35,z,.4)
-     stroke(g,sample(60,t=>new V(x+1.35*sin(turn*t*(j+1)),6+cos(t*turn),z+sin(turn*t))),j<2?purple:cyan)
+     print(d.title,x,2.22,z,.98);print('DEMO',x,1.36,z,.48)
    })
    if(i===10){
-     label(g,'@',0,9,-5,15)
-     print(profile.email,0,4.5,-2,.72)
-     for(let j=-6;j<=6;j++)stroke(g,[new V(j*2,.3,-6),new V(0,8,-5)],gray)
+     for(const x of [-6,6])frame(g,x,5,-5,6.5,9)
+     stroke(g,[new V(-6,4,-5),new V(-2,4,-5),new V(2,6,-5),new V(6,6,-5)],cyan)
+     print('@',0,6,-4,7);print(profile.email,0,2,-3,.8)
    }
-   if(i<2)for(let j=0;j<6;j++){
-     const sign=j%2?1:-1,x=sign*(6+j)
-     if(i)frame(g,x,7+j,-4+j,3,9,cyan)
-     else stroke(g,sample(72,u=>new V(x+4*sin(turn*u),u*20,-5+6*cos(turn*u))),purple)
-     if(j%3===0)print(i?'01 {} 10':'Bézier',x,3+j,-3,.84)
+   if(i<2){
+     print(names[i],0,4,-8,3.5,color)
+     print(i?'[ 01 ]    Development Universe':'Design Universe',0,2,-8,.94)
    }
-   const lines=g.children.filter((item):item is T.Line=>item instanceof T.Line)
-   return {g,disk,title,parts,lines,circle,start:-1,done:trip.seen.has(i)}
+   const ghost=rim(.05,0,'#c0c1bf')
+   ghost.visible=false
+   const lines=g.children.filter((item):item is T.Line=>item instanceof T.Line&&item!==ghost)
+   return {g,ghost,disk,title,parts,lines,circle,start:-1,done:trip.seen.has(i)}
  })
  const field=new T.Group();root.add(field)
- const fragments=['π','∑','ƒ','∞','∫','→','01','{}','<>','λ','Z','∂','10','[ ]']
- const random=(n:number)=>Math.abs(sin(n*43.174)*834.41)%1
- for(let i=0;i<(low?45:96);i++){
-   const x=random(i+7)*350-175,z=-random(i+43)*240+32,y=ground(x,z)+random(i+64)*40+1
-   if(Math.abs(x)<4&&z>-17)continue
-   const c=x>17?cyan:x<-24?purple:gray
-   label(field,x>16?['0101','=>','101','{ }'][i%4]:fragments[i%14],x,y,z,.7+random(i+81)*2,c)
-   if(i%4===0){
-    const geo=new T.EdgesGeometry(new T.IcosahedronGeometry(1+random(i)*3))
-    const mesh=new T.LineSegments(geo,new T.LineBasicMaterial({color:c}));mesh.position.set(x,y+4,z);field.add(mesh)
-   }
+ const digits:T.Sprite[]=[]
+ for(let k=0;k<(low?45:108);k++){
+   const layer=k%3,row=Math.floor(k/3)
+   const x=((row%6)-2.5)*42+(layer-1)*8
+   const z=-Math.floor(row/6)*43-11-layer*10
+   const digit=label(field,k%2?'01':'10',x,6+layer*13+sin(row*2)*4,z,.52+layer*.36,gray)
+   digit.userData.rest=digit.position.clone();digits.push(digit)
  }
- for(let j=0;j<18;j++)stroke(field,sample(144,u=>{
-   const k=turn*u
-   return new V(-25+9*cos(k)+j*.19,7+6*sin(k+j*.1),-9+8*sin(2*k))
- }),j%4?gray:purple)
- for(let j=0;j<14;j++)stroke(field,sample(180,u=>new V(155*u-80,8+j*.33+7*sin(13*u+j*.14),-51+15*cos(u*turn))),gray)
- const code=label(field,'let reality = design + logic;',17,5,-24,.9,cyan)
- const stream=label(field,'01001101',0,0,0,.7,cyan)
  const decks=new T.Group();root.add(decks)
  const routes=crossings(decks,trip)
- let last=-1
  function update(t:number,sec:number,still:boolean){
    const e=trip.explore
    const show=trip.show
    decks.visible=show.mix<.55
    const pos=trip.position
-   if(t-last>.18||last<0){plot(sheet.getContext('2d')!,trip);board.needsUpdate=true;last=t}
-   if(still)t=0
-   const f=still?0:t*.13%1
-   stream.position.lerpVectors(nodes[9].g.position,nodes[1].g.position,f);stream.position.y+=1
-   code.position.y=6+sin(t*.55)
-   const phase=.5+.5*sin(t*.7)
-   code.scale.y=.95*smooth(phase,.22,.84)
-   stream.scale.y=.85*(1-smooth(phase,.6,1))
+   if(still||trip.postcard)t=0
+   location.position.set(pos.x*.069,1.75+trip.altitude*.13,-5+(pos.y+75)*.063)
    const ftime=trip.forgeTime,forming=trip.forging
    const reveal=forming?smooth(ftime,strike,5.4):smooth(sec,3,6.55)
    field.visible=reveal>.1&&show.mix<.55
-   for(const obj of field.children){
-    if(obj.userData.rest)obj.position.copy(obj.userData.rest)
-    const d=Math.hypot(obj.position.x-pos.x,obj.position.z-pos.y)
-    obj.visible=d>29&&d<80*reveal&&obj.position.z<pos.y-15
-    if(trip.distance>3)obj.visible=false
-    if(obj instanceof T.LineSegments)obj.rotation.y=t*.05
-    if(e.enabled&&obj!==stream&&obj!==code&&(obj instanceof T.Sprite||obj instanceof T.LineSegments)){
-      const near=1-smooth(Math.hypot(d,obj.position.y-trip.altitude-2),3,20)
-      if(!still&&near&&d>2&&trip.distance<3){
-        if(!obj.userData.rest)obj.userData.rest=obj.position.clone()
-        obj.visible=true
-        obj.position.x+=near*e.direction.x*e.intensity*1.2
-        obj.position.z+=near*e.direction.y*e.intensity*1.2
-        obj.position.y+=near*(e.lift*.52+e.ripple*.5)
-        if(obj instanceof T.Sprite)obj.material.rotation=near*.24*e.direction.x
-        else obj.rotation.y+=near*.3
-      }else if(obj instanceof T.Sprite)obj.material.rotation=0
-    }
+   for(const digit of digits){
+     const rest=digit.userData.rest
+     const d=Math.hypot(rest.x-pos.x,rest.z-pos.y)
+     digit.visible=d<152&&trip.distance<3.4&&d>5
+     if(!digit.visible)continue
+     digit.position.copy(rest)
+     digit.material.opacity=.58*(1-smooth(d,52,152))
+     if(!still){
+       const near=1-smooth(d,4,32)
+       digit.position.y+=.7*sin(t*.26+rest.x)+near*(e.ripple+e.lift*.36)
+       digit.position.x+=near*e.direction.x*e.intensity*2
+       digit.position.z+=near*e.direction.y*e.intensity*2
+       if(forming)digit.position.multiplyScalar(.18+.82*smooth(ftime,2.3,6))
+     }
    }
    for(const tip of trip.tips)tip.weight=0
    routes(t,sec,still)
@@ -200,39 +190,44 @@ function create(trip:Expedition,low:boolean){
      attr.needsUpdate=true
      trip.tips[3].weight=smooth(trip.elapsed,.22,.6)*(1-smooth(trip.elapsed,2,2.55))
    }
-   nodes.forEach(({g,parts,title,lines},i)=>{
+   nodes.forEach(({g,parts,title,lines,ghost},i)=>{
      const node=nodes[i],distance=pos.distanceTo(sites[i])
      const begin=foundationTime(i)
      const rim=smooth(ftime,begin,begin+1.44)
-     const structure=smooth(ftime,i<2?9:begin+.24,i<2?12:begin+2.62)
+     const build=i<2?8.66+i*1.54:i===4?5.99:begin+.24
+     const structure=smooth(ftime,build,build+2.18)
+     ghost.visible=forming&&rim<1
      node.disk.scale.set(forming?rim:1,1,forming?rim:1)
+     node.disk.position.y=-.19-(forming?1-rim:0)*1.3
      for(const obj of g.children){
        if(obj!==node.disk&&obj!==parts&&obj!==title&&!(obj instanceof T.Line))obj.visible=!forming||structure>.58
      }
-     g.visible=forming?(ftime>=begin&&(ftime<8.5||i<4||distance<95)):i<2&&reveal>.2||i===trip.current||distance<(85+trip.distance*29)*reveal
+     g.visible=forming?(ftime>=begin&&(ftime<8.5||i<4||distance<95)):(i<2||i===4)&&reveal>.2||i===trip.current||distance<(85+trip.distance*29)*reveal
      if(show.mix>.55&&i!==show.id)g.visible=false
      if(!g.visible)return
-     if(i===5)g.children[g.children.length-1].visible=forming?structure>.7:distance<25
+     if(i===5)g.children[g.children.length-1].visible=!forming&&distance<16
      if(!assigned&&!node.done&&(i===trip.active||trip.path[0]===i&&trip.duration-trip.elapsed<3.5)&&sec>=6.6&&node.start<0)node.start=t
      const elapsed=node.start<0?-1:t-node.start
      const amount=node.done||still?1:smooth(elapsed,.42,3.15)
      if(amount===1&&node.start>=0){node.done=true}
      node.circle.visible=trip.current!==i||!trip.fracture
      title.visible=forming?i>2&&structure>.53&&ftime<8.28:distance<22&&distance>3&&trip.distance<4
-     parts.visible=forming?structure>.49&&ftime<8.23&&i>2:trip.distance<4&&distance<radii[i]+8
-     parts.children.forEach((o,k)=>o.visible=forming?k===0||i===7&&k%5===0:amount>=(k+1)/parts.children.length)
+     parts.visible=forming?structure>.85&&ftime<13.36:trip.distance<4&&distance<radii[i]+8
+     parts.children.forEach((o,k)=>o.visible=forming?k<2:amount>=(k+1)/parts.children.length)
      if(i===8)g.rotation.y=(1-amount)*-.36
-     if(i===4)g.rotation.y=sin(t*.16)*.13
+     if(i===4)g.rotation.y=0
      const tracing=!assigned&&elapsed>=0&&elapsed<3.85&&!still&&(trip.active===i||trip.path[0]===i)
      lines.forEach((line,k)=>{
+       if(i===5&&k>3)line.visible=distance<31||trip.distance>2||forming
        if(i===3&&k>3)line.visible=forming?ftime<7.91:distance<40||trip.distance>2
        const attr=line.geometry.attributes.position
-       const count=Math.floor(attr.count*(forming?(k<4?rim:structure):tracing?amount:reveal))
+       const buildProgress=k<4?rim:smooth(structure,(k-4)/lines.length*.56,.51+(k-4)/lines.length*.49)
+       const count=Math.floor(attr.count*(forming?buildProgress:tracing?amount:reveal))
        if(forming&&i>=2&&ftime<8.35&&k===(rim>.62&&lines.length>4?4:0)){
          const pen=trip.tips[i]
          pen.point.fromBufferAttribute(attr,Math.max(0,count-1))
          line.localToWorld(pen.point)
-         pen.weight=smooth(ftime,begin-.28,begin)*(1-smooth(ftime,begin+3.5,begin+3.94))
+         pen.weight=smooth(ftime,begin-.28,begin)*(1-smooth(ftime,build+1.89,build+2.2))
        }
        line.geometry.setDrawRange(0,count)
        if(tracing&&k<12){
@@ -249,7 +244,7 @@ function create(trip:Expedition,low:boolean){
        const focus=trip.path[0]===i||trip.walkingTo===i||e.target===i
        node.circle.scale.setScalar(1+arrival*.22+(focus?.1:0))
        if(i===2)g.children[g.children.length-1].scale.setScalar(1+arrival*1.6)
-       if(i===4)g.rotation.y+=force*.19
+       if(i===4)g.rotation.y=0
        if(i===8)g.rotation.y+=force*.17
        for(let k=4;k<lines.length;k++){
          const stroke=lines[k]
@@ -258,7 +253,7 @@ function create(trip:Expedition,low:boolean){
            stroke.position.y=stroke.position.z=0;stroke.position.x=(k-9)*arrival*.36
            stroke.rotation.y=wave*.04
          }else if(i===10)stroke.scale.x=1-arrival*.26
-         else if(i===4)stroke.rotation.z=wave*.1
+         else if(i===4)stroke.rotation.y=wave*.08+.042*sin(t*.27+k)
          else if(i===8)stroke.position.z=(k-4)*(e.detail?1.02:arrival*.21)
          else if(i===7)stroke.rotation.y=wave*.076
          else if(i<2){stroke.scale.y=1+.12*wave;stroke.rotation.y=wave*.041}
@@ -269,15 +264,19 @@ function create(trip:Expedition,low:boolean){
            stroke.rotation.y=i===9?wave*.026:0
          }
        }
-       if(i===3&&parts.children[0])parts.children[0].scale.y=.72+arrival*.47
-       if(i===5)lines[4].scale.x=1+arrival*.04
+       if(i===3&&parts.children[0])parts.children[0].scale.y=1.62+arrival*.47
+       if(i===5){
+         for(let k=0;k<spans.length;k++){
+           const {a,b}=spans[k]
+           lines[k+4].material=e.next===a&&i===b||e.next===b&&i===a?materials.get(cyan)!:materials.get(gray)!
+         }
+       }
        if(i===7||i===6||i===9)parts.children.forEach((obj,j)=>{
          const d=Math.hypot(pos.x-g.position.x-obj.position.x,pos.y-g.position.z-obj.position.z)
          const k=still?0:1-smooth(d,1.4,6)
          obj.rotation.z=i===7?.06*k*sin(t+j):0
          if(i===9&&obj instanceof T.Mesh){
-           const a=Math.floor(j/3)*turn/5
-           obj.position.set(15*sin(a),5.85,-15*cos(a)+1.1);obj.scale.setScalar(1)
+           obj.position.set((Math.floor(j/3)-2)*12.5,5.85,-3.9);obj.scale.setScalar(1)
          }
          if(obj instanceof T.Mesh)obj.rotation.y=k*Math.atan2(pos.x-g.position.x-obj.position.x,Math.abs(pos.y-g.position.z-obj.position.z)+1)
        })
@@ -304,7 +303,7 @@ function create(trip:Expedition,low:boolean){
          if(art instanceof T.Mesh){
            art.visible=show.time>1.5
            art.position.set(.82,2.58,.66)
-           art.scale.setScalar(1.44*(show.reduced?1:smooth(show.time,1.5,2.7))*f)
+           art.scale.setScalar(.52*(show.reduced?1:smooth(show.time,1.5,2.7))*f)
            art.rotation.y=0
          }
        }
