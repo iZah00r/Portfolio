@@ -47,7 +47,7 @@ export function Poster({color}:{color:string}){
     <mesh position={[.42,-.55,.11]}><circleGeometry args={[.18,36]}/><meshBasicMaterial color={yellow}/></mesh>
   </group>
 }
-function Sculpture({index,color}:{index:number,color:string}){
+export function Sculpture({index,color}:{index:number,color:string}){
   switch(index){
     case 0:return <group rotation={[.02,.39,.08]}>
       <Block at={[-.13,.1,-.27]} size={[1.82,1.25,.06]} color={purple}/>

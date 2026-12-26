@@ -4,7 +4,7 @@ import {inspection} from './inspection'
 import {assembly} from './assembly'
 import {Swarm} from './powers'
 import {pulseRadius,recall,strike,launch,landing,type forge} from './forge'
-import {sites,spans} from './geography'
+import {spans} from './geography'
 import {genesisDuration,instruments,bridge,buildTime,pace,visitor} from '../foundation/construction'
 import * as T from 'three'
 import {useEffect,useState,type RefObject} from 'react'
@@ -351,7 +351,8 @@ function create(){
     if(document.hidden)return
     if(o.paused&&!display)dt=0
     const still=o.reduced,night=(props.corridor?.pending?props.corridor.form:o.form)==='Engineer',cheap=compact||o.quality==='Low'
-    const elapsed=still?9:buildTime(opening,!!zone)
+    const art=props.expedition?.creative
+    const elapsed=still||art?9:buildTime(opening,!!zone)
     const t=zone?9:elapsed
     if(opening!==null)entry=true
     const ft=props.expedition?.forgeTime??-1,forging=ft>=0
@@ -415,6 +416,7 @@ function create(){
     if(!zone&&(forging||t<6.6||!constructed)||zone&&elapsed<2.15)floor.updateWorldMatrix(true,true)
     if(zone){
       if(elapsed>=2.15||display){
+        if(props.expedition?.creative&&props.expedition.studio.time>=11)build.finish()
         if(assembling){
           build.finish()
           for(let j=0;j<points.length;j++){
@@ -484,7 +486,7 @@ function create(){
     if(corridor)corridor.draw(line,fill)
     const exploring=!corridor&&!show&&!!trip?.explore.enabled&&opening===null&&!o.paused
     if(exploring)nearby.draw(trip,rig,m,line,cheap)
-    const demand=corridor?(corridor.progress<.67?8:0):show?show.demand:forging?Number(drawing)*8:exploring&&trip.explore.selected&&trip.explore.time<1.34&&(trip.explore.action==='Unfold'||trip.explore.action==='Fragment')?4:creation<divide?0:drawing||instruments.filter(slot=>slot.busy).length>=5||construction.length||trip?.steps.length||trip?.boost||trip?.powerBoost||ability&&ability!=='Cursor Surf'||unfoldingScene?8:
+    const demand=trip?.creative&&trip.studio.time>1&&trip.studio.time<15?8:corridor?(corridor.progress<.67?8:0):show?show.demand:forging?Number(drawing)*8:exploring&&trip.explore.selected&&trip.explore.time<1.34&&(trip.explore.action==='Unfold'||trip.explore.action==='Fragment')?4:creation<divide?0:drawing||instruments.filter(slot=>slot.busy).length>=5||construction.length||trip?.steps.length||trip?.boost||trip?.powerBoost||ability&&ability!=='Cursor Surf'||unfoldingScene?8:
       trip?.path.length||vision&&visionAge<1.6?4:0
     if(creation<divide)swarm.update(1,0,true)
     else swarm.update(h,demand,still)
@@ -492,7 +494,7 @@ function create(){
     root.userData.population=swarm.count
     const homeY=rig.root.position.y
     const ground=trip?.altitude??0
-    const here=trip?sites[trip.current]:null
+    const here=trip?trip.map.sites[trip.current]:null
     const ox=here?.x??0,oz=here?.y??0
     const fxColor=zone?main:graphite
     const close=!display&&opening===null&&!trip?.airborne&&(!trip||trip.active>=0)&&Math.hypot(m.position.x-ox,m.position.y-oz)<9
@@ -723,7 +725,7 @@ function create(){
           u=uniforms.trace.value
           w=ease(travel,0,.29)
           tip.set(lerp(m.position.x,nav.x,u),.035,lerp(m.position.y,nav.y,u))
-        }else if(!display&&visionAge<1.76&&i<points.length){
+        }else if(!art&&!display&&visionAge<1.76&&i<points.length){
           const road=floor.getObjectByName((zone?'route':'road')+i) as T.Mesh<T.TubeGeometry>
           const curve=zone?road.userData.curve:road.geometry.parameters.path
           u=ease(visionAge,.27,1.24)
@@ -805,9 +807,10 @@ function create(){
         orbit.lerp(base.set(m.position.x+radius*cos(a)-flight.velocity.x*.022,.48+.29*sin(2*a)-flight.velocity.y*.015,m.position.y+radius*sin(a)-flight.velocity.z*.022),flight.lift)
         w=0
       }
-      if(!zone)orbit.y+=rig.root.position.y-m.height
+      if(!zone||art)orbit.y+=rig.root.position.y-m.height
       if(assignment?.weight&&t>=6.6&&!still&&(!flight?.airborne||i<2||i===3)){w=assignment.weight;tip.copy(assignment.point)}
-      if(flight&&i<2&&flight.path[0]===i&&!flight.seen.has(i)&&!still){
+      if(art&&assignment?.weight&&flight?.studio.tool==='Pigment')tool.ink.set(flight.studio.color)
+      if(!art&&flight&&i<2&&flight.path[0]===i&&!flight.seen.has(i)&&!still){
         const remaining=flight.duration-flight.elapsed
         if(remaining<3.5){
           const group=floor.getObjectByName('portal'+i)!
@@ -906,7 +909,7 @@ function create(){
         else if(ability!=='Cursor Surf')orbit.set(m.position.x-x*back+z*side*.65,homeY+.48+(i%4)*.38,m.position.y-z*back-x*side*.65)
         w=0
         if(i===6&&ability==='Line Swing'&&trip){
-          const anchor=sites[trip.current]
+          const anchor=trip.map.sites[trip.current]
           tip.set(anchor.x,trip.altitude+6,anchor.y-2.4);w=1
           a.copy(rig.limbs[1].hand).applyMatrix4(rig.root.matrixWorld)
           a.lerp(tip,1-ease(power.u,0,.1)*ease(1-power.u,0,.12))
@@ -924,6 +927,15 @@ function create(){
         if(weight>0){
           orbit.lerp(tip,weight);w=trip.explore.selected||i===7?weight:0
         }
+      }
+      if(trip?.creative&&trip.studio.time<16&&!still){
+        const sec=trip.studio.time
+        if(i<6&&sec>=6&&sec<11){
+          const piece=floor.getObjectByName('station'+i)
+          if(piece){piece.updateWorldMatrix(true,true);build.outline(piece,ease(sec,6+i*.38,8.85+i*.38),tip,(x,y)=>line(x,y,tool.ink));w=1}
+        }
+        orbit.x+=rig.root.position.x-m.position.x
+        orbit.z+=rig.root.position.z-m.position.y
       }
       tool.last.copy(tool.pos)
       if(show){

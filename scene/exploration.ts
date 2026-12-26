@@ -1,5 +1,5 @@
 import {MathUtils,Vector2,Vector3} from 'three'
-import {sites,levels,clearance,spans,itinerary,type Expedition} from './geography'
+import type {Expedition} from './geography'
 import type {Motion} from './controller'
 import type {Rig} from './rig'
 export const operations=['Pull','Push','Rotate','Unfold','Fragment','Reconstruct'] as const
@@ -64,14 +64,14 @@ export class Exploration{
  }
  private plan(t:Expedition){
    const home=t.current
-   const path=itinerary(home,this.target)
+   const path=t.map.itinerary(home,this.target)
    this.leg=home;this.next=path[1]??home
-   const here=sites[home]
-   this.route=[new Vector3(here.x,levels[home],here.y)]
+   const here=t.map.sites[home]
+   this.route=[new Vector3(here.x,t.map.levels[home],here.y)]
    for(let k=1;k<path.length;k++){
      const a=path[k-1],b=path[k]
-     const span=spans.find(e=>e.a===a&&e.b===b||e.b===a&&e.a===b)!
-     this.route.push(...(span.a===a?span.points:[...span.points].reverse()),new Vector3(sites[b].x,levels[b],sites[b].y))
+     const span=t.map.spans.find(e=>e.a===a&&e.b===b||e.b===a&&e.a===b)!
+     this.route.push(...(span.a===a?span.points:[...span.points].reverse()),new Vector3(t.map.sites[b].x,t.map.levels[b],t.map.sites[b].y))
    }
  }
  guideStep(t:Expedition){
@@ -123,8 +123,8 @@ export class Exploration{
    this.enabled=true;this.age+=dt
    if(this.reduced!==reduced)this.reset()
    this.reduced=reduced
-   const pos=t.position,home=sites[t.current]
-   this.rest.set(home.x+3.38,levels[t.current]+1.76,home.y+.45)
+   const pos=t.position,home=t.map.sites[t.current]
+   this.rest.set(home.x+3.38,t.map.levels[t.current]+1.76,home.y+.45)
    const change=this.lastIsland!==t.current
    if(change||!this.action)this.center.copy(this.rest)
    this.lastIsland=t.current
@@ -147,7 +147,7 @@ export class Exploration{
    this.airborne=flying
    this.lift=m.height
    this.intensity=reduced?0:MathUtils.damp(this.intensity,Math.min(1,speed*.104+(flying?.08:0)+this.ripple*.36+(m.power.active?.17:0)),6,dt)
-   this.safeEdge=t.active>=0&&clearance(t.current,pos)<1.75&&pos.y>home.y+2
+   this.safeEdge=t.active>=0&&t.map.clearance(t.current,pos)<1.75&&pos.y>home.y+2
    this.scout(t,m,dt,interactions)
    const quiet=!busy&&!this.panel&&!this.selected&&interactions&&!reduced&&!this.detail&&!m.action&&!t.tips.some(a=>a.weight>0)
    this.idle=quiet?this.idle+dt:0
@@ -170,12 +170,12 @@ export class Exploration{
        score=cost;this.focus.set(x,y,z);this.chosen=id
      }
      if(t.active>=0)offer(this.rest.x,this.rest.y,this.rest.z,-2)
-     for(const {points,a,b,id} of spans){
+     for(const {points,a,b,id} of t.map.spans){
        if(t.current===a||t.current===b){
          const p=points[t.current===a?0:64];offer(p.x,p.y+.28,p.z,id)
        }
      }
-     if(t.airborne)sites.forEach((p,i)=>offer(p.x,levels[i]+2,p.y,i+20))
+     if(t.airborne)t.map.sites.forEach((p,i)=>offer(p.x,t.map.levels[i]+2,p.y,i+20))
      if(this.chosen!==-1)this.scan=.001
      this.wait=1.4
    }

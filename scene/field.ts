@@ -1,12 +1,12 @@
 import {Color,MathUtils,Vector3} from 'three'
 import type {Expedition} from './geography'
-import {sites,levels,decks} from './geography'
+
 import type {Rig} from './rig'
 import type {Motion} from './controller'
 
 const {sin,cos,PI}=Math
 const {smoothstep:s}=MathUtils
-const ink=new Color(0x37363a),signal=new Color(0xdf491c),violet=new Color(0x6749cb),cyan=new Color(0x007889)
+const ink=new Color(0x37363a),orange=new Color(0xdf491c),violet=new Color(0x6749cb),cyan=new Color(0x007889)
 type Line=(a:Vector3,b:Vector3,c:Color)=>void
 
 // All marks share Genesis' dynamic line buffer and expire at the next flush.
@@ -16,9 +16,10 @@ export function field(){
  const pins=Array.from({length:4},()=>new Vector3())
  let link=0
  function draw(t:Expedition,r:Rig,m:Motion,line:Line,low:boolean){
+   const signal=t.creative?violet:orange
    const e=t.explore,origin=r.root.position,base=t.altitude
    const quiet=e.reduced
-   const color=t.current===1?cyan:violet
+   const color=!t.creative&&t.current===1?cyan:violet
    const ring=(x:number,y:number,z:number,radius:number,c:Color,extent=1)=>{
      const count=low?16:32
      a.set(x+radius,y,z)
@@ -28,7 +29,7 @@ export function field(){
      }
    }
    link=e.selected?(quiet?1:s(e.time,0,.31)*(e.action==='Reconstruct'?1-s(e.time,1.28,1.68):1)):0
-   if(t.active>=0&&t.distance<3&&(t.current!==2||e.panel||e.selected||e.scan>0)&&origin.distanceTo(e.center)<10){
+   if(t.active>=0&&t.distance<3&&(!t.creative&&t.current!==2||e.panel||e.selected||e.scan>0)&&origin.distanceTo(e.center)<10){
      const [shift,spin,open,broken]=e.shape
      const theta=.61+spin+.18*shift
      const react=e.intensity*.12*(1-link)
@@ -91,16 +92,16 @@ export function field(){
      a.copy(origin);a.y+=.12
      b.copy(e.guide);b.y-=.43;line(a,b,signal)
      ring(b.x,b.y,b.z,.28,signal)
-     const dest=sites[e.target]
-     const [x,z]=decks[e.target]
+     const dest=t.map.sites[e.target]
+     const [x,z]=t.map.decks[e.target]
      for(const side of [-1,1]){
-       a.set(dest.x+side*x,levels[e.target]+.12,dest.y+side*z)
+       a.set(dest.x+side*x,t.map.levels[e.target]+.12,dest.y+side*z)
        b.copy(a);b.x-=side*2*x;line(a,b,signal)
        b.copy(a);b.z-=side*2*z;line(a,b,signal)
      }
    }
    if(e.response&&t.active>=0){
-     const home=sites[t.active]
+     const home=t.map.sites[t.active]
      ring(home.x,base+.08,home.y,1+Math.min(1,e.age)*3,ink,e.response)
      if(t.active<2){
        for(let i=-1;i<=1;i+=2){
@@ -122,14 +123,14 @@ export function field(){
    if(i>=8&&i<=11&&link>0){
      out.copy(pins[i-8]);c.copy(i%2?violet:cyan);return 1
    }
-   if(i===7&&e.target>=0&&!t.airborne){out.copy(e.guide);c.copy(signal);return 1}
+   if(i===7&&e.target>=0&&!t.airborne){out.copy(e.guide);c.copy(t.creative?violet:orange);return 1}
    if(i===6&&e.trick===1){
      out.copy(r.limbs[1].hand).applyMatrix4(r.root.matrixWorld)
      out.y+=.13+.17*sin(e.idle*4);return s(e.idle,8,8.52)*(1-s(e.idle,10,10.5))
    }
    const scout=e.scouts[i-9]
    if(!scout?.weight)return 0
-   out.copy(scout.point);c.lerp(t.current===1?cyan:violet,.72)
+   out.copy(scout.point);c.lerp(!t.creative&&t.current===1?cyan:violet,.72)
    return scout.weight
  }
  return {draw,assign}

@@ -1,10 +1,10 @@
 import * as T from 'three'
-import {spans,type Expedition} from './geography'
+import type {Expedition} from './geography'
 
 export function crossings(root:T.Group,trip:Expedition){
- const paper=new T.MeshBasicMaterial({color:0xeae9e5,side:T.DoubleSide})
- const ink=new T.LineBasicMaterial({color:0x98979c})
- const paths=spans.map(({points,id,a,b})=>{
+ const paper=new T.MeshBasicMaterial({color:trip.creative?0xe7e2f6:0xeae9e5,side:T.DoubleSide})
+ const ink=new T.LineBasicMaterial({color:trip.creative?0x7658d2:0x98979c})
+ const paths=trip.map.spans.map(({points,id,a,b})=>{
    const side=new T.Vector3()
    const pairs=points.map((p,k)=>{
      side.subVectors(points[Math.min(k+1,64)],points[Math.max(k-1,0)])
@@ -67,7 +67,7 @@ export function crossings(root:T.Group,trip:Expedition){
        if(guide)arrow.rotation.y=Math.atan2(trip.explore.guide.x-trip.position.x,trip.explore.guide.z-trip.position.y)
        outline.material.color.set(guide?0xdf491c:0xbdbbc3)
        outline.visible=n<64||guide||!!endpoint&&forward>0&&Math.hypot(dx,dz)<14&&e.intensity>.12
-     }else outline.visible=n<64&&(trip.forging?n>0:sec>5)
+     }else outline.visible=n<64&&(trip.creative?sec>3:trip.forging?n>0:sec>5)
    }
    pads.forEach((pad,i)=>{
      const steps=trip.steps

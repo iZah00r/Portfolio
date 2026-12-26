@@ -45,11 +45,11 @@ export class Expedition{
  stepDir=0
  stepPhase=0
  movingStep=0
- bridge=spans.map(()=>({built:0,reverse:false}))
+ bridge:{built:number,reverse:boolean}[]
  get mode(){return this.free?(this.velocity.length()>.15?'Flying':'Hover'):this.steps.length?'Cursor Ascent':this.path.length?'Guided flight':this.walking.length?'Guided walk':'Explore'}
  get landingClimb(){
    if(!this.free)return -1
-   return sites.findIndex((_,i)=>climbs.some(pair=>pair.includes(i))&&clearance(i,this.position)>1&&this.altitude>=levels[i]&&this.altitude-levels[i]<12)
+   return this.map.sites.findIndex((_,i)=>this.map.climbs.some(pair=>pair.includes(i))&&this.map.clearance(i,this.position)>1&&this.altitude>=this.map.levels[i]&&this.altitude-this.map.levels[i]<12)
  }
  get airborne(){return this.free||!!this.steps.length||!!this.path.length}
  setZoom(factor:number){this.zoom=MathUtils.clamp(this.zoom*factor,.38,12)}
@@ -60,10 +60,10 @@ export class Expedition{
  }
  walk(i:number){
    this.walkingTo=i
-   const path=itinerary(this.current,i)
-   this.walking=[sites[this.current]]
+   const path=this.map.itinerary(this.current,i)
+   this.walking=[this.map.sites[this.current]]
    if(this.active<0){
-     const span=spans.find(({a,b,points})=>(a===this.current||b===this.current)&&points.some(p=>Math.hypot(this.position.x-p.x,this.position.y-p.z)<3.5))
+     const span=this.map.spans.find(({a,b,points})=>(a===this.current||b===this.current)&&points.some(p=>Math.hypot(this.position.x-p.x,this.position.y-p.z)<3.5))
      if(span){
        const pts=span.a===this.current?span.points:[...span.points].reverse()
        const k=pts.findLastIndex(p=>Math.hypot(this.position.x-p.x,this.position.y-p.z)<3.5)
@@ -71,27 +71,27 @@ export class Expedition{
      }
    }
    for(let j=1;j<path.length;j++){
-     const span=spans.find(s=>s.a===path[j-1]&&s.b===path[j]||s.b===path[j-1]&&s.a===path[j])!
+     const span=this.map.spans.find(s=>s.a===path[j-1]&&s.b===path[j]||s.b===path[j-1]&&s.a===path[j])!
      for(let k=0;k<=64;k+=4){
        const p=span.points[span.a===path[j-1]?k:64-k]
        this.walking.push(new Vector2(p.x,p.z))
      }
-     this.walking.push(sites[path[j]])
+     this.walking.push(this.map.sites[path[j]])
    }
  }
  clearPath(p:Vector2){
-   return obstacles.every(([i,x,z,r])=>this.current!==i||Math.hypot(p.x-sites[i].x-x,p.y-sites[i].y-z)>r)&&
-     (this.current>=2||p.y>sites[this.current].y-7)
+   return this.map.obstacles.every(([i,x,z,r])=>this.current!==i||Math.hypot(p.x-this.map.sites[i].x-x,p.y-this.map.sites[i].y-z)>r)&&
+     (this.creative||this.current>=2||p.y>this.map.sites[this.current].y-7)
  }
  support(p:Vector2){
-   for(let i=0;i<sites.length;i++){
-     if(clearance(i,p)>=.18&&Math.abs(this.altitude-levels[i])<1){
+   for(let i=0;i<this.map.sites.length;i++){
+     if(this.map.clearance(i,p)>=.18&&Math.abs(this.altitude-this.map.levels[i])<1){
        if(this.active!==i)this.explore.arrival=-1
-       this.current=this.active=i;this.altitude=levels[i];this.visit(i);return true
+       this.current=this.active=i;this.altitude=this.map.levels[i];this.visit(i);return true
      }
    }
    let best=3.35**2,height=this.altitude
-   for(const {points,id} of spans){
+   for(const {points,id} of this.map.spans){
      const {built,reverse}=this.bridge[id]
      for(let k=0;k<Math.floor(built);k++){
        const a=points[reverse?64-k:k],b=points[reverse?63-k:k+1]
@@ -125,9 +125,9 @@ export class Expedition{
    this.altitude+=dt*(v.y+(this.elapsed<1.4?(1-this.startLift)*this.lift*4:0))
    this.bank=-v.x*.009
    // Keep the pilot outside the central sculptures and the Atlas reading surface.
-   for(const [i,x,z,r,h] of obstacles){
-     const dx=p.x-sites[i].x-x,dz=p.y-sites[i].y-z,d=Math.hypot(dx,dz)
-     if(this.altitude>=levels[i]-1&&this.altitude<levels[i]+h&&d<r){
+   for(const [i,x,z,r,h] of this.map.obstacles){
+     const dx=p.x-this.map.sites[i].x-x,dz=p.y-this.map.sites[i].y-z,d=Math.hypot(dx,dz)
+     if(this.altitude>=this.map.levels[i]-1&&this.altitude<this.map.levels[i]+h&&d<r){
        p.x+=dx*(r-d)/(d||1);p.y+=dz*(r-d)/(d||1)
      }
    }
@@ -139,9 +139,9 @@ export class Expedition{
    }
    p.x=MathUtils.clamp(p.x,-195,195);p.y=MathUtils.clamp(p.y,-235,75)
    this.altitude=MathUtils.clamp(this.altitude,-42,95)
-   for(let i=0;i<sites.length;i++){
-     if(clearance(i,p)<0)continue
-     const top=levels[i]
+   for(let i=0;i<this.map.sites.length;i++){
+     if(this.map.clearance(i,p)<0)continue
+     const top=this.map.levels[i]
      if(previous<top-1.4){this.altitude=Math.min(top-3.9,this.altitude);continue}
      if(this.altitude<top+1.8&&v.y<0)v.y=Math.max(v.y,-2)
      if(this.altitude<=top){
@@ -166,7 +166,7 @@ export class Expedition{
      this.altitude=this.steps[next].y
      this.step=next;this.stepPhase=this.movingStep=0
      if(!next||next===this.steps.length-1){
-       const pair=climbs.find(pair=>pair.includes(this.current))!
+       const pair=this.map.climbs.find(pair=>pair.includes(this.current))!
        this.current=this.active=pair[Number(next>0)]
        this.visit(this.current);this.clearModes();return true
      }
@@ -186,12 +186,12 @@ export class Expedition{
    this.startLift=this.lift
    this.path=[i]
    this.elapsed=0
-   this.duration=3.7+Math.min(4.5,this.origin.distanceTo(sites[i])/47)
+   this.duration=3.7+Math.min(4.5,this.origin.distanceTo(this.map.sites[i])/47)
    this.active=-1
  }
  sample(u:number,out:Vector3){
-   const end=this.path[0],dest=sites[end]
-   return out.set(MathUtils.lerp(this.origin.x,dest.x,u),MathUtils.lerp(this.startY,levels[end],u)+Math.sin(Math.PI*u)*Math.min(58,11+this.origin.distanceTo(dest)*.25),MathUtils.lerp(this.origin.y,dest.y,u))
+   const end=this.path[0],dest=this.map.sites[end]
+   return out.set(MathUtils.lerp(this.origin.x,dest.x,u),MathUtils.lerp(this.startY,this.map.levels[end],u)+Math.sin(Math.PI*u)*Math.min(58,11+this.origin.distanceTo(dest)*.25),MathUtils.lerp(this.origin.y,dest.y,u))
  }
  private point=new Vector3()
  advance(dt:number,reduced:boolean){
@@ -223,14 +223,22 @@ export class Expedition{
  jump=()=>{}
  cancel=()=>{}
  go=(_i:number)=>{}
- constructor(){
-  try{for(const i of JSON.parse(sessionStorage.getItem('canvas.visits')??'[]'))this.seen.add(i)}catch{}
+ map:typeof originMap
+ creative:boolean
+ pickStudio?:(ray:import('three').Raycaster)=>number
+ studio={time:18,tool:'',phase:0,playing:false,age:0,color:'#7658d2',bend:62,copies:12,ink:'#6548f5',core:false,preset:0}
+ constructor(creative=false){
+  this.creative=creative
+  this.map=creative?creativeMap:originMap
+  this.bridge=this.map.spans.map(()=>({built:creative?64:0,reverse:false}))
+  if(creative){this.current=this.active=7;this.seen=new Set([7])}
+  try{for(const i of JSON.parse(sessionStorage.getItem(this.creative?'stroke.visits':'canvas.visits')??'[]'))this.seen.add(i)}catch{}
  }
  visit(i:number){
   if(this.explore.arrival!==i||this.explore.airborne)this.explore.acknowledge(i,!this.seen.has(i))
   if(this.seen.has(i))return
   this.seen.add(i)
-  try{sessionStorage.setItem('canvas.visits',JSON.stringify([...this.seen]))}catch{}
+  try{sessionStorage.setItem(this.creative?'stroke.visits':'canvas.visits',JSON.stringify([...this.seen]))}catch{}
  }
 }
 
@@ -244,16 +252,17 @@ export const spans=[[2,4],[2,3],[2,10],[3,6],[6,0],[0,4],[4,1],[1,7],[7,8],[8,10
  })
  return {a,b,points,id}
 })
-export function itinerary(from:number,to:number){
- const paths:number[][]=sites.map(()=>[])
+export function itinerary(from:number,to:number,graph=spans,points=sites){
+ const paths:number[][]=points.map(()=>[])
  paths[from]=[from]
- for(let n=0;n<sites.length;n++)for(const {a,b} of spans){
+ for(let n=0;n<points.length;n++)for(const {a,b} of graph){
   for(const [i,j] of [[a,b],[b,a]])if(paths[i].length&&(!paths[j].length||paths[j].length>paths[i].length+1))paths[j]=[...paths[i],j]
  }
  return paths[to]
 }
 export const climbs=[[2,5],[3,6],[8,1],[4,9]]
-export function staircase(i:number){
+export function staircase(i:number,chart?:{sites:Vector2[],levels:number[],climbs:number[][],edge:typeof edge}){
+ const {sites,levels,climbs,edge}=chart??originMap
  const pair=climbs.find(pair=>pair.includes(i))
  if(!pair)return []
  const [a,b]=pair,d=sites[b].clone().sub(sites[a]).normalize()
@@ -266,3 +275,30 @@ export function staircase(i:number){
  })
 }
 
+
+export const originMap={names,sites,levels,spans,decks,climbs,clearance,edge,xy,obstacles,itinerary}
+function creativeChart(){
+ const names=['Experience Architecture','Brand Foundry','Visual Gallery','Kinetic Theatre','Interactive Playground','Laboratory of Possibilities','Creative Core','First Stroke']
+ const sites=[[-51,-68],[-29,-28],[30,-29],[52,-69],[-32,-111],[34,-112],[0,-65],[0,0]].map(([x,z])=>new Vector2(x,z))
+ const levels=[9,1,2,10,17,18,7,0]
+ const decks=[[15,11],[13,9],[16,10],[15,10],[14,11],[15,11],[13,13],[10,13]]
+ const climbs=[[7,6],[1,0],[2,3],[4,5]]
+ const xy=(x:number,z:number)=>[400+x*5.65,470+z*3.65]
+ const clearance=(i:number,p:Vector2)=>{
+   const [x,z]=decks[i],dx=Math.abs(p.x-sites[i].x)/x,dz=Math.abs(p.y-sites[i].y)/z
+   return (1-Math.pow(dx**4+dz**4,.25))*Math.min(x,z)
+ }
+ const edge=(i:number,d:Vector2)=>1/(1-clearance(i,sites[i].clone().add(d))/Math.min(...decks[i]))
+ const spans=[[7,6,5],[7,1,-4],[7,2,4],[1,0,4],[0,4,-5],[4,5,-7],[5,3,-4],[3,2,4],[0,6,5],[6,3,-5],[6,4,4],[6,5,-4]].map(([a,b,bow],id)=>{
+   const d=sites[b].clone().sub(sites[a]).normalize()
+   const start=sites[a].clone().addScaledVector(d,edge(a,d)-1.6)
+   const end=sites[b].clone().addScaledVector(d,1.6-edge(b,d))
+   const points=Array.from({length:65},(_,k)=>{
+     const u=k/64,p=start.clone().lerp(end,u),offset=4*bow*u*(1-u)
+     return new Vector3(p.x-d.y*offset,MathUtils.lerp(levels[a],levels[b],MathUtils.smoothstep(u,0,1)),p.y+d.x*offset)
+   })
+   return {a,b,id,points}
+ })
+ return {names,sites,levels,decks,climbs,xy,clearance,edge,spans,obstacles:sites.slice(0,7).map((_,i)=>[i,0,-6,2,14]),itinerary:(a:number,b:number)=>itinerary(a,b,spans,sites)}
+}
+export const creativeMap=creativeChart()

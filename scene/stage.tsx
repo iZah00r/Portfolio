@@ -4,6 +4,7 @@ import {useMemo,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {awaken,openingCamera} from './awakening'
 import {forge,strike} from './forge'
 import {genesisDuration,buildTime} from '../foundation/construction'
+import {Imaginarium,artistLens} from './imaginarium'
 import {Landscape} from './landscape'
 import {sites,staircase} from './geography'
 import {Genesis} from './genesis'
@@ -47,13 +48,15 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
   useEffect(()=>awareness.watch(gl.domElement),[gl,awareness])
   const [follow]=useState(()=>new Follow())
   const [project]=useState(()=>new Vector3())
+  const art=trip?.creative
   const zoned=!!zone
   const engineering=options.form==='Engineer'
   const {points,scale,stops}=useMemo(()=>{
+    if(trip?.creative){const points=trip.map.sites.slice(0,6);return {points,stops:points,scale:4}}
     if(zoned)return studiosLayout(size.width,size.height,engineering)
     const layout={points:sites.slice(0,2),scale:14}
     return {...layout,stops:layout.points}
-  },[zoned,engineering,size.width,size.height])
+  },[trip,zoned,engineering,size.width,size.height])
   const active=zone?.active??-1
   const event=[active,zone?.finished[active],options.vision,!!display].join('/')
   const anchors=useRef(stops)
@@ -122,7 +125,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
           trip.clearModes();trip.walk(i);return
         }
         trip.walking=[]
-        if(!trip.airborne&&trip.current===i&&trip.active>=0){motion.move(sites[i],settings.current.reduced);return}
+        if(!trip.airborne&&trip.current===i&&trip.active>=0){motion.move(trip.map.sites[i],settings.current.reduced);return}
         if(!trip.lift)motion.pose('Trace')
         trip.launch(i)
       }
@@ -157,7 +160,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
       trip.climb=()=>{
         trip.explore.reset();trip.explore.clearGuide()
         motion.power.stop()
-        const steps=staircase(trip.current)
+        const steps=staircase(trip.current,trip.map)
         if(!steps.length||trip.airborne)return
         io.clear();motion.cancel();trip.clearModes()
         trip.step=steps[0].y===trip.altitude?0:steps.length-1
@@ -165,7 +168,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
         trip.walkingTo=-2;trip.walking=[new Vector2(p.x,p.z)]
         gl.domElement.focus({preventScroll:true})
       }
-      api.reset=()=>trip.go(2)
+      api.reset=()=>trip.go(art?6:2)
     }
     return ()=>{io.dispose(); controls.current=null; disposeTree(rig.root)}
   },[gl,camera,controls,motion,rig,trip])
@@ -179,7 +182,17 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
     if(pauseLatch.current){dt=0;pauseLatch.current=false}
     const elapsed=buildTime(opening,zoned)
     const seconds=zoned?8:elapsed
-    const filming=!!trip&&opening!==null&&seconds>=3
+    if(art){
+      const last=trip.studio.time
+      trip.studio.time=opening===null||options.reduced?18:Math.max(0,(performance.now()-opening)/1000)
+      if(opening!==null){
+        const t=trip.studio.time
+        if(last<.5&&t>=.5)motion.pose('Reach')
+        if(last<6&&t>=6||last<10&&t>=10||last<12&&t>=12)motion.pose('Trace')
+      }
+      if(opening!==null&&last<15.7&&trip.studio.time>=15.7)motion.pose('Adjust')
+    }
+    const filming=!!trip&&!art&&opening!==null&&seconds>=3
     const ft=filming?Math.min(15.5,(seconds-3)*15.5/4.5):-1
     if(trip){
       if(trip.forging){
@@ -198,7 +211,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
     for(const part of rig.head.children){
       if(part.name==='Circular frame'||'isInstancedMesh' in part)part.visible=age>=5
     }
-    if(!display&&zone&&zone.active>=0&&points[zone.active].x<0&&motion.action==='Trace')rig.root.scale.x=-1
+    if(!art&&!display&&zone&&zone.active>=0&&points[zone.active].x<0&&motion.action==='Trace')rig.root.scale.x=-1
     else rig.root.scale.x=1
     if(opening!==null&&opening!==Infinity){
       if(traced.current<2&&zoned){motion.pose('Trace');traced.current=2}
@@ -220,14 +233,14 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
         if(trip.walking.length){
           if(!motion.destination||!motion.destination.equals(trip.walking[0]))motion.move(trip.walking[0],options.reduced)
         }else if(trip.walkingTo===-2){
-          motion.cancel();trip.steps=staircase(trip.current);trip.active=-1
+          motion.cancel();trip.steps=staircase(trip.current,trip.map);trip.active=-1
           trip.stepDir=trip.step? -1:1
         }
       }
     }
     const airborne=trip?.airborne
     motion.bank=options.reduced?0:trip?.bank??0
-    motion.glide=options.reduced?0:trip?.lift??0
+    motion.glide=options.reduced?0:art&&opening!==null?MathUtils.smoothstep(trip.studio.time,1.5,2.3)-MathUtils.smoothstep(trip.studio.time,15,15.72):trip?.lift??0
     motion.hop=trip?.acrobatic&&!options.reduced?Math.sin(trip.stepPhase*Math.PI):0
     if(airborne){motion.speed=0;motion.manual.setScalar(0)}
     const oldX=motion.position.x,oldZ=motion.position.y
@@ -253,7 +266,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
         const step=Math.min(.1,dt)
         const landed=trip.free?trip.steer(step):trip.steps.length?trip.climbTick(step):trip.advance(step,options.reduced)
         if(landed){power.stop();if(!options.reduced){motion.jumpTime=.70;power.impact=1}}
-        if(trip.path.length)motion.yaw=Math.atan2(sites[trip.path[0]].x-trip.position.x,sites[trip.path[0]].y-trip.position.y)
+        if(trip.path.length)motion.yaw=Math.atan2(trip.map.sites[trip.path[0]].x-trip.position.x,trip.map.sites[trip.path[0]].y-trip.position.y)
         if(trip.free&&Math.hypot(trip.velocity.x,trip.velocity.z)>.2)motion.yaw=MathUtils.damp(motion.yaw,Math.atan2(trip.velocity.x,trip.velocity.z),6,step)
         motion.position.copy(trip.position)
         if(landed&&trip.explore.climbAfterLanding===trip.current){trip.explore.climbAfterLanding=-1;trip.climb()}
@@ -315,7 +328,13 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
     rig.head.rotation.x+=awareness.gazeY*.09
     follow.update(camera as PerspectiveCamera,motion,size.width,size.height,dt,options.reduced)
     const lens=camera as PerspectiveCamera
-    if(!zoned){
+    if(art&&(!display||display.lab)){
+      if(trip.explore.enabled)trip.explore.pose(rig,motion)
+      rig.root.position.y+=trip.altitude
+      ring.position.y+=trip.altitude
+      rig.root.rotation.z=options.reduced?0:trip.bank
+      artistLens(trip,lens,rig.root,project,dt,options.reduced||!!options.steady)
+    }else if(!zoned){
       const wide=MathUtils.smoothstep(seconds,3,7.5)
       const y=trip?.altitude??0
       rig.root.rotation.z=options.reduced?0:(trip?.bank??0)*(1-power.surf)
@@ -464,15 +483,15 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
   })
   const Station=engineering?Circuit:Studio
   return <>
-    {trip&&<fog attach="fog" args={["#f3f2ef",24,105]}/>}
+    {trip&&<fog attach="fog" args={art?["#f8f6fc",30,175]:["#f3f2ef",24,105]}/>}
     <hemisphereLight intensity={2.1} groundColor={trip?"#edeae5":"#ffffff"}/>
     <directionalLight position={[-4,7,4]} intensity={1.7}/>
     <mesh ref={ripple} visible={false} rotation-x={-Math.PI/2}>
       <ringGeometry args={[.984,1,64]}/>
       <meshBasicMaterial transparent depthWrite={false} color={engineering?'#22d3ee':'#6548f5'}/>
     </mesh>
-    <group ref={platform}>{trip&&<Landscape trip={trip} reduced={options.reduced} low={options.quality==="Low"} opening={opening}/> }<Floor trip={trip} paper={zoned&&!engineering} dark={engineering} rig={rig} motion={motion} follow={follow}/>
-      <group ref={gates}><group name="core">{engineering?<SystemCore/>:zoned&&<Core/>}</group>{points.map((point,i)=>zone?<Station universe={universe} vision={!!options.vision} key={i} index={i} point={point} scale={scale} motion={motion} finished={zone.finished[i]} active={zone.active} reduced={options.reduced}/>:<Portal universe={universe} vision={!!options.vision} key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
+    <group ref={platform}>{art?<Imaginarium trip={trip} hidden={!!display&&!display.lab} finished={zone!.finished} vision={!!options.vision} low={options.quality==="Low"} reduced={options.reduced}/>:trip&&<Landscape trip={trip} reduced={options.reduced} low={options.quality==="Low"} opening={opening}/> }<Floor trip={trip} paper={zoned&&!engineering} dark={engineering} rig={rig} motion={motion} follow={follow}/>
+      <group ref={gates}><group name="core">{engineering?<SystemCore/>:zoned&&!art&&<Core/>}</group>{!art&&points.map((point,i)=>zone?<Station universe={universe} vision={!!options.vision} key={i} index={i} point={point} scale={scale} motion={motion} finished={zone.finished[i]} active={zone.active} reduced={options.reduced}/>:<Portal universe={universe} vision={!!options.vision} key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
     </group>
     {display?.fusion&&<Echo rig={rig} dark={engineering} progress={progress}/>}
     {display&&!display.lab&&zone&&<Display fusion={display.fusion} dark={engineering} reduced={options.reduced} vision={!!options.vision} index={zone.active} step={display.step} technical={display.technical} progress={progress}/>}
@@ -485,7 +504,7 @@ export default function Stage(props:SceneProps){
   return <><Canvas dpr={props.options.quality==='Low'?.75:props.options.quality==='Medium'?1:[1,1.5]} frameloop={props.options.paused?'demand':'always'} camera={{position:[0,5.8,11],fov:31}} onCreated={({camera})=>camera.lookAt(0,1.2,0)}>
     <World {...props} labels={labels.current}/>
   </Canvas>
-  {props.zone?(props.options.form==='Engineer'?systems:studios).map((studio,i)=><button key={studio.name} className="gate zone" hidden ref={el=>{labels.current[i]=el}}
+  {props.expedition?.creative?null:props.zone?(props.options.form==='Engineer'?systems:studios).map((studio,i)=><button key={studio.name} className="gate zone" hidden ref={el=>{labels.current[i]=el}}
     aria-label={props.zone?.active===i?'Open '+studio.name+' projects':'Visit '+studio.name}
     onClick={props.zone?.active===i?props.zone.openProjects:()=>props.controls.current?.go(i)}>
     {props.zone?.active===i?<span>Projects ↗</span>:<>

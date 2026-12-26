@@ -2,7 +2,8 @@ import {Presenter} from './presenter'
 import {useCallback,useEffect,useRef,useState} from 'react'
 import Link from 'next/link'
 import {operations} from '../scene/exploration'
-import {names,sites,levels,xy,spans,climbs,type Expedition} from '../scene/geography'
+import {zones} from './catalog'
+import {type Expedition} from '../scene/geography'
 import {profile,experience,groups} from './profile'
 import {demos} from './demos'
 import {DemoArt} from './demo-art'
@@ -10,7 +11,8 @@ import './atlas.css'
 
 export const featured=demos.filter(d=>d.featured)
 export function plot(c:CanvasRenderingContext2D,t:Expedition){
- c.fillStyle='#faf9f5';c.fillRect(0,0,800,550)
+ const {sites,levels,xy,names,spans,climbs}=t.map
+ c.fillStyle=t.creative?'#f8f6fc':'#faf9f5';c.fillRect(0,0,800,550)
  c.strokeStyle='#dfddd6';c.lineWidth=1
  for(let i=0;i<800;i+=40){c.beginPath();c.moveTo(i,0);c.lineTo(i,550);c.moveTo(0,i);c.lineTo(800,i);c.stroke()}
  const point=(i:number)=>xy(sites[i].x,sites[i].y)
@@ -47,13 +49,16 @@ export function plot(c:CanvasRenderingContext2D,t:Expedition){
  c.fillStyle='#eb502c';c.beginPath();c.arc(px,py,5,0,Math.PI*2);c.fill()
  c.fillStyle='#333';c.fillText('● visited    ○ unexplored    □ home · ± height    /    orange · Z + route',400,526)
 }
-export function Atlas({trip,enter}:{trip:Expedition,enter:(n:number)=>void}){
+export function Atlas({trip,enter,onZone}:{trip:Expedition,enter:(n:number)=>void,onZone?:(i:number)=>void}){
+ const {sites,levels,xy,names,climbs}=trip.map
+ const art=trip.creative
  const dialog=useRef<HTMLDialogElement>(null),canvas=useRef<HTMLCanvasElement>(null)
  const saved=useRef([1,0,0])
  const [post,setPost]=useState(false)
  function postcard(){
    if(!post)saved.current=[trip.zoom,trip.orbit,trip.tilt]
    else [trip.zoom,trip.orbit,trip.tilt]=saved.current
+   if(post)trip.studio.preset=0
    trip.postcard=!post;setPost(!post)
  }
  const state=trip.explore
@@ -64,20 +69,21 @@ export function Atlas({trip,enter}:{trip:Expedition,enter:(n:number)=>void}){
  const [,tick]=useState('')
  useEffect(()=>{
   const timer=setInterval(()=>{
+   onZone?.(trip.active>=0&&trip.active<6&&!trip.walking.length?trip.active:-1)
    if(dialog.current?.open)plot(canvas.current!.getContext('2d')!,trip)
    tick([state.detail,trip.landingClimb,state.available,state.action,state.target,state.next,trip.mode,trip.method,trip.stepDir,trip.boundary,trip.active,trip.run,trip.path.join('-')].join('/'))
   },250)
   return ()=>clearInterval(timer)
- },[trip])
+ },[trip,onZone])
  const i=trip.active
- const paths=['/stroke','/syntax','','/about','','','/experience','/skills','/resume','/work','/contact']
+ const paths=art?zones.stroke.map(z=>{const d=demos.find(d=>d.zones.includes(z));return d?'/work/'+d.slug:''}):['/stroke','/syntax','','/about','','','/experience','/skills','/resume','/work','/contact']
  const open=()=>{state.reset();state.panel=false;choose(-1);dialog.current?.showModal();plot(canvas.current!.getContext('2d')!,trip)}
  const go=(j:number)=>{
    if(trip.method==='Guide'&&preview!==j&&!trip.airborne){
      trip.go(j);choose(j);plot(canvas.current!.getContext('2d')!,trip);return
    }
    dialog.current?.close()
-   if(trip.method==='Quick Access'&&paths[j]){if(j<2)enter(j);else location.assign(paths[j]);return}
+   if(trip.method==='Quick Access'&&paths[j]){if(!art&&j<2)enter(j);else location.assign(paths[j]);return}
    trip.go(j)
  }
  const hold=(name:string,x:number,y:number,z:number)=><button aria-label={name} onPointerDown={e=>{
@@ -86,10 +92,10 @@ export function Atlas({trip,enter}:{trip:Expedition,enter:(n:number)=>void}){
  }} onLostPointerCapture={()=>trip.input.setScalar(0)} onKeyDown={e=>{if(e.key===' ')trip.input.set(x,y,z)}} onKeyUp={()=>trip.input.setScalar(0)}>{name}</button>
 
  return <>
- <div hidden className="canvas-prints">{featured.map(d=><DemoArt key={d.slug} project={d}/>)}</div>
- <span className="atelier-location">{names[i]??trip.mode}　/　{String(i<0?'—':i<2||i===9?'03':[5,6,7,8].includes(i)?'02':'01')}</span>
+ {!art&&<div hidden className="canvas-prints">{featured.map(d=><DemoArt key={d.slug} project={d}/>)}</div>}
+ <span className="atelier-location">{names[i]??trip.mode}　/　{String(i<0?'—':art?levels[i]+' m':i<2||i===9?'03':[5,6,7,8].includes(i)?'02':'01')}</span>
  {post&&<button className="exit-post" onClick={postcard}>Exit postcard ×</button>}
- <button className="atlas-access" onClick={open}>Atlas ↗</button>
+ <button className="atlas-access" onClick={open}>{art?"Creative ":""}Atlas ↗</button>
  <div className="compass" data-home={i===2}>
 
  <button onClick={()=>trip.fly()}>{trip.free?'Land':trip.path.length?'Take control':'Fly · F'}</button>
@@ -99,8 +105,8 @@ export function Atlas({trip,enter}:{trip:Expedition,enter:(n:number)=>void}){
  {climbs.some(pair=>pair.includes(i))&&<button onClick={()=>trip.climb()}>Cursor Ascent</button>}</>}
  {trip.free&&trip.landingClimb>=0&&<button onClick={()=>{state.climbAfterLanding=trip.landingClimb;trip.launch(trip.landingClimb)}}>Land & climb</button>}
  {trip.steps.length>0&&<>{[1,0,-1].map((d,k)=><button key={d} aria-pressed={trip.stepDir===d} onClick={()=>trip.stepDir=d}>{['Up','Pause','Down'][k]}</button>)}</>}
- {trip.airborne||trip.walking.length?<button onClick={()=>trip.cancel()}>{trip.path.length?'Cancel flight to '+names[trip.path[0]]+' ×':trip.free?'Return':'Cancel'}</button>:i>=0&&i!==2?<button onClick={()=>i<2?enter(i):present()}>{i<2?'Enter ':''}{names[i]} ↗</button>:null}
- {!trip.airborne&&!trip.walking.length&&i>=0&&i<=2&&<button onClick={present}>{i===2?'Point Zero':'Preview '+names[i]}</button>}
+ {trip.airborne||trip.walking.length?<button onClick={()=>trip.cancel()}>{trip.path.length?'Cancel flight to '+names[trip.path[0]]+' ×':trip.free?'Return':'Cancel'}</button>:!art&&i>=0&&i!==2?<button onClick={()=>i<2?enter(i):present()}>{i<2?'Enter ':''}{names[i]} ↗</button>:null}
+ {!art&&!trip.airborne&&!trip.walking.length&&i>=0&&i<=2&&<button onClick={present}>{i===2?'Point Zero':'Preview '+names[i]}</button>}
  </div>
  {presenting&&<Presenter trip={trip} enter={enter} map={open} done={done}/>}
  {state.enabled&&state.available&&<details className="mind" onToggle={e=>{state.panel=e.currentTarget.open;if(!state.panel)state.reset()}}>
@@ -119,6 +125,10 @@ export function Atlas({trip,enter}:{trip:Expedition,enter:(n:number)=>void}){
  <button onClick={()=>trip.orbit-=.32}>Orbit left</button><button onClick={()=>trip.orbit+=.32}>Orbit right</button>
  <button onClick={()=>{trip.tilt=trip.orbit=0;trip.zoom=10}}>Overview</button>
  <button onClick={()=>{trip.tilt=trip.orbit=0;trip.zoom=1}}>Reset camera</button>
+ {art&&['Panorama','Ribbon','Portrait','Gallery','Core'].map((label,j)=><button key={label} onClick={()=>{
+   if(!post)postcard()
+   trip.zoom=[7,1.55,.58,2.2,2.6][j];trip.orbit=[0,.68,-.16,.36,0][j];trip.tilt=[.54,.18,-.09,0,.12][j];trip.studio.preset=j+1
+ }}>{label}</button>)}
  <button disabled={trip.airborne||!!trip.walking.length} onClick={e=>{e.currentTarget.closest('details')!.open=false;postcard()}}>Postcard</button>
  </section></details>
  <button aria-label="Zoom in" onClick={()=>trip.setZoom(.72)}>+</button>
@@ -129,23 +139,24 @@ export function Atlas({trip,enter}:{trip:Expedition,enter:(n:number)=>void}){
  <button onClick={()=>{trip.input.setScalar(0);trip.velocity.setScalar(0)}}>{trip.boundary?'Boundary · turn back':trip.mode==='Flying'?'Hover':trip.mode}</button>
  {hold('↑',0,0,-1)}{hold('Rise',0,1,0)}{hold('←',-1,0,0)}{hold('↓',0,0,1)}{hold('→',1,0,0)}{hold('Lower',0,-1,0)}
  </div>}
- <dialog onClose={()=>{if(preview>=0&&state.target>=0)trip.go(preview);choose(-1)}} className="atlas-panel" ref={dialog} aria-label="Origin Atlas">
+ <dialog onClose={()=>{if(preview>=0&&state.target>=0)trip.go(preview);choose(-1)}} className="atlas-panel" ref={dialog} aria-label={art?"Creative Atlas":"Origin Atlas"}>
  <button style={{float:'right'}} onClick={()=>dialog.current?.close()}>Close ×</button>
- <h2>Origin Atlas</h2>
+ <h2>{art?"Creative":"Origin"} Atlas</h2>
  <label>Travel by <select value={trip.method} onChange={e=>{state.clearGuide();choose(-1);trip.method=e.target.value;tick(trip.method)}}>
  {['Fly','Walk','Guide','Quick Access'].map(s=><option key={s} disabled={(s==='Walk'||s==='Guide')&&trip.airborne}>{s}</option>)}</select></label>
- {trip.method==='Guide'&&<p>Pick a destination to preview the route. Follow the orange cursor at your own pace.</p>}
+ {trip.method==='Guide'&&<p>Pick a destination to preview the route. Follow the {art?"violet":"orange"} cursor at your own pace.</p>}
  {preview>=0&&<button onClick={()=>dialog.current?.close()}>Follow guide to {names[preview]} →</button>}
  <p>Focus the scene · F to fly · WASD to steer · Space to rise · Ctrl to descend · Shift to boost · Esc to return</p>
- {i===3&&<p>{profile.biography}</p>}
+ {!art&&<>{i===3&&<p>{profile.biography}</p>}
  {i===6&&<section>{profile.education}{experience.map(e=><p key={e.id}>{e.organization} · {e.title} {e.start}</p>)}</section>}
  {i===7&&Object.entries(groups).map(([k,v])=><details key={k}><summary>{k}</summary><p>{v.join(' / ')}</p></details>)}
  {i===8&&<button onClick={()=>{state.detail=true;dialog.current?.close()}}>Unfold document</button>}
  {i===8&&(profile.resume?<><a href={profile.resume}>View CV</a> <a download href={profile.resume}>Download PDF</a></>:<p>Résumé unavailable for publication.</p>)}
  {i===9&&<div className="atlas-work">{featured.map(d=><Link key={d.slug} href={'/work/'+d.slug}><DemoArt project={d}/>{d.title} · Demo</Link>)}</div>}
  {i===10&&<a href={'mailto:'+profile.email}>{profile.email}</a>}
- {paths[i]&&<p><Link href={paths[i]}>Open {names[i]} ↗</Link></p>}
- <canvas ref={canvas} width={800} height={550} aria-label="Map of Origin. Select a destination below." onClick={e=>{
+ </>}
+ {paths[i]&&<p><Link href={paths[i]}>Open {names[i]}{art?" · Demo":""} ↗</Link></p>}
+ <canvas ref={canvas} width={800} height={550} aria-label="Map. Select a destination below." onClick={e=>{
  const r=e.currentTarget.getBoundingClientRect()
  sites.forEach((p,j)=>{const [x,y]=xy(p.x,p.y);if(Math.hypot((e.clientX-r.left)*800/r.width-x,(e.clientY-r.top)*550/r.height-y)<38)go(j)})
  }}/>

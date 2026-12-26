@@ -1,4 +1,4 @@
-import {sites,decks,levels,type Expedition} from './geography'
+import {type Expedition} from './geography'
 import {useMemo,useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as T from 'three'
@@ -44,6 +44,7 @@ void main(){
  shade*=1.-.7*paper;
  float r=length(pos-island);
  if(any(greaterThan(abs(pos-island),extent)))discard;
+ if(terrain>1.5 && dot(pow(abs((pos-island)/extent),vec2(2.)),pow(abs((pos-island)/extent),vec2(2.)))>1.)discard;
  if(terrain>.5)shade*=.18;
  shade*=.35+.65*smoothstep(1.31,1.33,r);
  if(terrain<.5){
@@ -56,7 +57,8 @@ void main(){
  vec2 d=pos-root;
  shade+=.16*blob((d-vec2(.17,-.08))*vec2(1.4,2.4));
  shade+=.34*(leg(pos-leftFoot)+leg(pos-rightFoot));
- vec3 c=mix(mix(vec3(.961,.961,.949),vec3(.993),terrain),vec3(.973,.969,.957),paper)-shade;
+ vec3 c=mix(mix(vec3(.961,.961,.949),vec3(.993),min(1.,terrain)),vec3(.973,.969,.957),paper)-shade;
+ if(terrain>1.5)c=vec3(.988,.984,1.)-shade;
  c=mix(c,vec3(.0353,.0353,.0431)+shade*.58,dark);
  if(travel>.001){
    vec2 path=target-root;
@@ -74,7 +76,7 @@ export function Floor({trip,rig,motion,follow,dark,paper=false}:{trip?:Expeditio
   const shader=useRef<T.ShaderMaterial>(null)
   const p=useMemo(()=>new T.Vector3(),[])
   const uniforms=useMemo(()=>({
-    island:{value:new T.Vector2()},extent:{value:new T.Vector2(500,500)},build:{value:100},trace:{value:1},terrain:{value:Number(!dark&&!paper)},focus:{value:follow.focus},root:{value:new T.Vector2()},presenting:{value:0},
+    island:{value:new T.Vector2()},extent:{value:new T.Vector2(500,500)},build:{value:100},trace:{value:1},terrain:{value:trip?.creative?2:Number(!dark&&!paper)},focus:{value:follow.focus},root:{value:new T.Vector2()},presenting:{value:0},
     leftFoot:{value:new T.Vector2()},rightFoot:{value:new T.Vector2()},
     target:{value:new T.Vector2()},travel:{value:0},paper:{value:Number(paper)},dark:{value:0}
   }),[follow,motion,paper])
@@ -82,6 +84,8 @@ export function Floor({trip,rig,motion,follow,dark,paper=false}:{trip?:Expeditio
     uniforms.presenting.value=trip?.show.mix??0
     uniforms.root.value.set(rig.root.position.x,rig.root.position.z)
     if(trip){
+      plane.current!.visible=!trip.creative||trip.studio.time>=3.3
+      const {sites,decks,levels}=trip.map
       const p=sites[trip.current]
       plane.current!.position.set(p.x,levels[trip.current]+.01,p.y)
       shader.current!.uniforms.island.value.copy(p)

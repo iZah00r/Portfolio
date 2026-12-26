@@ -25,13 +25,14 @@ function Terminal(){
 const initial=[5,2,4,1,3]
 const edges=[true,true,true,true]
 const letters='ABCDE'
-type Props={technical:boolean;spatial?:boolean;gesture?:(name:Gesture)=>void}
+type Props={studio?:import('../scene/geography').Expedition['studio'];technical:boolean;spatial?:boolean;gesture?:(name:Gesture)=>void}
 
-export function Experiment({technical,spatial,gesture}:Props){
+export function Experiment({studio,technical,spatial,gesture}:Props){
   const {prefs}=useSettings()
   const [bend,setBend]=useState(62)
   const [copies,setCopies]=useState(12)
   const [color,setColor]=useState('#6548f5')
+  useEffect(()=>{if(studio)Object.assign(studio,{bend,copies,ink:color})},[studio,bend,copies,color])
   const [links,connect]=useState(edges)
   const [tick,advance]=useState(0)
   const [running,run]=useState(false)

@@ -93,6 +93,10 @@ export function bind(canvas:HTMLCanvasElement,camera:Camera,m:Motion,options:()=
     const r=canvas.getBoundingClientRect()
     ray.setFromCamera(new Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),camera)
     if(trip?.airborne)return
+    if(trip?.pickStudio&&!options().paused){
+      const site=trip.pickStudio(ray)
+      if(site>=0&&site!==trip.active){trip.go(site);return}
+    }
     if(trip?.board?.visible&&trip.position.distanceTo(sites[5])<10){
       const uv=ray.intersectObject(trip.board)[0]?.uv
       if(uv){

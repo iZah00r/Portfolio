@@ -1,6 +1,6 @@
 import {MathUtils,Vector2} from 'three'
 import type {Motion} from './controller'
-import {sites,climbs,type Expedition} from './geography'
+import type {Expedition} from './geography'
 
 export const powers=['Cursor Dash','Air Dash','Cursor Boost','Power Leap','Reality Pulse','Cursor Surf','Acrobatic Ascent','Line Swing','Reality Break'] as const
 export type Power=typeof powers[number]
@@ -44,9 +44,9 @@ export class Powers{
     if(p==='Cursor Surf')return t?'':'Available in Origin'
     if(p==='Cursor Boost'&&t?.free)return ''
     if(t?.free||m.jumpTime>=0&&m.jumpTime<.70)return 'Land first'
-    if(p==='Acrobatic Ascent'&&(!t||!climbs.some(pair=>pair.includes(t.active))))return 'Start at an ascent island'
-    if(p==='Line Swing'&&(!t||t.active<0||m.position.distanceTo(sites[t.active])>2))return 'Start near an island centre'
-    if(p==='Reality Break'&&(t?m.position.distanceTo(sites[t.current]):m.position.length())>3)return 'Move to the centre'
+    if(p==='Acrobatic Ascent'&&(!t||!t.map.climbs.some(pair=>pair.includes(t.active))))return 'Start at an ascent island'
+    if(p==='Line Swing'&&(!t||t.active<0||m.position.distanceTo(t.map.sites[t.active])>2))return 'Start near an island centre'
+    if(p==='Reality Break'&&(t?m.position.distanceTo(t.map.sites[t.current]):m.position.length())>3)return 'Move to the centre'
     return ''
   }
   use(p:Power,m:Motion,t?:Expedition){
@@ -64,9 +64,9 @@ export class Powers{
       if(t)t.walking=[]
       m.destination=null;m.action=null
     }
-    this.roll=p==='Power Leap'&&m.speed>3&&(!t||t.active>=0&&m.position.distanceTo(sites[t.current])<5)
+    this.roll=p==='Power Leap'&&m.speed>3&&(!t||t.active>=0&&m.position.distanceTo(t.map.sites[t.current])<5)
     this.start.copy(m.position)
-    if(t)this.pivot.copy(sites[t.current])
+    if(t)this.pivot.copy(t.map.sites[t.current])
     this.heading.set(Math.sin(m.yaw),Math.cos(m.yaw))
     if(m.manual.lengthSq())this.heading.copy(m.manual)
     if(t?.free&&Math.hypot(t.input.x,t.input.z))this.heading.set(t.input.x,t.input.z).normalize()

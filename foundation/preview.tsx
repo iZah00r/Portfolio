@@ -46,13 +46,46 @@ function PointZero({ready=false}:{ready?:boolean}){
 let returningTo=-1
 const traversed=new Set<string>()
 const Stage=dynamic(()=>import('../scene/stage'),{ssr:false})
+const stages=['Idea','Sketch','Vector','Shape','Typography','Color','Composition','Artwork']
+function Instruments({trip,reduced,trace}:{trip:Expedition,reduced:boolean,trace:()=>void}){
+ const s=trip.studio
+ const [,refresh]=useState('')
+ useEffect(()=>{
+   const timer=setInterval(()=>refresh([trip.active,s.core,s.tool,s.phase,s.color].join()),160)
+   return ()=>clearInterval(timer)
+ },[trip,s])
+ const i=trip.active
+ function choose(tool:string){
+   s.tool=tool;s.age=reduced?3:0
+   if(!reduced)trace()
+   if(!tool)Object.assign(s,{playing:false,core:false,phase:0,color:'#7658d2'})
+   refresh(tool)
+ }
+ return <>
+ <details name="creative-tools" className="pigments">
+ <summary title="Creative instruments" aria-label="Creative instruments">✎</summary><section>
+ {['Vector Pen','Anchor','Shape','Pigment','Typography','Layers','Motion','Reset'].map((t,n)=><button key={t} style={{'--angle':n*45+'deg'} as React.CSSProperties} disabled={i<0||i>=6&&(t==='Layers'||t==='Motion')} aria-pressed={s.tool===t} onClick={()=>choose(t==='Reset'?'':t)}>{t}</button>)}
+ {s.tool==='Pigment'&&<div>{['#7658d2','#ed889e','#47ad97','#efaa43','#24212b'].map((c,j)=><button key={c} aria-label={['Violet','Rose','Mint','Amber','Ink'][j]} style={{background:c}} onClick={()=>{s.color=c;choose('Pigment')}}/>)}</div>}
+ </section></details>
+ {i===6&&<button className="imprint" onClick={()=>{s.core=!s.core;s.age=0;s.phase=0;s.playing=s.core&&!reduced;if(!reduced)trace()}}>{s.core?'Close ×':'Imagination Unleashed'}</button>}
+ {(i>=0&&i<6||s.core)&&<details name="creative-tools" className="study" key={i} open={s.core||undefined}>
+ <summary>{['Interface Evolution','Identity Forging','Composition Unfolding','Motion Sculpting','Playable Design','Creative Sandbox','Imagination Unleashed'][i]}</summary>
+ <section>
+ <small>Illustrative study · {s.core?stages[Math.round(s.phase*7)]:i===0?['User Flow','Wireframe','Visual Design','Design System','Prototype'][Math.round(s.phase*4)]:['Responsive width','Rotate mark','Layer depth','Keyframe','Jump arc','Curve bend'][i]}</small>
+ <input aria-label="Creative time travel" type="range" min="0" max="100" value={Math.round(s.phase*100)} onChange={e=>{s.playing=false;s.phase=+e.target.value/100;refresh(e.target.value)}}/>
+ {!reduced&&<button onClick={()=>{if(s.phase>=1)s.phase=0;s.playing=!s.playing;refresh(String(s.playing))}}>{s.playing?'Pause':'Play'}</button>}
+ <button onClick={()=>choose('')}>Reset</button>
+ </section></details>}
+ </>
+}
 export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,children:React.ReactNode,world?:'stroke'|'syntax'}){
+ const art=world==='stroke'
  const engineering=world==='syntax'
  const studios=engineering?systems:creativeStudios
  const core=engineering?'System Core':'Creative Core'
  const zoned=!!world
  const [trip]=useState(()=>{
-   const t=new Expedition()
+   const t=new Expedition(art)
    if(!zoned&&returningTo>=0){
      t.current=t.active=returningTo;t.position.copy(sites[t.current]);t.altitude=levels[t.current]
      t.visit(t.current)
@@ -68,7 +101,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  const toggleVision=()=>update('vision',vision?'Off':'On')
  const router=useRouter()
  const [active,select]=useState(-1)
- const work=world&&active>=0?zoneProjects(portfolio(sampleMode).projects,world,active):[]
+ const work=world&&active>=0?zoneProjects(portfolio(art&&!sampleMode?"demo":sampleMode).projects,world,active):[]
  const [display,setDisplay]=useState<import('../app/model').Presentation>()
  const [feedback,announce]=useState("")
  useEffect(()=>{
@@ -184,7 +217,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    }
    const timer=setTimeout(()=>{
      if(display.closing)setDisplay(undefined)
-     else setReading(true)
+     else if(!(art&&display.lab))setReading(true)
    },reduced?50:display.fusion?(display.closing?740:2500):display.closing?420:1650)
    return ()=>clearTimeout(timer)
  },[!!display,display?.closing,display?.technical,display?.lab?display.step:-1,reduced])
@@ -215,7 +248,13 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  useEffect(()=>{
    if(zoned&&state!=='Loading'&&!expanded.current){
      expanded.current=true
-     if(!reduced)start(performance.now())
+     if(art&&!reduced){
+       try{
+         const replay=prefs.opening==='Always'||new URLSearchParams(location.search).get('intro')==='full'
+         if(replay||prefs.opening!=='Skip')start(performance.now()-(replay||!localStorage.getItem('stroke.seen')?0:14600))
+         localStorage.setItem('stroke.seen','1')
+       }catch{if(prefs.opening!=='Skip')start(performance.now())}
+     }else if(!reduced)start(performance.now())
    }
  },[zoned,state,reduced])
  useEffect(()=>{
@@ -223,7 +262,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    if(reduced||!permitted||error){start(null);return}
    if(opening===Infinity&&state!=='Loading'){start(performance.now());return}
    const skip=()=>start(null)
-   const timer=opening===Infinity?undefined:setTimeout(skip,Math.max(0,opening+(zoned?2250/pace:(genesisDuration+forgeDuration)*1000)-performance.now()))
+   const timer=opening===Infinity?undefined:setTimeout(skip,Math.max(0,opening+(art?17000:zoned?2250/pace:(genesisDuration+forgeDuration)*1000)-performance.now()))
    window.addEventListener('pointerdown',skip,true)
    window.addEventListener('keydown',skip,true)
    return ()=>{clearTimeout(timer);window.removeEventListener('pointerdown',skip,true);window.removeEventListener('keydown',skip,true)}
@@ -235,23 +274,23 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  const moving=['Running','Walking','Turning','Stopping'].includes(state)
  const shortcutEnabled=prefs.visionShortcut==='On'
  const visionButton=<button className="vision-toggle" aria-label="Vision Mode" aria-keyshortcuts={shortcutEnabled?'V':undefined}
-   aria-pressed={vision} title={shortcutEnabled?'Vision Mode (V)':'Vision Mode'} onClick={toggleVision}>
+   aria-pressed={vision} title={art?"Designer’s Eye (V)":shortcutEnabled?'Vision Mode (V)':'Vision Mode'} onClick={toggleVision}>
    <svg width="32" height="20" viewBox="0 0 54 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3">
      <circle cx="13" cy="12" r="10"/><circle cx="41" cy="12" r="10"/><path d="M23 11Q27 8 31 11"/>
    </svg><span>Vision{shortcutEnabled&&' · V'}</span>
  </button>
- return <section data-shift={shifting||routing||undefined} data-genesis={!zoned&&intro||undefined} className={'origin'+(engineering?' engineering':'')+(zoned?' design-world'+(intro?' expanding':''):intro&&opening!==Infinity?' opening':'')} aria-label={title} data-state={state}>
-   <Boundary fail={fail}><Stage corridor={corridor} expedition={zoned?undefined:trip} controls={controls} status={status} fail={fail} opening={assembling?Infinity:intro?opening:null}
+ return <section data-shift={shifting||routing||undefined} data-genesis={!engineering&&intro||undefined} className={'origin'+(art?' imaginarium':'')+(engineering?' engineering':'')+(zoned?' design-world'+(intro?' expanding':''):intro&&opening!==Infinity?' opening':'')} aria-label={title} data-state={state}>
+   <Boundary fail={fail}><Stage corridor={corridor} expedition={engineering?undefined:trip} controls={controls} status={status} fail={fail} opening={assembling?Infinity:intro?opening:null}
      display={display}
      zone={zoned?{active,finished,openProjects:work.length?()=>openProjects():experimental?openLab:undefined}:undefined}
      enter={zoned?select:i=>travel(i?'syntax':'stroke')}
-     options={{vision,steady:prefs.camera==='Steady',interactions:prefs.interactions==='On',form:engineering?'Engineer':zoned?'Creator':'Origin',run:false,reduced,paused:hidden||reading,quality:prefs.quality,manual:!zoned||prefs.mode==='Explore'}}/></Boundary>
+     options={{vision,steady:prefs.camera==='Steady',interactions:prefs.interactions==='On',form:engineering?'Engineer':zoned?'Creator':'Origin',run:false,reduced,paused:hidden||reading,quality:prefs.quality,manual:!engineering||prefs.mode==='Explore'}}/></Boundary>
    {(shifting||routing)&&<div className="passage">{routing?<span role="status">Opening {corridor.to}…</span>:<button autoFocus onClick={finishShift}>Skip transition →</button>}</div>}
    {!zoned&&(state==='Loading'||intro)&&<PointZero ready={state!=='Loading'}/>}
-   {intro&&!zoned&&<><button className="bypass" onClick={()=>start(null)}>Skip intro →</button></>}
+   {intro&&!engineering&&<><button className="bypass" onClick={()=>start(null)}>Skip intro →</button></>}
    {!intro&&!display&&!reading&&<div className="power-tools">
-     <details><summary>Powers</summary><div>
-     {powers.map((name,i)=> <button key={name} style={zoned?undefined:{'--angle':i*40+'deg'} as React.CSSProperties} onClick={e=>{
+     <details name={art?'creative-tools':undefined}><summary>Powers</summary><div>
+     {powers.map((name,i)=> <button key={name} style={engineering?undefined:{'--angle':i*40+'deg'} as React.CSSProperties} onClick={e=>{
        const panel=e.currentTarget.closest('details')!
        const result=controls.current?.power?.(name)??'Loading'
        announce(result)
@@ -260,25 +299,26 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
      <small>Focus the grid for keys 1–9. Repeat to release. Escape stops movement.</small>
      </div></details><output>{feedback}</output>
    </div>}
+   {art&&!display&&!intro&&!reading&&<><Atlas trip={trip} enter={center} onZone={select}/><Instruments trip={trip} reduced={reduced} trace={()=>controls.current?.gesture('Trace')}/></>}
    {!zoned&&<Atlas trip={trip} enter={i=>travel(i?'syntax':'stroke')}/>}
    {intro&&engineering&&<div aria-hidden="true" className="compiling">{['</>','01','{}','10','[]','=>','11'].map((token,i)=><i key={token} style={{'--i':i} as React.CSSProperties}>{token}</i>)}</div>}
    {zoned?<><div className="studio-heading" aria-live="polite">
-    <h1>{active<0?title:studios[active].name}<span aria-hidden="true">{engineering?'_':'.'}</span></h1>
-    {active<0?<p className="core-name">{core}{sampleMode==='demo'&&' · Demo'}</p>:<p>{engineering&&(vision||finished[active])?systems[active].flow:studios[active].text}</p>}
+    <h1>{active<0?title:art?trip.map.names[active]:studios[active].name}<span aria-hidden="true">{engineering?'_':'.'}</span></h1>
+    {active<0?<p className="core-name">{art?'Where imagination becomes form.':core}{sampleMode==='demo'&&' · Demo'}</p>:<p>{engineering&&(vision||finished[active])?systems[active].flow:studios[active].text}</p>}
    </div>
    {active>=0&&<div className="studio-tools">
      <button onClick={center}>← Core</button>
      <button aria-pressed={finished[active]} onClick={touch}>{engineering?(finished[active]?'Disconnect':'Engineer’s Command'):finished[active]?'Undo touch':'Creator’s Touch'}</button>
      {experimental&&<button onClick={openLab}>Experiment</button>}
-     {sampleMode==='demo'&&work.some(p=>p.worlds.length>1)?work.map((p,i)=>
+     {(art||sampleMode==='demo')&&work.some(p=>p.worlds.length>1)?work.map((p,i)=>
        <button key={p.id} onClick={()=>openProjects(i)}>{p.title}{p.worlds.length>1?' · Fusion':''} (Demo)</button>
-     ):work.length>0&&<button onClick={()=>openProjects()}>{sampleMode==='demo'?'Demo':sampleMode?'Sample project':'Projects'} ({work.length})</button>}
+     ):work.length>0&&<button onClick={()=>openProjects()}>{work[0]?.permission==='demo'?'Demo':sampleMode?'Sample project':'Projects'} ({work.length})</button>}
      {active===(engineering?1:2)&&<button onClick={()=>exhibition.current?.showModal()}>View sample ↗</button>}
    </div>}
    {active>=0&&!work.length&&<p className="empty-zone">No published projects in {studios[active].name} yet.</p>}
    {display?.lab&&<ExhibitionFrame label="Interactive experiment" closing={display.closing} reduced={reduced} close={closeProjects}>
      <header><small>{title} / Lab</small><nav>{visionButton}<button onClick={closeProjects}>Close ×</button></nav></header>
-     <Experiment spatial technical={engineering} gesture={name=>{
+     <Experiment studio={art?trip.studio:undefined} spatial technical={engineering} gesture={name=>{
        if(reduced||display.closing)return
        setDisplay({...display,step:display.step+1})
        setReading(false)
@@ -309,7 +349,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    </dialog></>:<div className="identity"><h1>{profile.name}</h1><p>{profile.title.split(' & ')[0]} <span>&amp;</span> {profile.title.split(' & ')[1]}</p></div>}
    <div className="location"><i/> {engineering?'System Core':zoned?'Design World':'Origin'}{sampleMode==='demo'&&' · Demo'}</div>
    <nav className="dock" aria-label={title+' controls'}>
-     <button onClick={()=>{controls.current?.cancel();worlds.current?.showModal()}}><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>{zoned?'Zones':'Atelier Index'}</button>
+     <button onClick={()=>{controls.current?.cancel();worlds.current?.showModal()}}><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>{art?'Creative Index':zoned?'Zones':'Atelier Index'}</button>
      <button disabled={state==='Loading'} aria-label="Return Z to center" title="Return to center" onClick={center}>
        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
          <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/>
@@ -321,11 +361,13 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
      <Link href="/lite">Quick Access <span>↗</span></Link>
    </nav>
    {zoned?<dialog className="world-menu" ref={worlds} aria-label="Choose a zone">
-    <h2>{core}</h2>
+    <h2>{art?'Creative Index':core}</h2>
+    {art&&<><label>Travel by <select onFocus={e=>e.currentTarget.value=trip.method} defaultValue={trip.method} onChange={e=>trip.method=e.target.value}><option>Fly</option><option>Walk</option><option>Guide</option><option>Quick Access</option></select></label> <Link href="/work?demo=1">Demo projects ↗</Link></>}
     {sampleMode==='demo'&&<Link className="textlink" href="/work?demo=1">Demonstration projects</Link>}
     <form method="dialog">
-     {studios.map((s,i)=><button key={s.name} disabled={state==='Loading'} onClick={()=>{select(-1);controls.current?.go(i)}} className="destination"><span>0{i+1}</span> {s.name} <span>→</span></button>)}
+     {studios.map((s,i)=><button key={s.name} disabled={state==='Loading'} onClick={()=>{if(art&&trip.method==="Quick Access"){const d=zoneProjects(portfolio("demo").projects,"stroke",i)[0];if(d){router.push("/work/"+d.slug);return}}select(-1);controls.current?.go(i)}} className="destination"><span>0{i+1}</span> {art?trip.map.names[i]:s.name} <span>→</span></button>)}
      <button onClick={()=>{worlds.current?.close();exhibition.current?.showModal()}} type="button">Sample exhibition ↗</button>
+     {art&&<><button type="button" onClick={()=>{worlds.current?.close();document.querySelector<HTMLButtonElement>('.imaginarium .atlas-access')?.click()}}>Creative Atlas</button><Link href="/lite">Quick Access ↗</Link><button onClick={()=>trip.go(7)}>First Stroke</button>{!reduced&&<button onClick={()=>location.assign(location.pathname+'?intro=full'+(sampleMode==='demo'?'&demo=1':''))}>Replay Creative Genesis</button>}</>}
      <button onClick={center}>Return to core</button>
      <button onClick={()=>travel('origin')}>← Origin</button>
      <button onClick={()=>travel(engineering?'stroke':'syntax')}>{engineering?'STROKE':'SYNTAX'} →</button>
