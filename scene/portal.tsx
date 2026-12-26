@@ -1,3 +1,4 @@
+import {ground} from './geography'
 import type {Universe} from './living'
 import {PathGuide,useOwnedGeometry} from './vision'
 import {useMemo,useRef} from 'react'
@@ -42,9 +43,11 @@ export function Portal({universe,vision,at,scale,code,motion,reduced}:{universe:
   const geometry=useMemo(()=>contours(code),[code])
   const sculpture=useRef<T.Group>(null),pulse=useRef<T.Mesh>(null)
   const path=useMemo(()=>{
-    const curve=new T.CubicBezierCurve3(new T.Vector3(0,.012,0),new T.Vector3(at.x*.58,.012,.95),
-      new T.Vector3(at.x*.52,.012,at.y),new T.Vector3(at.x,.012,at.y))
-    return {curve,tube:new T.TubeGeometry(curve,64,.009,5)}
+    const road=new T.CatmullRomCurve3(Array.from({length:33},(_,i)=>{
+      const u=i/32
+      return new T.Vector3(at.x+(code?0:2*Math.sin(u*Math.PI)),ground(at.x,at.y)+.05,at.y-20*u)
+    }))
+    return {curve:road,tube:new T.TubeGeometry(road,64,.035,5)}
   },[at])
   useOwnedGeometry(geometry)
   useOwnedGeometry(path.tube)
@@ -58,21 +61,21 @@ export function Portal({universe,vision,at,scale,code,motion,reduced}:{universe:
     group.rotation.y=(code?-.47:.25)+wave*.14
     group.position.y=1.32+.045*Math.sin(t*1.6)
     const near=motion.position.distanceTo(at)/scale
-    group.scale.setScalar(T.MathUtils.smoothstep(near,.42,1.06)*(.98+.06*Math.sin(t*.91)*Number(!reduced)+.1*(1-T.MathUtils.smoothstep(near,1,3))))
+    group.scale.setScalar((.98+.06*Math.sin(t*.91)*Number(!reduced)+.1*(1-T.MathUtils.smoothstep(near,1,3))))
   })
   const color=code?'#087e99':'#6548f5'
   return <>
     {vision&&<PathGuide curve={path.curve} color={color}/>}
     <mesh name={code?"road1":"road0"} geometry={path.tube}><meshBasicMaterial color={color}/></mesh>
     <mesh name={code?"pulse1":"pulse0"} ref={pulse}><sphereGeometry args={[.048,12,8]}/><meshBasicMaterial color={color}/></mesh>
-    <group name={code?"portal1":"portal0"} position={[at.x,0,at.y]} scale={scale}>
+    <group name={code?"portal1":"portal0"} position={[at.x,ground(at.x,at.y),at.y]} scale={scale}>
       <mesh rotation-x={-Math.PI/2} position-y={.006}>
         <ringGeometry args={[.88,.895,80]}/><meshBasicMaterial color={color}/>
       </mesh>
       <mesh rotation-x={-Math.PI/2} position-y={.004}>
         <circleGeometry args={[.88,64]}/><meshBasicMaterial color={color} transparent opacity={.055}/>
       </mesh>
-      <group rotation={[ -.31,code?-.47:.25,0 ]} ref={sculpture}>
+      <group rotation={[ -.31,code?-.47:.25,0 ]} ref={sculpture} position-z={-1.65}>
         <lineSegments geometry={geometry}>
           <lineBasicMaterial vertexColors transparent opacity={.86}/>
         </lineSegments>

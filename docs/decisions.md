@@ -64,3 +64,11 @@ D25 · Owner approved Phase 09.1 and authorized Living Universe. Binary transfor
 - D32 · Cursor Genesis uses six procedural world-space tools in the existing frame loop. Keep the first-visit opening skippable and bypass construction for reduced motion.
 - D33 · Share six instrument slots between spatial geometry and HTML construction. Keep the original document interactive and bypass the layer in reduced motion and lightweight mode.
 - D34 · Pace construction at 55% speed after Z awakens. Give active construction priority over decorative pointer inspection and limit simultaneous followers to three.
+- D35 · Origin uses a shared fixed navigation graph, continuous elevation, explicit portal entry and a bounded procedural backdrop. Credentials stays unavailable pending approval.
+- D36 · Supersede continuous Origin terrain with eleven separate walkable islands. Six cursors assist direct flight. Reduced motion uses immediate arrival.
+- D37 · Origin links the eleven islands with walking routes and six-cursor travel. Atlas offers walking, flight and direct access. Camera distance controls spatial zoom.
+- D38 · Living Animator. Twelve permanent cursors and eight pooled children, nine optional powers and a paired Origin portal view. Preserve the construction clock.
+- D39 · POINT ZERO: GENESIS uses an indeterminate loader and a 9.5-second creation sequence before the existing Origin construction clock. Replay via /?intro=full.
+- D40 · WORLD FORGE follows the approved 9.5-second birth with 15.5 seconds of skippable creation. Use the existing rig, swarm, geography and bridge graph.
+- D41 · Living Reality uses the existing Origin swarm, reversible wireframe targets and an opt-in Atlas guide along the existing bridge graph. The guide leaves steering to the visitor.
+- D42 · Origin presentations require explicit activation. Reuse the Genesis pens and existing profile, demo art and process records. Keep the original Atlas and independent HTML routes. No CV release.

@@ -5,20 +5,21 @@ import {useSettings} from './settings'
 
 // Each slot has exactly one visible owner, either the scene or the interface.
 export const pace=.55
+export const genesisDuration=9.5,forgeDuration=15.5
 export function buildTime(start:number|null,zoned:boolean){
   if(start===null)return 9
   const elapsed=Math.max(0,(performance.now()-start)/1000)
-  const birth=zoned?0:3
-  return Math.min(elapsed,birth)+Math.max(0,elapsed-birth)*pace
+  if(zoned)return elapsed*pace
+  return elapsed<genesisDuration?elapsed*3/genesisDuration:3+(elapsed-genesisDuration)*4.5/forgeDuration
 }
 export const visitor={x:0,y:0,moved:-Infinity,changed:-Infinity,click:-Infinity,target:null as Element|null,serial:0}
-export const instruments=Array.from({length:6},(_,id)=>({id,x:0,y:0,busy:false,working:false}))
+export const instruments=Array.from({length:12},(_,id)=>({id,x:0,y:0,busy:false,working:false}))
 export const bridge={frame:undefined as undefined|((start:boolean,free:number)=>void),scene:false,wake:undefined as undefined|(()=>void)}
 const clamp=(x:number)=>Math.max(0,Math.min(1,x))
 const smooth=(x:number)=>clamp(x)**2*(3-2*clamp(x))
 const completed=new WeakMap<Element,string>()
 const selector='h1,h2,h3,h4,p,li,dt,dd,summary,button,a,label,small,output,pre,code,blockquote,figcaption,th,td,.location,.hint,.eyebrow,.notice,[role="status"],.palette,.flow,.unfold-copy,.lab-view,.lab-controls,figure,article,img,video,svg,span,strong,dialog[open],input,select,textarea'
-const exclude='.bypass,.skip,.source-art,.origin-pending,[hidden],dialog:not([open]),.compiling,svg *,[data-ink-layer]'
+const exclude='.zero-loader,.bypass,.skip,.source-art,.origin-pending,[hidden],dialog:not([open]),.compiling,svg *,[data-ink-layer]'
 type Point={x:number,y:number}
 type Task={el:HTMLElement,finish:()=>void,paint:(ctx:CanvasRenderingContext2D,u:number)=>Point,duration:number}
 function prepare(el:HTMLElement,panel=false,inspect=false):Task{
@@ -176,6 +177,7 @@ function install(){
   function scan(){
     dirty=false
     const dialog=document.querySelector('dialog[open]')
+    if(dialog?.matches('.presenter')){clear();return}
     if(dialog&&!layer.matches(':popover-open')){
       layer.popover='manual';layer.showPopover()
     }else if(!dialog&&layer.popover){layer.hidePopover();layer.removeAttribute('popover')}
@@ -201,6 +203,7 @@ function install(){
       if(el.matches('span,strong,code')&&el.parentElement?.closest('span,strong,code'))continue
       if(el.parentElement?.closest('dialog:not([open])'))continue
       known.set(el,key)
+      if(el.matches('.opening .world-title'))continue
       if(el.matches(':focus-visible')||performance.now()<skipUntil&&!dialog)continue
       if(panel){queue.push(prepare(el,true));continue}
       if(el.parentElement&&pending.has(el.parentElement))continue
@@ -230,7 +233,7 @@ function install(){
     const el=visitor.target
     const clicked=last-visitor.click<380
     const tracking=!bridge.scene&&last-visitor.moved<1250
-    const pending=el instanceof HTMLElement&&!el.matches(".gate,canvas")&&el.isConnected&&handled!==visitor.serial&&last-visitor.moved<2200
+    const pending=el instanceof HTMLElement&&!el.closest(".presenter")&&!el.matches(".gate,canvas")&&el.isConnected&&handled!==visitor.serial&&last-visitor.moved<2200
     if(free&&pending&&!queue.length&&(clicked||last-visitor.changed>330&&last-visitor.moved>120&&last>cooldown)){
       const id=el.matches('button,input,select')?1:el.querySelector('svg')?0:el.matches('img,figure,article,video')?5:2
       const available=(s:typeof slots[number])=>!s.task&&!s.tool.working
@@ -265,7 +268,7 @@ function install(){
       if(s.hover&&(queue.length||tool.working||!free||!s.task?.el.isConnected)){
         s.task=null;s.hover=false;tool.busy=false
       }
-      if(!s.task&&tool.id<free){
+      if(!s.task&&tool.id<free&&(!bridge.scene||!tool.working)){
         const task=queue.shift()
         if(task){
           s.hover=false;s.task=task;s.at=last+tool.id*48+(task.el.parentElement?.closest('dialog:not(.unfold),.unfold-copy,figure,article')?285:0)

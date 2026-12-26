@@ -1,6 +1,11 @@
+import {call,divide,impact,release} from './awakening'
+import {field} from './field'
 import {inspection} from './inspection'
 import {assembly} from './assembly'
-import {instruments,bridge,buildTime,pace,visitor} from '../foundation/construction'
+import {Swarm} from './powers'
+import {pulseRadius,recall,strike,launch,landing,type forge} from './forge'
+import {sites,spans} from './geography'
+import {genesisDuration,instruments,bridge,buildTime,pace,visitor} from '../foundation/construction'
 import * as T from 'three'
 import {useEffect,useState,type RefObject} from 'react'
 import {useFrame,useThree} from '@react-three/fiber'
@@ -13,7 +18,8 @@ const clamp01=(v:number)=>Math.max(0,Math.min(1,v))
 const {sin,cos,PI}=Math, tau=2*PI
 const {smoothstep:ease,lerp}=T.MathUtils
 const V=T.Vector3
-type Props=Pick<SceneProps,'opening'|'zone'|'display'|'options'> & {
+type Props=Pick<SceneProps,'expedition'|'opening'|'zone'|'display'|'options'> & {
+  director:ReturnType<typeof forge>
   pointing:{pointing:number},motion:Motion,rig:Rig,points:T.Vector2[],scale:number,progress:RefObject<number>,
   platform:RefObject<T.Group|null>,labels:(HTMLButtonElement|null)[]
 }
@@ -57,6 +63,10 @@ function batch(fill=false){
 // Only numeric pose data crosses a client route change. GPU objects stay scene-owned.
 let handoff:{time:number,angle:number,form:number,offsets:T.Vector3[]}|undefined
 function create(){
+  const axis=new V(0,0,1)
+  const nearby=field()
+  const swarm=new Swarm()
+  const extra=Array.from({length:8},()=>({working:false,busy:false,x:0,y:0}))
   const build=assembly(),inspect=inspection()
   const projected=new V(),face=new V()
   const followers=new Map<number,number>()
@@ -70,54 +80,211 @@ function create(){
   const caption=new T.Mesh(new T.PlaneGeometry(1,.125),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}))
   root.add(lines.obj,fill.obj,dot,caption)
   const baseEnd=new V(),prev=new V(),p=new V(),q=new V(),base=new V(),tip=new V(),orbit=new V(),a=new V(),b=new V()
-  const tools=instruments.map(({id})=>({id,pos:new V(),last:new V(),launch:new V(),ink:new T.Color(),angle:0,phase:'orbit',blend:0,work:0,ready:false}))
+  const tools=Array.from({length:20},(_,id)=>({id})).map(({id})=>({id,pos:new V(),last:new V(),launch:new V(),ink:new T.Color(),angle:0,phase:'orbit',blend:0,work:0,ready:false}))
   let assembling=false,entry=false
   let started=false,form=0
   const center=new V()
   let lastText='',clock=0,angle=0,command='',since=0,scroll=0,nav:T.Vector2|null=null,travel=0
   let target=-1,vision=false,visionAt=-10,constructed=false
   function line(x:T.Vector3,y:T.Vector3,c=graphite){lines.put(x,c);lines.put(y,c)}
-  function birth(r:Rig,t:number){
-    dot.visible=t<2.2
-    if(!dot.visible)return
-    dot.scale.setScalar(1+.15*sin(12*t))
-    r.root.updateWorldMatrix(true,true)
-    const f=ease(t,.5,1.2)
-    const curve=(u:number)=>p.set(-1.05*(1-u)+.33*sin(tau*u),1.57+.24*sin(PI*u)+u*(r.head.position.y-radius-1.57),.5*sin(PI*u))
-    prev.copy(curve(0))
-    for(let i=1;i<=36;i++){
-      curve(i*f/36)
-      if(t<1.2||i/36>ease(t,1.2,1.55))line(prev,p)
-      prev.copy(p)
+  const matter=new T.Color(0x087e99)
+  const echo=Array.from({length:3},()=>({time:-1,points:Array.from({length:10},()=>new V())}))
+  let lastEcho=-1
+  function energy(r:Rig,t:number){
+    const y=r.root.position.y
+    const wave=(start:number,duration:number,h:number,size:number,tilt:number)=>{
+      const u=(t-start)/duration
+      if(u<0||u>=1)return
+      const radius=.13+size*(1-(1-u)**3)
+      for(let j=0;j<64;j++){
+        if(j%8>=8*(1-u*u))continue
+        const k=j*tau/64,end=k+tau/64
+        a.set(radius*cos(k),h+tilt*radius*sin(k),radius*sin(k))
+        b.set(radius*cos(end),h+tilt*radius*sin(end),radius*sin(end))
+        line(a,b,j%16<8?violet:matter)
+        if(j%4===0){
+          b.copy(a);b.y-=h>.1?h:0;b.multiplyScalar(1+.51*(1-u));b.y+=h>.1?h:0
+          if(!tilt)b.y+=.34*(1-u)*(1+sin(j))
+          line(a,b,graphite)
+        }
+      }
     }
-    dot.position.copy(prev)
-    if(t<1.2)return
-    function circle(x:number,y:number,z:number,size:number,u:number){
-      for(let j=0;j<=48;j++){
-        const k=tau*j*u/48
+    wave(1.49,.44,1.57,1.84,.48)
+    wave(release,.62,2.84,3.38,.28)
+    wave(release+.06,.44,2.9,2.57,-.48)
+    if(t>5.98&&t<7.36){
+      const size=.56+.32*(1-ease(t,6.28,impact))
+      const width=ease(t,5.98,6.21)*(1-ease(t,6.96,7.36))
+      for(let j=0;j<36;j++){
+        const k=tau*j/36
+        a.set(size*cos(k),.014,size*sin(k))
+        b.set(size*cos(k+width*.14),.014,size*sin(k+width*.14));line(a,b,graphite)
+      }
+    }
+    wave(impact,.62,.04,3.42,0)
+    wave(impact+.09,.53,.06,2.32,0)
+    wave(divide,.48,1.62,2.63,.43)
+    if(t>1.51&&t<7.2){
+      const scale=ease(t,1.51,2.06)*(1-ease(t,6.85,7.2))
+      const rad=(.34+1.02*ease(t,1.5,2.4)-.94*ease(t,5.23,release)+2.24*ease(t,release,6.37))
+      for(let j=0;j<14;j++){
+        const k=j*tau/14+t*1.48+.32*sin(t*3+j)
+        const h=y+1.35+(.78+.69*ease(t,release,6.32))*sin(k*3+t)
+        const c=j%2?matter:violet
+        a.set(rad*cos(k),h,rad*sin(k))
+        b.copy(a);b.y+=scale*.094;line(a,b,c)
+        if(j%3===0){
+          p.copy(a);q.copy(b);p.x+=scale*.055;q.x+=scale*.055
+          line(p,q,c);line(a,p,c);line(b,q,c)
+        }else if(j%3===1){
+          p.copy(a);q.copy(b);p.x-=.05*scale;q.x+=.05*scale;p.y+=.047*scale;q.y-=.047*scale;line(p,q,c)
+        }
+        if(t<4||t>5.25){
+          const length=scale*(.21+.48*ease(t,5.4,release))*(1-ease(t,6.52,7.19))
+          for(let n=1;n<=6;n++){
+            const angle=k-length*n/6
+            b.set(rad*cos(angle),h-n*.032*scale,rad*sin(angle))
+            line(a,b,c);a.copy(b)
+          }
+        }
+      }
+    }
+    if(t>6.24&&t<6.72){
+      const f=ease(t,6.24,6.52)*(1-ease(t,impact,6.72))
+      for(let j=0;j<18;j++){
+        const k=j*tau/18
+        a.set(1.07*cos(k),y+.5+.57*(j%4),.78*sin(k))
+        b.copy(a);b.y+=f*(.69+.29*(j%5));line(a,b,j%3?graphite:matter)
+      }
+    }
+    if(t>5.75&&t<8.84){
+      r.root.updateWorldMatrix(true,false)
+      for(const frame of echo){
+        const lag=t-frame.time
+        if(lag<=0||lag>.15)continue
+        for(let j=0;j<10;j+=5){
+          for(let n=0;n<4;n++)line(frame.points[j+n],frame.points[j+n+1],j?violet:matter)
+        }
+      }
+      if(t-lastEcho>.046&&(t<6.11||t>6.33&&t<6.68||t>call&&t<7.76||t>divide&&t<8.49)){
+        const frame=echo.shift()!;echo.push(frame)
+        frame.time=lastEcho=t
+        r.limbs.forEach((l,j)=>[l.hand,l.elbow,l.shoulder,r.pelvis,l.knee].forEach((v,n)=>frame.points[j*5+n].copy(v).applyMatrix4(r.root.matrixWorld)))
+      }
+    }
+  }
+  function birth(r:Rig,t:number,compactBirth:boolean){
+    dot.visible=t<5
+    if(t>=5)return
+    dot.scale.setScalar((1+.13*sin(12*t))*(1-ease(t,3.92,4.16)*.65))
+    r.root.updateWorldMatrix(true,true)
+    if(t<1.66){
+      const u=ease(t,.16,1.56),spread=ease(t,.15,.82)*(1-ease(t,1.04,1.49))*(compactBirth?1.16:1.72)
+      dot.position.set(0,1.57,0)
+      // Trace the first cubic from the point before the two streams separate.
+      const first=ease(t,.14,.62),tail=ease(t,.63,1.47)
+      prev.copy(dot.position)
+      for(let j=1;j<=32;j++){
+        const f=j*first/32,v=1-f
+        p.set((3*v*v*f*.56-3*v*f*f*.61+f*f*f*.38)*spread,
+          1.57+(.82*3*v*v*f-.92*3*v*f*f)*spread,.23*spread*f)
+        if(f>tail)line(prev,p)
+        prev.copy(p)
+      }
+      for(const side of [-1,1]){
+        const color=side<0?violet:matter
+        const steps=side<0?48:9
+        for(let j=0;j<=steps;j++){
+          const s=j/steps,k=tau*(t*t*.94+s*(.34+.38*u))
+          const x=side*spread*s*cos(k),y=1.57+side*spread*s*.68*sin(k*1.4),z=spread*s*sin(k)
+          p.set(x,y,z)
+          if(j){line(prev,p,color);if(j>steps*.6){a.copy(prev);b.copy(p);a.y+=.06*spread;b.y+=.06*spread;line(a,b,color)}}
+          prev.copy(p)
+          if(!j||j%(side<0?12:2))continue
+          const d=.055*spread
+          a.copy(p);a.x-=d;b.copy(p);b.x+=d;line(a,b,color)
+          if(side<0){
+            q.copy(a);a.y+=d;line(q,a,color)
+            q.copy(b);b.y+=d;line(q,b,color);line(a,b,color)
+          }else{
+            if(j===6){
+              a.copy(p);a.y+=d*2;b.copy(a);b.x-=d;b.y-=d;line(a,b,color);line(b,p,color)
+              a.x+=d;b.x+=3*d;q.copy(p);q.x+=d;line(a,b,color);line(b,q,color)
+              continue
+            }
+            a.copy(p);a.y+=d*.5;a.x+=d
+            b.copy(a);b.y+=2*d;line(a,b,color)
+            if(j%4){
+              q.copy(a);a.x+=d;line(q,a,color)
+              q.copy(b);b.x+=d;line(q,b,color);line(a,b,color)
+            }else{
+              q.copy(b);q.x-=.48*d;q.y-=.48*d;line(q,b,color)
+            }
+          }
+        }
+      }
+    }
+    if(t<1.5)return
+    function circle(x:number,y:number,z:number,size:number,u:number,color=graphite){
+      for(let j=0;j<=64;j++){
+        const k=tau*j*u/64
         p.set(x+size*sin(k),y-size*cos(k),z).applyMatrix4(r.head.matrixWorld)
-        if(j)line(prev,p)
+        if(j)line(prev,p,color)
         prev.copy(p)
       }
       if(u>0)dot.position.copy(p)
     }
-    circle(0,0,0,radius+.016,ease(t,1.2,1.46))
-    function limb(x:T.Vector3,y:T.Vector3,start:number,d=.105){
-      if(t<start)return
-      a.copy(x).applyMatrix4(r.root.matrixWorld)
-      b.lerpVectors(x,y,ease(t,start,start+d)).applyMatrix4(r.root.matrixWorld)
-      line(a,b);dot.position.copy(b)
-    }
-    limb(r.neck,r.pelvis,1.46,.17)
-    for(const l of r.limbs){
-      limb(r.limbs[0].shoulder,r.limbs[1].shoulder,1.57,.04);limb(l.shoulder,l.elbow,1.58);limb(l.elbow,l.hand,1.685)
-      limb(r.pelvis,l.knee,1.77);limb(l.knee,l.foot,1.875)
-    }
-    if(t>=1.98){
-      for(const side of [-1,1])circle(side*.149,-.012,.351,frameRadius,ease(t,1.98,2.18))
-      line(a.set(-.03,0,.351).applyMatrix4(r.head.matrixWorld),b.set(.03,0,.351).applyMatrix4(r.head.matrixWorld))
+    if(t<4){
+      const f=ease(t,1.5,1.83)
+      a.set(0,1.57+r.root.position.y,0);b.copy(r.neck).applyMatrix4(r.root.matrixWorld).lerp(a,1-f)
+      line(a,b,violet);dot.position.copy(b)
+      if(t<1.83)return
+      if(t<2.65){
+        const span=.45*ease(t,1.83,2.1)*(1-ease(t,2.33,2.65))
+        for(const axis of ['x','y'] as const){
+          a.copy(r.head.position).applyMatrix4(r.root.matrixWorld);b.copy(a);a[axis]-=span;b[axis]+=span
+          line(a,b,matter)
+        }
+      }
+      circle(0,0,0,radius+.016,ease(t,1.83,2.37))
+      function limb(x:T.Vector3,y:T.Vector3,start:number,d:number){
+        if(t<start)return
+        const u=ease(t,start,start+d)
+        a.copy(x).applyMatrix4(r.root.matrixWorld)
+        b.lerpVectors(x,y,u).applyMatrix4(r.root.matrixWorld)
+        line(a,b,u<1?violet:graphite);dot.position.copy(b)
+        if(u<1){
+          p.copy(y).applyMatrix4(r.root.matrixWorld)
+          q.copy(p);q.x+=.66*(1-u)*Math.sign(y.x);q.y+=.47*(1-u)
+          line(p,q,matter);line(p,b,matter)
+        }
+        const size=.035*(1-ease(t,3.8,4))
+        p.copy(b);p.x-=size;q.copy(b);q.x+=size;line(p,q,matter)
+        p.copy(b);p.y-=size;q.copy(b);q.y+=size;line(p,q,matter)
+      }
+      limb(r.neck,r.pelvis,2.33,.36)
+      limb(r.limbs[0].shoulder,r.limbs[1].shoulder,2.67,.14)
+      for(const l of r.limbs){
+        const lag=l.side<0?.14:0
+        limb(l.shoulder,l.elbow,2.73+lag,.19);limb(l.elbow,l.hand,2.92+lag,.24)
+        limb(r.pelvis,l.knee,3.18-lag,.31);limb(l.knee,l.foot,3.49-lag,.33)
+      }
+    }else{
+      for(const side of [-1,1]){
+        const start=side<0?4:4.31
+        if(t>=start)circle(side*.149,-.012,.351,frameRadius,ease(t,start,start+.31))
+      }
+      if(t>=4.62){
+        a.set(-.03,0,.351);b.set(lerp(-.03,.03,ease(t,4.62,4.75)),0,.351)
+        line(a.applyMatrix4(r.head.matrixWorld),b.applyMatrix4(r.head.matrixWorld));dot.position.copy(b)
+        if(t>=4.75)for(const side of [-1,1]){
+          a.set(side*.27,-.012,.351);b.set(side*.33,-.009,.04).lerp(a,1-ease(t,4.75,5))
+          line(a.applyMatrix4(r.head.matrixWorld),b.applyMatrix4(r.head.matrixWorld));dot.position.copy(b)
+        }
+      }
     }
   }
+
   // Draw an open polyline through the exact fractional endpoint.
   function path(coords:number[],u:number,parent:T.Object3D|null,c:T.Color){
     const count=coords.length/3-1
@@ -187,9 +354,10 @@ function create(){
     const elapsed=still?9:buildTime(opening,!!zone)
     const t=zone?9:elapsed
     if(opening!==null)entry=true
-    const drawing=t<6.45||zone&&(!entry&&clock<.25||elapsed<1.86)
+    const ft=props.expedition?.forgeTime??-1,forging=ft>=0
+    const drawing=forging?ft<13.54:t<6.45||zone&&(!entry&&clock<.25||elapsed<1.86)
     const unfoldingScene=display&&!display.lab&&props.progress.current<.98
-    bridge.frame?.(opening!==null,still?0:o.paused&&!display?6:drawing||unfoldingScene||!started?0:6)
+    bridge.frame?.(opening!==null,still||props.expedition?.airborne||m.power.active?0:o.paused&&!display?12:drawing||unfoldingScene||!started?0:12)
     const main=night?cyan:zone?violet:graphite
     const h=Math.min(dt,.08)
     if(!started){
@@ -210,9 +378,11 @@ function create(){
     clock+=h
     angle+=still?0:h*(m.idle>8?.062:.29)*(1-.72*m.seated)
     caption.visible=false
-    birth(rig,t)
+    const creation=t*genesisDuration/3
+    birth(rig,creation,compact)
+    if(t<3)energy(rig,creation)
     const uniforms=(floor.getObjectByName('paper') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>).material.uniforms
-    uniforms.build.value=3*ease(t,3.24,4.41)+98*ease(t,4.41,4.58)
+    uniforms.build.value=forging?pulseRadius(ft):3*ease(t,3.24,4.41)+98*ease(t,4.41,4.58)
     if(m.destination!==nav){nav=m.destination;travel=0}
     travel=still?1:Math.min(1,travel+h*1.65)
     uniforms.trace.value=ease(travel,.29,.96)
@@ -242,7 +412,7 @@ function create(){
     const exhibition=view&&display
     const title=exhibition?copy?.querySelector('h2')?.textContent??'':''
     if(view)view.updateWorldMatrix(true,true)
-    if(!zone&&(t<6.6||!constructed)||zone&&elapsed<2.15)floor.updateWorldMatrix(true,true)
+    if(!zone&&(forging||t<6.6||!constructed)||zone&&elapsed<2.15)floor.updateWorldMatrix(true,true)
     if(zone){
       if(elapsed>=2.15||display){
         if(assembling){
@@ -292,7 +462,7 @@ function create(){
       }
     }
     const recent=performance.now()-visitor.moved
-    const interactive=!still&&opening===null&&!o.paused&&!display&&!nav&&!m.speed&&(!m.action||m.action==='Point')
+    const interactive=!props.expedition?.show.active&&!props.expedition?.explore.selected&&!m.power.active&&!props.expedition?.airborne&&!still&&opening===null&&!o.paused&&!display&&!nav&&!m.speed&&(!m.action||m.action==='Point')
     inspect.update(floor,camera,labels,!!zone,interactive&&visionAge>=1.76)
     const attention=interactive?1-ease(recent,430,1520):0
     if(!attention)followers.clear()
@@ -300,14 +470,140 @@ function create(){
       const distance=(i:number)=>Math.hypot(instruments[i].x-visitor.x,instruments[i].y-visitor.y)
       for(const {id} of [...instruments].sort((a,b)=>distance(a.id)-distance(b.id))){
         if(!instruments[id].busy&&!instruments[id].working)followers.set(id,followers.size)
-        if(followers.size>=3)break
+        if(followers.size>=4)break
       }
     }
     rig.head.getWorldPosition(face).project(camera)
     const fx=(face.x+1)*innerWidth/2,fy=(1-face.y)*innerHeight/2
+    const trip=props.expedition,power=m.power,ability=power.active
+    const support=!!ability||!!trip?.airborne
+    const construction=trip?.tips.filter(t=>t.weight>0)??[]
+    const show=trip?.show.active?trip.show:null
+    if(show)show.draw(line,rig)
+    const exploring=!show&&!!trip?.explore.enabled&&opening===null&&!o.paused
+    if(exploring)nearby.draw(trip,rig,m,line,cheap)
+    const demand=show?show.demand:forging?Number(drawing)*8:exploring&&trip.explore.selected&&trip.explore.time<1.34&&(trip.explore.action==='Unfold'||trip.explore.action==='Fragment')?4:creation<divide?0:drawing||instruments.filter(slot=>slot.busy).length>=5||construction.length||trip?.steps.length||trip?.boost||trip?.powerBoost||ability&&ability!=='Cursor Surf'||unfoldingScene?8:
+      trip?.path.length||vision&&visionAge<1.6?4:0
+    if(creation<divide)swarm.update(1,0,true)
+    else swarm.update(h,demand,still)
+    m.summon=!forging&&t>=3&&demand&&!still&&!support?sin(PI*swarm.children[0].split):0
+    root.userData.population=swarm.count
+    const homeY=rig.root.position.y
+    const ground=trip?.altitude??0
+    const here=trip?sites[trip.current]:null
+    const ox=here?.x??0,oz=here?.y??0
+    const fxColor=zone?main:graphite
+    const close=!display&&opening===null&&!trip?.airborne&&(!trip||trip.active>=0)&&Math.hypot(m.position.x-ox,m.position.y-oz)<9
+    // The suspended polygon and its attachment are decorative. Never alter the deck.
+    if(close&&!show){
+      const swing=ability==='Line Swing'
+      const fracture=ability==='Reality Break'&&!still?power.arc:0
+      const top=ground+6
+      if(trip&&swing){
+        for(const side of [-1,1]){
+          a.set(ox+side*3,ground,oz-2.4)
+          b.set(a.x,top,oz-2.4);line(a,b,main)
+          a.x=ox;a.y=top;line(a,b,main)
+        }
+      }
+      if(fracture){
+        const count=night?8:24
+        for(let j=0;j<count;j++){
+          const theta=j*tau/count
+          const x=ox+fracture*sin(j*17)*2.7
+          const y=ground+.06+fracture*(1.85+cos(j*11)*1.7)
+          const z=oz+fracture*(sin(j*9)*1.5-2.4)
+          a.set(x+2.65*cos(theta),y,z+2.65*sin(theta))
+          b.set(x+2.65*cos(theta+tau/count),y,z+2.65*sin(theta+tau/count))
+          line(a,b,fxColor)
+          if(fracture>.15){
+            b.copy(a);b.x+=.16;line(a,b,main)
+            b.y+=.23;line(a,b,main)
+          }
+        }
+      }
+    }
+    if(forging){
+      const {travel,trail}=props.director
+      const pos=rig.root.position
+      if(ft<strike){
+        base.copy(rig.limbs[1].hand).applyMatrix4(rig.root.matrixWorld)
+        const grab=ease(ft,.08,.51)
+        const length=1.52+ease(ft,.53,1.09)*1.54
+        for(const side of [-1,1]){
+          prev.copy(base)
+          for(let j=1;j<=36;j++){
+            const u=grab*j/36
+            p.set(base.x+side*length*u,lerp(base.y,1.61*(1-ease(ft,1.8,strike)),u)+sin(u*PI)*.32*sin(ft*9+u*4),base.z-u*u*1.32)
+            line(prev,p,graphite);prev.copy(p)
+          }
+        }
+      }
+      if(ft>strike&&ft<5.48||ft>landing){
+        const r=ft>landing?(ft-landing)*6:pulseRadius(ft)
+        for(let j=0;j<96;j++){
+          const k=j*tau/96
+          a.set(r*cos(k),.12,r*sin(k));b.set(r*cos(k+tau/96),.12,r*sin(k+tau/96))
+          line(a,b,graphite)
+          if(j%8===0)line(a,b.copy(a).multiplyScalar(1.17),matter)
+          if(j%24===0)line(a,b.set(0,.1,0),graphite)
+        }
+      }
+      if(ft>launch&&ft<10){
+        const n=Math.floor(travel(ft)*128)
+        for(let j=Math.floor(ease(ft,7,10)*128);j<n;j++)line(trail[j],trail[j+1],graphite)
+        if(n<128)line(trail[n],pos,graphite)
+      }
+    }
+    if(!still&&!display){
+      const pulse=ability==='Reality Pulse'
+      const shock=pulse?power.u:power.impact?1-power.impact:ability==='Power Leap'?Math.min(1,power.u*3):1
+      if(shock<1){
+        const count=cheap?18:42
+        for(let j=0;j<count;j++){
+          const r=(pulse?7:2)*shock+.21,theta=tau*j/count
+          a.set(m.position.x+r*cos(theta),ground+.06,m.position.y+r*sin(theta))
+          b.set(m.position.x+r*cos(theta+tau/count),ground+.06,m.position.y+r*sin(theta+tau/count))
+          line(a,b,main)
+          if(j%3===0){
+            b.copy(a);b.y+=(1-shock)*.48;line(a,b,main)
+            if(pulse&&j%2===0){
+              a.x+=.09;b.x+=.09;line(a,b,main)
+              p.copy(a);q.copy(b);p.x+=.12;q.x+=.12
+              line(a,p,main);line(b,q,main);line(p,q,main)
+            }
+          }
+        }
+      }
+      const velocity=Math.max(m.speed,trip?.velocity.length()??0)
+      if(ability==='Air Dash'||ability==='Cursor Dash'){
+        const trail=power.arc*1.25
+        base.set(-power.heading.x*trail,0,-power.heading.y*trail)
+        for(const limb of rig.limbs){
+          a.copy(limb.foot).applyMatrix4(rig.root.matrixWorld).add(base)
+          b.copy(limb.knee).applyMatrix4(rig.root.matrixWorld).add(base)
+          line(a,b,main)
+          a.copy(rig.pelvis).applyMatrix4(rig.root.matrixWorld).add(base);line(a,b,main)
+          b.copy(rig.neck).applyMatrix4(rig.root.matrixWorld).add(base);line(a,b,main)
+          a.copy(limb.elbow).applyMatrix4(rig.root.matrixWorld).add(base);line(a,b,main)
+        }
+      }
+      if(velocity>4.4){
+        const x=sin(m.yaw),z=cos(m.yaw)
+        for(let j=0;j<(cheap?3:7);j++){
+          const side=(j%2?1:-1)*(.45+.09*j)
+          a.set(m.position.x+side*z,homeY+.25+.23*j,m.position.y-side*x)
+          b.copy(a);b.x-=x*velocity*.13;b.z-=z*velocity*.13
+          if(zone&&!night)b.y+=.25*sin(clock*9+j)
+          line(a,b,main)
+        }
+      }
+    }
     for(const tool of tools){
+      const child=swarm.children[tool.id-12]
+      if(child&&!child.split){tool.ready=false;continue}
       const i=tool.id,side=i%2?1:-1
-      const phi=i*tau/6+angle+.08*sin(angle*2+i)
+      const phi=i*tau/12+angle+.08*sin(angle*2+i)
       const run=ease(m.speed,1,3.6)
       const radius=(compact?.84:1.03)+.08*sin(i*4+angle)+.11*run
       const x=radius*cos(phi),z=radius*sin(phi)*.97
@@ -319,11 +615,11 @@ function create(){
       orbit.y=Math.min(orbit.y,1.62+(orbit.z-m.position.y)*.46+m.height-.6*m.seated)
       if(compact){
         // Three different depths on each side leave a central corridor on narrow screens.
-        orbit.x=m.position.x+side*(.67+.105*cos(phi))-.10*run*m.direction.x
-        orbit.y=.72+.37*Math.floor(i/2)+.07*sin(phi)+m.height-.43*m.seated
+        orbit.x=m.position.x+side*(.67+.105*cos(phi)+.32*Number(i>=6))-.10*run*m.direction.x
+        orbit.y=.72+.31*Math.floor(i%12/2)+.07*sin(phi)+m.height-.43*m.seated
         orbit.z=m.position.y+.17*sin(phi)-.08*run*m.direction.y
       }
-      if(still)orbit.set(m.position.x+side*(.66+.1*(i%3)),.62+.37*Math.floor(i/2)-.34*m.seated,m.position.y+.06*(i%3))
+      if(still)orbit.set(m.position.x+side*(.66+.1*(i%3)),.62+.31*Math.floor(i%12/2)-.34*m.seated,m.position.y+.06*(i%3))
       const fusion=!!display?.fusion
       const tech=fusion?(i>=3):night
       const accent=(fusion?tech:form<0)?cyan:violet
@@ -334,49 +630,26 @@ function create(){
       if(fusion&&!night&&tech)tool.ink.set(0x087e99)
       let w=0,u=0
       tip.copy(orbit)
-      if(!zone&&(t<6.6||!constructed)){
-        const code=i>=3,j=i%3,key=Number(code)
-        const gate=floor.getObjectByName('portal'+key)!
+      if(!forging&&!zone&&i<2&&props.expedition?.path[0]!==i&&constructed){
+        const gate=floor.getObjectByName('portal'+i)!
+        const mesh=gate.children[2].children[0] as T.LineSegments
+        if(mesh.geometry.drawRange.count<mesh.geometry.attributes.position.count)mesh.geometry.setDrawRange(0,Infinity)
+      }
+      if(i<6&&!zone&&(!constructed||forging)){
+        const key=Number(i>=3),gate=floor.getObjectByName('portal'+key)!
         const road=floor.getObjectByName('road'+key) as T.Mesh<T.TubeGeometry>
-        const amount=ease(t,3.26,4.38)
-        const k=Math.floor(amount*64)
-        road.geometry.setDrawRange(0,k*30)
+        const amount=forging?ease(ft,8.42,9.48):Number(t>=3)
+        road.geometry.setDrawRange(0,Math.floor(amount*64)*30)
         floor.getObjectByName('pulse'+key)!.visible=amount===1
-        if(t>=4.5&&j===1){
-          const disk=gate.children[1]
-          disk.position.x=disk.position.z=0
-          disk.scale.setScalar(1)
-        }
-        const phase=ease(t,4.67,5.77)
-        portal(gate,j,phase)
-        if(t<4.5){
-          const end=baseEnd.copy(tip)
-          w=ease(t,3,3.26);u=amount
-          if(i===0||i===3)road.geometry.parameters.path.getPointAt(k/64,tip)
-          if(i===1)tip.set(-3*u*cos(PI*u),.024,3*u*sin(PI*u))
-          if(i===2){
-            base.set(0,2.95,0)
-            if(w>0)write('O R I G I N',u,1.74,false)
-          }
-          if(i===4||i===5){
-            const dest=points[i-4]
-            tip.set(dest.x*u,.025,dest.y*u)
-            tip.z+=(i===4?1:-1)*sin(PI*u)*.82
-            const landing=floor.getObjectByName("portal"+(i-4))!
-            const disk=landing.children[1] as T.Mesh
-            const lift=ease(t,3.35,4.38)
-            disk.position.x=(tip.x-dest.x)/scale
-            disk.position.z=(tip.z-dest.y)/scale
-            disk.scale.setScalar(lift)
-            if(u>0&&u<1)line(a.set(tip.x,.018,tip.z-.11),b.set(tip.x,.018,tip.z+.11),i===4?violet:cyan)
-          }
-          tip.lerp(end,ease(t,4.38,4.5))
-        }else{
-          w=1-ease(t,5.86,6.5);u=phase
-          tool.ink.lerp(code?cyan:violet,.7*w)
+        gate.children[1].scale.setScalar(amount)
+        const phase=forging?ease(ft,8.96,12.27):amount
+        if(i%3!==0||!forging)portal(gate,i%3,phase)
+        else{
+          const wire=gate.children[2].children[0] as T.LineSegments
+          wire.geometry.setDrawRange(0,Math.floor(phase*3)*wire.geometry.attributes.position.count/3)
         }
       }
-      if(!still&&t>=6.6){
+      if(!forging&&i<6&&!still&&t>=6.6){
         if(view&&exhibition){
           const k=display.closing?unfolding:ease(age,0,.2)
           w=k*(1-ease(age,1.08,1.62))
@@ -493,11 +766,31 @@ function create(){
           }
         }
       }
-      const probing=interactive&&(!w||pointing)?inspect.trace(i,tip,tool.ink,line):0
+      const assignment=props.expedition?.tips[i]
+      const flight=props.expedition
+      if(flight?.lift){
+        const a=i*tau/12+clock*.42
+        const radius=1.48+.16*sin(clock*2+i)+.012*flight.velocity.length()
+        orbit.lerp(base.set(m.position.x+radius*cos(a)-flight.velocity.x*.022,.48+.29*sin(2*a)-flight.velocity.y*.015,m.position.y+radius*sin(a)-flight.velocity.z*.022),flight.lift)
+        w=0
+      }
+      if(!zone)orbit.y+=rig.root.position.y-m.height
+      if(assignment?.weight&&t>=6.6&&!still&&(!flight?.airborne||i<2||i===3)){w=assignment.weight;tip.copy(assignment.point)}
+      if(flight&&i<2&&flight.path[0]===i&&!flight.seen.has(i)&&!still){
+        const remaining=flight.duration-flight.elapsed
+        if(remaining<3.5){
+          const group=floor.getObjectByName('portal'+i)!
+          group.updateWorldMatrix(true,true)
+          u=ease(3.5-remaining,.42,3)
+          portal(group,0,u)
+          w=ease(3.5-remaining,0,.42)*ease(remaining,0,.4)
+        }
+      }
+      const probing=i<6&&interactive&&(!w||pointing)?inspect.trace(i,tip,tool.ink,line):0
       if(probing)w=probing
-      const follow=!w&&followers.has(i)&&!instruments[i].busy?attention:0
+      const follow=i<12&&!w&&followers.has(i)&&!instruments[i].busy?attention:0
       if(follow){
-        const theta=(followers.get(i)??0)*tau/3+.28*sin(angle+i)
+        const theta=(followers.get(i)??0)*tau/4+.28*sin(angle+i)
         const radius=42+9*(i%3)
         let x=visitor.x+radius*cos(theta),y=visitor.y+radius*sin(theta)
         if(tech){x=Math.round(x/8)*8;y=Math.round(y/8)*8}
@@ -505,12 +798,128 @@ function create(){
         projected.set(x*2/innerWidth-1,1-y*2/innerHeight,depth).unproject(camera)
         orbit.lerp(projected,follow)
       }
-      const awaken=ease(t,2.2+i*.032,2.96)
+      const start=call+(i%12)*.014
+      const awaken=ease(creation,start,start+.22)
+      if(forging&&trip){
+        const center=rig.root.position
+        const angle=i*tau/20+ft*.64
+        const launchPad=ease(ft,.85,1.18)*(1-ease(ft,1.78,2.3))
+        const supportRadius=1.04+.26*(i%3)
+        orbit.set(supportRadius*cos(angle),lerp(.78+.36*(i%3),.04,launchPad),supportRadius*sin(angle)).add(center)
+        if(ft>3&&ft<14.42){
+          const flying=ease(ft,3,3.54)*(1-ease(ft,7.78,8.52))+ease(ft,12.8,13.3)*(1-ease(ft,14,14.42))
+          orbit.z+=(ft<9?1:-1)*flying*(1+i%4)
+          if(i<4&&flying>.1){
+            const length=2+7*Number(ability==='Air Dash')+1.5*(i%2)
+            line(orbit,a.copy(orbit).addScaledVector(axis,(ft<9?1:-1)*flying*length),main)
+          }
+        }
+        w=0
+        if(i>=4&&ft<8.5){
+          const task=trip.tips[i-2]
+          if(task?.weight){
+            tip.copy(task.point);w=task.weight
+          }else{
+            const id=i-4,span=spans[id],built=trip.bridge[id].built
+            if(span&&built>0&&built<64){
+              tip.copy(span.points[Math.floor(built)])
+              w=ease(built,0,3)*(1-ease(built,60,64))
+            }
+          }
+        }else if(i>=4&&ft<13.56){
+          const key=i%2,worker=Math.floor((i-4)/2)
+          const gate=floor.getObjectByName('portal'+key)!
+          const mesh=gate.children[2].children[0] as T.LineSegments
+          const attr=mesh.geometry.attributes.position
+          const phase=ease(ft,8.96,12.27)*3
+          const band=Math.min(2,Math.floor(phase)),stride=attr.count/24
+          const start=(band*8+worker)*stride
+          const progress=(phase-band)*stride/2
+          const color=key?matter:violet
+          tool.ink.lerp(color,ease(ft,8.5,9))
+          tip.fromBufferAttribute(attr,start).applyMatrix4(mesh.matrixWorld)
+          for(let j=0;j<progress&&phase<3;j++){
+            a.fromBufferAttribute(attr,start+j*2).applyMatrix4(mesh.matrixWorld)
+            b.fromBufferAttribute(attr,start+j*2+1).applyMatrix4(mesh.matrixWorld)
+            tip.lerpVectors(a,b,Math.min(1,progress-j))
+            line(a,tip,color)
+          }
+          if(phase===3)tip.fromBufferAttribute(attr,start+stride-1).applyMatrix4(mesh.matrixWorld)
+          w=ease(ft,8.5,8.96)*(1-ease(ft,recall,13.56))
+        }
+        if(w>0)orbit.lerp(tip,w)
+        tip.copy(orbit)
+      }else if(i>=6&&zone&&elapsed<2.15){
+        const j=i%points.length,route=floor.getObjectByName('route'+j)
+        if(route?.userData.curve){
+          route.userData.curve.getPoint(ease(elapsed,.32,1.62),tip)
+          tip.y+=.08*(1+Math.floor(i/points.length))
+          w=ease(elapsed,0,.3)*(1-ease(elapsed,1.7,2.15))
+        }
+      }else if(!show&&i>=12&&construction.length&&!support){
+        const task=construction[i%construction.length]
+        tip.copy(task.point);tip.y+=.12;tip.x+=side*.42
+        line(task.point,tip,tool.ink);w=task.weight
+      }else if(ability&&!trip?.steps.length){
+        const k=i*tau/20,burst=power.arc
+        const circle=ability==='Reality Pulse'||ability==='Power Leap'||ability==='Reality Break'
+        const r=ability==='Reality Pulse'?1+power.u*6:1.13+burst*.4
+        const x=power.heading.x,z=power.heading.y
+        const back=.72+(i%5)*.38
+        if(ability==='Reality Break'&&!still){
+          const j=i%(night?8:24)
+          orbit.set(ox+burst*sin(j*17)*2.7+2.65*cos(j*tau/(night?8:24)),ground+.06+burst*(1.85+cos(j*11)*1.7),oz+burst*(sin(j*9)*1.5-2.4)+2.65*sin(j*tau/(night?8:24)))
+        }else if(circle)orbit.set(m.position.x+r*cos(k),homeY+.16+(i%3)*.18,m.position.y+r*sin(k))
+        else if(ability!=='Cursor Surf')orbit.set(m.position.x-x*back+z*side*.65,homeY+.48+(i%4)*.38,m.position.y-z*back-x*side*.65)
+        w=0
+        if(i===6&&ability==='Line Swing'&&trip){
+          const anchor=sites[trip.current]
+          tip.set(anchor.x,trip.altitude+6,anchor.y-2.4);w=1
+          a.copy(rig.limbs[1].hand).applyMatrix4(rig.root.matrixWorld)
+          a.lerp(tip,1-ease(power.u,0,.1)*ease(1-power.u,0,.12))
+          line(a,tip,main)
+        }
+      }else if(!support&&i===6&&(m.action==='Reach'||m.seated>.1)){
+        tip.copy(rig.limbs[1].hand).applyMatrix4(rig.root.matrixWorld)
+        if(m.seated>.1)tip.set(m.position.x,homeY+.23,m.position.y)
+        else if(m.trick===2)tip.y+=1.25*sin(PI*Math.min(1,m.elapsed/1.55))
+        else{tip.x+=.23*cos(clock*9);tip.y+=.23*sin(clock*9)}
+        w=m.seated>.1?m.seated:ease(m.elapsed,0,.38)*(1-ease(m.elapsed,1.25,1.55))
+      }
+      if(exploring&&!ability&&!trip.steps.length&&(!w||trip.explore.selected)&&!instruments[i]?.busy){
+        const weight=nearby.assign(trip,i,tip,tool.ink,rig)
+        if(weight>0){
+          orbit.lerp(tip,weight);w=trip.explore.selected||i===7?weight:0
+        }
+      }
       tool.last.copy(tool.pos)
+      if(show){
+        w=show.weights[i]
+        if(w){
+          tip.copy(show.tips[i]);tool.ink.copy(show.inks[i])
+        }
+        const angle=i*tau/12
+        const radius=i<12?.94:1.38
+        orbit.set(rig.root.position.x+cos(angle)*radius,ground+.94+.67*sin(angle),rig.root.position.z+.35*sin(2*angle))
+      }
       const phase=w===0?'orbit':w===1?u>=1?'complete':'construct':tool.work>w?'return':w<.35?'deploy':'approach'
       const exact=phase==='construct'||phase==='complete'
-      if(t<3)orbit.lerp(a.set(0,1.51,0),1-awaken)
-      if(!tool.ready||still||exact||t<3||(!zone&&t>=7.5&&!constructed)){
+      if(t<3){
+        const k=(i%12)*tau/12+.77*ease(creation,call,8.14)+(child?.split??0)*.24
+        const size=compact?1.13:1.75
+        const settle=ease(creation,8.96,9.5)
+        const arrive=ease(creation,start+.13,start+.52)
+        const offset=child?child.split*(compact?.31:.58):0
+        a.set((size*(1.54-.72*arrive)+offset)*cos(k),1.19+.74*sin(k*2)+side*.21+(child?side*.42:0),1.03*sin(k))
+        if(Math.abs(a.x)<.48)a.x=side*(.58+offset*.48)
+        orbit.lerp(a,1-settle)
+        if(creation>call-.07&&creation<start+.23){
+          b.copy(rig.limbs[i%2].hand).applyMatrix4(rig.root.matrixWorld).lerp(a,ease(creation,call-.07,start+.23))
+          line(b,a,i%2?matter:violet)
+          orbit.copy(b)
+        }
+      }
+      if(forging||!tool.ready||still||exact||t<3||(!zone&&t>=7.5&&!constructed)){
         tool.pos.copy(w?tip:orbit)
         if(!tool.ready||still||(!zone&&t>=7.5&&!constructed))tool.last.copy(tool.pos)
       }
@@ -522,11 +931,29 @@ function create(){
       }else tool.pos.lerp(orbit,1-Math.exp(-h*(follow?5.6+.58*i:8)))
       tool.ready=true
       tool.phase=phase;tool.work=w
-      const slot=instruments[i]
+      if(child&&child.split<.85)tool.pos.lerp(orbit,.06)
+      const parent=child?tools[child.parent]:null
+      if(child&&parent){
+        const split=ease(child.split,0,1)
+        tool.pos.lerp(parent.pos,1-split)
+        if(child.split<.62)line(parent.pos,tool.pos,tool.ink)
+      }
+      const slot=instruments[i]??extra[i-12]
       p.copy(tool.pos).project(camera)
-      slot.working=w>0
+      slot.working=w>0||support||!!(exploring&&i>=9&&trip.explore.scan)
       slot.x=(p.x+1)*innerWidth/2;slot.y=(1-p.y)*innerHeight/2
-      if(!awaken||slot.busy)continue
+      if(!awaken||slot.busy&&!support||flight?.steps.length&&i<6)continue
+      if(i===6&&(power.surf>.01||m.seated>.1)){
+        const f=power.surf>.01?power.surf:m.seated
+        base.set(m.position.x,homeY+(m.seated>.1?.23:0),m.position.y)
+        tool.pos.lerp(base,f>.9?1:f)
+        for(let j=0;j<16;j+=2){
+          p.set((pointer[j]-3)*.31*f,.008,(5-pointer[j+1])*.26*f).applyAxisAngle(camera.up,m.yaw).add(tool.pos)
+          if(j){line(q,p,main);fill.put(tool.pos,main);fill.put(q,main);fill.put(p,main)}
+          q.copy(p)
+        }
+        continue
+      }
       if(recent<1800&&Math.hypot(slot.x-visitor.x,slot.y-visitor.y)<22||
         !w&&attention&&Math.hypot(slot.x-fx,slot.y-fy)<innerHeight*.065)continue
       const speed=tool.pos.distanceTo(tool.last)
@@ -536,11 +963,13 @@ function create(){
       }
       const bearing=Math.atan2(visitor.y-slot.y,visitor.x-slot.x)+Math.PI*.75
       tool.angle+=((follow?Math.atan2(sin(bearing),cos(bearing))*follow:tech?0:sin(phi)*.27)-(.24*w+PI*ease(.4-tool.pos.y,0,.25))-tool.angle)*blend
-      const rot=tool.angle,cs=cos(rot),sn=sin(rot),size=(compact?.015:.016)*(1+.16*w)*(1-.42*w*Number(!!view))
-      const shape=lerp(.07+.93*w,1,mix)
+      if(child&&parent)tool.angle=lerp(parent.angle,tool.angle,child.split)
+      const splitting=i>=4&&i<12?sin(PI*swarm.children[i-4].split):0
+      const rot=tool.angle,cs=cos(rot),sn=sin(rot),size=(forging?Math.max(1,camera.position.distanceTo(tool.pos)/13):1)*(compact?.015:.016)*(1+splitting*.36)*(1+.16*w)*(1-.42*w*Number(!!view))
+      const shape=forging?0:lerp(.07+.93*w,1,mix)
       for(let j=0;j<16;j+=2){
-        const x=lerp(pointer[j],lerp(creative[i][j],technical[i][j],tool.blend),shape)*awaken
-        const y=lerp(pointer[j+1],lerp(creative[i][j+1],technical[i][j+1],tool.blend),shape)
+        const x=lerp(pointer[j],lerp(creative[i%6][j],technical[i%6][j],tool.blend),shape)*awaken*(child?ease(child.split,0,.38):1)
+        const y=lerp(pointer[j+1],lerp(creative[i%6][j+1],technical[i%6][j+1],tool.blend),shape)
         p.set((x*cs-y*sn)*size,-(x*sn+y*cs)*size*awaken,0).applyQuaternion(camera.quaternion).add(tool.pos)
         if(j){
           line(q,p,tool.ink)
@@ -551,7 +980,7 @@ function create(){
         q.copy(p)
       }
     }
-    constructed=t>=6.6
+    constructed=!forging&&t>=6.6
     lines.flush();fill.flush()
   }
   return {root,frame,dispose(){

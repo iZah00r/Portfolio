@@ -1,3 +1,4 @@
+import {sites,radii,levels,type Expedition} from './geography'
 import {useMemo,useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as T from 'three'
@@ -7,6 +8,8 @@ import type {Follow} from './camera'
 
 const vertexShader=`
 varying vec2 pos;
+uniform float terrain;
+uniform float presenting;
 void main(){
   vec4 p=modelMatrix*vec4(position,1.);
   pos=p.xz;
@@ -14,6 +17,8 @@ void main(){
 }`
 const fragmentShader=`
 varying vec2 pos;
+uniform vec2 island;
+uniform float radius;
 uniform vec2 focus;
 uniform vec2 root;
 uniform vec2 leftFoot;
@@ -24,24 +29,27 @@ uniform float build;
 uniform float trace;
 uniform float dark;
 uniform float paper;
+uniform float terrain;
 float blob(vec2 v){return exp(-dot(v,v));}
 float leg(vec2 v){return blob(v*vec2(10.,7.));}
 void main(){
  vec2 grid=mat2(.8660254,.5,-.5,.8660254)*pos;
  vec2 width=max(fwidth(grid),vec2(.0001));
  vec2 line=abs(fract(grid+.5)-.5)/width;
- float fade=1.-smoothstep(2.,10.,length((pos-focus)*vec2(.77,1.)));
+ float fade=1.-smoothstep(2.,10.+40.*terrain,length((pos-focus)*vec2(.77,1.)));
  float thin=1.-smoothstep(.03,.84,min(line.x,line.y));
  float crossmark=1.-smoothstep(.25,.95,min(line.x,line.y));
  float crosshair=crossmark*(1.-smoothstep(3.,4.,max(line.x,line.y)));
  float shade=fade*(thin*.094+crosshair*.19);
  shade*=1.-.7*paper;
- float r=length(pos);
+ float r=length(pos-island);
+ if(r>radius)discard;
  shade*=.35+.65*smoothstep(1.31,1.33,r);
  shade+=.22*(1.-smoothstep(.001,.012,abs(r-1.32)));
  shade+=.24*step(.55,fract(atan(pos.y,pos.x)*16.))*(1.-smoothstep(.001,.01,abs(r-1.42)));
  shade+=.11*blob(vec2((r-1.32)*17.,0.))*step(1.32,r);
  shade*=1.-smoothstep(build,build+.08,r);
+ shade*=1.-.94*presenting;
  vec2 d=pos-root;
  shade+=.16*blob((d-vec2(.17,-.08))*vec2(1.4,2.4));
  shade+=.34*(leg(pos-leftFoot)+leg(pos-rightFoot));
@@ -58,17 +66,24 @@ void main(){
  }
  gl_FragColor=vec4(c,1.);
 }`
-export function Floor({rig,motion,follow,dark,paper=false}:{paper?:boolean,dark:boolean,rig:Rig,motion:Motion,follow:Follow}){
+export function Floor({trip,rig,motion,follow,dark,paper=false}:{trip?:Expedition,paper?:boolean,dark:boolean,rig:Rig,motion:Motion,follow:Follow}){
   const plane=useRef<T.Mesh>(null)
   const shader=useRef<T.ShaderMaterial>(null)
   const p=useMemo(()=>new T.Vector3(),[])
   const uniforms=useMemo(()=>({
-    build:{value:100},trace:{value:1},focus:{value:follow.focus},root:{value:motion.position},
+    island:{value:new T.Vector2()},radius:{value:500},build:{value:100},trace:{value:1},terrain:{value:Number(!dark&&!paper)},focus:{value:follow.focus},root:{value:new T.Vector2()},presenting:{value:0},
     leftFoot:{value:new T.Vector2()},rightFoot:{value:new T.Vector2()},
     target:{value:new T.Vector2()},travel:{value:0},paper:{value:Number(paper)},dark:{value:0}
   }),[follow,motion,paper])
   useFrame(()=>{
-    plane.current!.position.set(follow.focus.x,0,follow.focus.y)
+    uniforms.presenting.value=trip?.show.mix??0
+    uniforms.root.value.set(rig.root.position.x,rig.root.position.z)
+    if(trip){
+      const p=sites[trip.current]
+      plane.current!.position.set(p.x,levels[trip.current]+.01,p.y)
+      shader.current!.uniforms.island.value.copy(p)
+      shader.current!.uniforms.radius.value=radii[trip.current]
+    }else plane.current!.position.set(follow.focus.x,0,follow.focus.y)
     for(const [i,foot] of [uniforms.leftFoot,uniforms.rightFoot].entries()){
       rig.root.localToWorld(p.copy(rig.limbs[i].foot))
       foot.value.set(p.x,p.z)

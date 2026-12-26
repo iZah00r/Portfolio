@@ -1,0 +1,55 @@
+.compass{position:absolute;left:var(--gap);top:13%;display:flex;gap:5px;flex-wrap:wrap;max-width:94%}
+.compass button,.atlas-panel button{font:500 13px Inter;border-radius:32px;background:var(--origin);padding:7px 12px}
+.compass button[aria-pressed=true]{background:#222;color:white}
+dialog.atlas-panel{width:min(700px,95vw);max-height:87dvh;overflow:auto;padding:20px}
+.atlas-panel canvas{width:100%;height:auto;cursor:pointer;touch-action:pan-y}
+.atlas-panel nav,.atlas-work{display:flex;flex-wrap:wrap;gap:5px}
+.atlas-work a{width:30%}
+.atlas-panel a{text-decoration:underline}
+.origin:not(.design-world):not(.opening) .identity{top:12%;pointer-events:none}
+.origin:not(.design-world):not(.opening) .identity h1{font-size:clamp(24px,3vw,46px)}
+@media(max-width:940px){.compass{top:22%}.origin:not(.design-world) .identity p{font-size:12px}}
+@media(max-height:540px){.compass{top:17%}.origin:not(.design-world) .identity{display:none}}
+.origin:has(.compass[data-home=false]) .identity{display:none}.origin .atlas-panel canvas{touch-action:pan-y;cursor:pointer}.origin:has(.compass) .mast{background:transparent}
+
+.lens-controls,.pilot{position:absolute;right:var(--gap);bottom:19%;display:grid;gap:4px}
+.pilot{right:auto;left:var(--gap);grid-template-columns:repeat(3,auto);align-items:center;font-size:12px}
+.lens-controls button,.pilot button{border-radius:24px;min-width:44px;padding:6px;touch-action:none;font-size:14px}
+.pilot button:last-child{grid-column:3}
+.compass{max-width:43vw}
+@media(max-width:940px){.compass{max-width:92vw;top:20%}.compass button{padding:5px 9px}}
+@media(max-height:500px){.compass{top:18%;max-width:65vw}.pilot{bottom:16%;gap:0}}
+
+.origin .world-title{position:absolute;transform:translate(-50%,-10%);color:#5335bb;font-size:clamp(15px,1.7vw,28px);letter-spacing:.09em;font-weight:700;background:#f8f7f4de;border:0;border-radius:8px;padding:7px;white-space:nowrap}
+.origin .world-title+.world-title{color:#006779}
+.world-title small{display:block;font:500 clamp(11px,1vw,15px) Inter,sans-serif;letter-spacing:0}
+.power-tools{position:absolute;right:var(--gap);top:14%;z-index:5;max-width:52vw;text-align:right;font:500 13px Inter,sans-serif}
+.power-tools summary,.power-tools details>div{background:var(--origin,#faf9f5);border:1px solid currentColor;border-radius:22px;padding:11px 14px;cursor:pointer}
+.power-tools summary{width:max-content;margin-left:auto;min-height:44px}
+.power-tools details>div{display:grid;text-align:left;max-height:55dvh;overflow:auto;width:min(200px,52vw);padding:6px}
+.power-tools details button{text-align:left;padding:6px;min-height:44px;border-radius:12px}
+.power-tools small{padding:7px}
+.power-tools output{display:block;max-width:165px;margin-left:auto;background:var(--origin);border-radius:8px}
+.power-tools output:not(:empty){padding:5px}
+@media(max-width:940px){.power-tools{top:10%}.world-title small{font-size:10px}}
+@media(max-height:500px){.power-tools{top:17%}}
+.origin .mind,.origin .guide-stop{position:absolute;left:var(--gap);bottom:20%;font:500 13px Inter,sans-serif;z-index:3}
+.origin .guide-stop{bottom:13%;padding:8px 12px;border-radius:22px;background:var(--origin)}
+.mind summary,.mind section{background:var(--origin);border:1px solid #aaa;border-radius:22px;padding:12px;cursor:pointer;width:max-content}
+.mind section{display:grid;grid-template-columns:1fr 1fr;width:min(230px,73vw);position:absolute;bottom:105%;max-height:46dvh;overflow:auto;gap:4px}
+.mind :is(strong,small){grid-column:1/-1}
+.mind button{min-height:44px;font-size:12px;border-radius:18px}
+.mind button[aria-pressed=true]{background:#222;color:white}
+.origin:has(.guide-stop) .hint{visibility:hidden}
+@media(max-width:600px){.origin .mind{bottom:18%}.origin .guide-stop{bottom:12%}.origin:has(.guide-stop) .mind{bottom:21%}}
+.origin:has(.mind[open]) .world-title{visibility:hidden}
+.origin:has(.mind[open]) .mind{z-index:5}
+@media(max-width:760px){
+ .origin:has(.mind[open]) .lens-controls{top:26%;bottom:auto}
+ .origin .mind[open]{bottom:12%;width:calc(100% - 2 * var(--gap))}
+ .origin .mind[open] summary{font-size:12px;padding:6px 12px}
+ .mind[open] section{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));padding:7px;gap:2px;max-height:24dvh}
+ .mind[open] small,.origin:has(.mind[open]) .hint{display:none}
+ .mind[open] strong{padding-left:8px}
+ .mind[open] button{font-size:11px;padding:3px}
+}

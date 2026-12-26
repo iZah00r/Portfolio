@@ -1,7 +1,11 @@
 'use client'
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {useMemo,useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {buildTime} from '../foundation/construction'
+import {awaken,openingCamera} from './awakening'
+import {forge,strike} from './forge'
+import {forgeDuration,genesisDuration,buildTime} from '../foundation/construction'
+import {Landscape} from './landscape'
+import {sites,staircase} from './geography'
 import {Genesis} from './genesis'
 import {Echo} from './fusion'
 import {Display} from './unfold'
@@ -12,7 +16,7 @@ import {studios} from '../foundation/design'
 import {Core,Studio} from './studio'
 import {studiosLayout} from './studios'
 import {Portal} from './portal'
-import {Follow,landmarks} from './camera'
+import {Follow} from './camera'
 import {marks,type SceneProps} from '../app/model'
 import {Vector2,Vector3,PerspectiveCamera,Group,MathUtils} from 'three'
 import {makeRig} from './rig'
@@ -24,10 +28,12 @@ import {useMonitor} from './monitor'
 import {bind} from './input'
 import {disposeTree} from './geometry'
 
-function World({display,zone,controls,options,status,fail,labels,opening,enter}:SceneProps & {labels:(HTMLButtonElement|null)[]}){
+function World({expedition:trip,display,zone,controls,options,status,fail,labels,opening,enter}:SceneProps & {labels:(HTMLButtonElement|null)[]}){
   const [rig]=useState(makeRig)
+  const [viewRay]=useState(()=>new Vector3())
+  const [director]=useState(forge)
   useEffect(()=>{rig.setForm(options.form??'Origin')},[rig,options.form])
-  const {gl,camera,size}=useThree()
+  const {gl,camera,size,scene}=useThree()
   const heading=useRef<HTMLElement|null>(null)
   useEffect(()=>{
     const root=gl.domElement.closest('.origin')
@@ -45,7 +51,7 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
   const engineering=options.form==='Engineer'
   const {points,scale,stops}=useMemo(()=>{
     if(zoned)return studiosLayout(size.width,size.height,engineering)
-    const layout=landmarks(size.width,size.height)
+    const layout={points:sites.slice(0,2),scale:14}
     return {...layout,stops:layout.points}
   },[zoned,engineering,size.width,size.height])
   const active=zone?.active??-1
@@ -78,43 +84,192 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
     if(options.reduced && motion.destination) motion.move(motion.destination,true)
   },[options,motion])
   useEffect(()=>{
-    const io=bind(gl.domElement,camera,motion,()=>settings.current)
+    const io=bind(gl.domElement,camera,motion,()=>settings.current,trip)
     input.current=io
     controls.current={
+      power:p=>{
+        const message=motion.power.use(p,motion,trip)
+        if(message===p)gl.domElement.focus({preventScroll:true})
+        return message
+      },
       jump:()=>{if(!settings.current.reduced)motion.jump()},
-      go:i=>{io.clear();visit.current=i;motion.move(anchors.current[i],settings.current.reduced)},
-      cancel:()=>{visit.current=null;io.clear();motion.cancel()},
-      reset:()=>{visit.current=null;io.clear();motion.move(new Vector2(),settings.current.reduced)},
+      go:i=>{motion.power.stop();io.clear();visit.current=i;motion.move(anchors.current[i],settings.current.reduced)},
+      cancel:()=>{visit.current=null;motion.power.stop();io.clear();motion.cancel()},
+      reset:()=>{visit.current=null;motion.power.stop();io.clear();motion.move(new Vector2(),settings.current.reduced)},
       gesture:g=>{io.clear();motion.pose(g)}
     }
+    if(trip){
+      const api=controls.current
+      trip.present=()=>{
+        if(trip.active<0||trip.airborne||trip.walking.length||motion.jumpTime>=0||!trip.explore.enabled||trip.show.active)return
+        io.clear();motion.power.stop();motion.cancel();motion.speed=0
+        trip.explore.reset();trip.explore.panel=false;trip.explore.scan=trip.explore.trick=0
+        trip.show.open(trip.active,settings.current.reduced)
+      }
+      trip.go=api.go=i=>{
+        trip.explore.reset();trip.explore.clearGuide();trip.explore.climbAfterLanding=-1;trip.explore.detail=false
+        if(trip.method==='Guide'&&!trip.airborne){
+          io.clear();motion.power.stop();motion.cancel();trip.clearModes()
+          trip.explore.guideTo(trip,i)
+          if(!settings.current.reduced)motion.pose('Point')
+          gl.domElement.focus({preventScroll:true});return
+        }
+        motion.power.stop()
+        io.clear()
+        motion.cancel();motion.speed=0;motion.jumpTime=-1
+        if(!trip.airborne&&trip.method==='Walk'&&!settings.current.reduced){
+          trip.clearModes();trip.walk(i);return
+        }
+        trip.walking=[]
+        if(!trip.airborne&&trip.current===i&&trip.active>=0){motion.move(sites[i],settings.current.reduced);return}
+        if(!trip.lift)motion.pose('Trace')
+        trip.launch(i)
+      }
+      trip.cancel=api.cancel=()=>{
+        trip.explore.climbAfterLanding=-1
+        trip.explore.reset();trip.explore.clearGuide()
+        motion.power.stop()
+        io.clear();motion.cancel()
+        if(trip.airborne)trip.launch(trip.current)
+        else trip.clearModes()
+      }
+      trip.jump=()=>{if(!trip.airborne)api.jump()}
+      trip.fly=()=>{
+        trip.explore.climbAfterLanding=-1
+        const height=motion.height
+        const speed=motion.speed
+        const swing=motion.power.active==='Line Swing'
+        const vx=trip.velocity.x,vz=trip.velocity.z
+        trip.explore.reset();trip.explore.clearGuide()
+        motion.power.stop()
+        if(trip.free){trip.cancel();return}
+        io.clear();motion.cancel();motion.jumpTime=-1;motion.speed=0
+        if(!trip.lift)motion.pose('Trace')
+        trip.startFree()
+        if(height>0||speed>0||trip.lift>0){
+          trip.altitude+=height
+          trip.startLift=trip.lift=Math.max(trip.lift,Math.min(1,height+.2))
+          trip.velocity.set(vx+motion.direction.x*speed,0,swing?-6:vz+motion.direction.y*speed)
+        }
+        gl.domElement.focus({preventScroll:true})
+      }
+      trip.climb=()=>{
+        trip.explore.reset();trip.explore.clearGuide()
+        motion.power.stop()
+        const steps=staircase(trip.current)
+        if(!steps.length||trip.airborne)return
+        io.clear();motion.cancel();trip.clearModes()
+        trip.step=steps[0].y===trip.altitude?0:steps.length-1
+        const p=steps[trip.step]
+        trip.walkingTo=-2;trip.walking=[new Vector2(p.x,p.z)]
+        gl.domElement.focus({preventScroll:true})
+      }
+      api.reset=()=>trip.go(2)
+    }
     return ()=>{io.dispose(); controls.current=null; disposeTree(rig.root)}
-  },[gl,camera,controls,motion,rig])
+  },[gl,camera,controls,motion,rig,trip])
   useFrame(({invalidate},dt)=>{
     const goal=options.vision?1:0
     const delta=options.reduced?1:Math.min(dt,.05)/.65
     intensity.current=MathUtils.clamp(goal,intensity.current-delta,intensity.current+delta)
     rig.vision(MathUtils.smoothstep(intensity.current,0,1))
     if(intensity.current!==goal)invalidate()
-    if(options.paused){pauseLatch.current=true;if(!display&&previous.current)return}
+    if(options.paused){trip?.explore.reset();pauseLatch.current=true;if(!display&&previous.current)return}
     if(pauseLatch.current){dt=0;pauseLatch.current=false}
     const elapsed=buildTime(opening,zoned)
     const seconds=zoned?8:elapsed
-    platform.current!.visible=seconds>=3
+    const filming=!!trip&&opening!==null&&seconds>=3
+    const ft=filming?Math.min(forgeDuration,(seconds-3)*forgeDuration/4.5):-1
+    if(trip){
+      if(trip.forging){
+        motion.power.active=null;motion.power.time=0
+        if(!filming)trip.bridge.forEach(state=>state.built=64)
+      }
+      trip.forging=filming
+      trip.forgeTime=ft
+    }
+    platform.current!.visible=seconds>=3&&(!filming||ft>=strike)
     platform.current!.scale.setScalar(1)
+    gates.current!.visible=!trip||trip.show.mix<.58
     gates.current!.scale.setScalar(1)
-    body.current!.visible=seconds>=2.2
+    const age=seconds*genesisDuration/3
+    body.current!.visible=age>=4
+    for(const part of rig.head.children){
+      if(part.name==='Circular frame'||'isInstancedMesh' in part)part.visible=age>=5
+    }
     if(!display&&zone&&zone.active>=0&&points[zone.active].x<0&&motion.action==='Trace')rig.root.scale.x=-1
     else rig.root.scale.x=1
     if(opening!==null&&opening!==Infinity){
-      if(!zoned&&!traced.current&&seconds>=2.2){motion.pose('Adjust');traced.current=1}
-      if(traced.current<2&&(zoned||seconds>=2.85)){motion.pose('Trace');traced.current=2}
+      if(traced.current<2&&zoned){motion.pose('Trace');traced.current=2}
     }else if(opening===null&&traced.current){
       if(motion.action==='Trace'||motion.action==='Adjust')motion.cancel()
       traced.current=0
     }
-    const ambient=options.interactions!==false&&!options.reduced&&!display&&opening===null&&visit.current===null
+    const power=motion.power
+    if(display||opening!==null)power.stop()
+    power.reduced=options.reduced
+    power.tick(Math.min(dt,.1),motion,trip)
+    if(trip)motion.sitAllowed=false
+    const ambient=!trip?.show.active&&!trip?.explore.selected&&!power.active&&!trip?.airborne&&options.interactions!==false&&!options.reduced&&!display&&opening===null&&visit.current===null
     if(opening===null)awareness.update(motion,Math.min(dt,.1),ambient,!!options.vision)
-    motion.advance(dt,options.run||!!input.current?.running(),options.reduced,ambient)
+    if(trip?.walking.length){
+      if(motion.manual.lengthSq())trip.clearModes()
+      else{
+        while(trip.walking.length&&trip.walking[0].distanceTo(motion.position)<.12)trip.walking.shift()
+        if(trip.walking.length){
+          if(!motion.destination||!motion.destination.equals(trip.walking[0]))motion.move(trip.walking[0],options.reduced)
+        }else if(trip.walkingTo===-2){
+          motion.cancel();trip.steps=staircase(trip.current);trip.active=-1
+          trip.stepDir=trip.step? -1:1
+        }
+      }
+    }
+    const airborne=trip?.airborne
+    motion.bank=options.reduced?0:trip?.bank??0
+    motion.glide=options.reduced?0:trip?.lift??0
+    motion.hop=trip?.acrobatic&&!options.reduced?Math.sin(trip.stepPhase*Math.PI):0
+    if(airborne){motion.speed=0;motion.manual.setScalar(0)}
+    const oldX=motion.position.x,oldZ=motion.position.y
+    motion.advance(dt,!!trip?.run||options.run||!!input.current?.running(),options.reduced,ambient)
+    if(power.active==='Line Swing'){
+      const f=MathUtils.smoothstep(power.u,0,.19)
+      motion.position.lerpVectors(power.start,power.pivot,f)
+      motion.position.y+=f*(3.04*Math.sin(power.swingAngle)-2.4)
+      motion.yaw=MathUtils.damp(motion.yaw,Math.PI,18,dt)
+    }
+    if(!trip&&(power.active||motion.manual.lengthSq()))motion.position.clampLength(0,8)
+    if(trip){
+      trip.fracture=power.active==='Reality Break'&&!options.reduced?power.arc:0
+      trip.acrobatic=power.active==='Acrobatic Ascent'&&!options.reduced
+      trip.powerBoost=power.active==='Cursor Boost'
+      if(trip.airborne){
+        if(power.active==='Air Dash'){
+          trip.velocity.x=power.heading.x*power.speed
+          trip.velocity.z=power.heading.y*power.speed
+        }
+        motion.manual.set(0,0)
+        motion.destination=null
+        const step=Math.min(.1,dt)
+        const landed=trip.free?trip.steer(step):trip.steps.length?trip.climbTick(step):trip.advance(step,options.reduced)
+        if(landed){power.stop();if(!options.reduced){motion.jumpTime=.70;power.impact=1}}
+        if(trip.path.length)motion.yaw=Math.atan2(sites[trip.path[0]].x-trip.position.x,sites[trip.path[0]].y-trip.position.y)
+        if(trip.free&&Math.hypot(trip.velocity.x,trip.velocity.z)>.2)motion.yaw=MathUtils.damp(motion.yaw,Math.atan2(trip.velocity.x,trip.velocity.z),6,step)
+        motion.position.copy(trip.position)
+        if(landed&&trip.explore.climbAfterLanding===trip.current){trip.explore.climbAfterLanding=-1;trip.climb()}
+      }else{
+        if((power.speed||power.active==='Cursor Boost')&&!trip.clearPath(motion.position)){
+          motion.position.set(oldX,oldZ);motion.speed=0;power.stop()
+        }
+        if(trip.support(motion.position))trip.position.copy(motion.position)
+        else {motion.position.copy(trip.position);if(power.speed){motion.speed=0;power.stop()}}
+      }
+    }
+    if(trip){
+      const state=trip.explore
+      if(trip.show.active)trip.show.update(Math.min(.1,dt),motion,options.reduced)
+      else if(opening===null)state.update(trip,motion,Math.min(.1,dt),options.reduced,options.interactions!==false)
+      else state.enabled=false
+    }
     if(visit.current!==null){
       const index=visit.current,goal=stops[index]
       if(!motion.destination){
@@ -127,7 +282,7 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
       if(motion.destination||motion.manual.lengthSq()||motion.position.distanceToSquared(stop)>.00001)enter(-1)
     }
     const quiet=options.reduced||!!display||opening!==null
-    universe.update(motion,Math.min(dt,.12),event,quiet,gl.getPixelRatio()<1)
+    universe.update(motion,Math.min(dt,.12),event+(power.active==='Reality Pulse'?'pulse':''),quiet,gl.getPixelRatio()<1)
     const title=heading.current
     if(title){
       const offset=Math.round(4*universe.travel*motion.direction.x)
@@ -142,14 +297,102 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
       ring.scale.setScalar(.18+1.48*(1-universe.strength))
       ring.material.opacity=universe.strength*.46
     }
+    if(filming)director.cue(motion,ft)
     animate(rig,motion,options.reduced,options.form,awareness.pointing)
+    if(seconds<3)awaken(rig,age)
+    const flying=trip?.lift??0
+    rig.root.rotation.x=options.reduced?0:flying*(.18+Math.min(.48,(trip?.velocity.length()??0)*.024))*(1-power.surf)
+    if(trip?.acrobatic&&trip.steps.length)rig.root.rotation.x+=.44*Math.sin(trip.stepPhase*Math.PI)
+    if(!options.reduced&&power.active==='Air Dash')rig.root.rotation.y+=Math.PI*2*MathUtils.smoothstep(power.u,.12,.94)
+    if(!options.reduced&&power.active==='Power Leap'&&power.roll){
+      const roll=2*Math.PI*MathUtils.smoothstep(power.u,.34,.89)
+      rig.root.rotation.x+=roll
+      rig.root.position.y+=1.18*(1-Math.cos(roll))
+      rig.root.position.z-=1.18*Math.sin(roll)
+    }
     rig.head.rotation.y+=awareness.gazeX*.18
     rig.head.rotation.x+=awareness.gazeY*.09
     follow.update(camera as PerspectiveCamera,motion,size.width,size.height,dt,options.reduced)
     const lens=camera as PerspectiveCamera
     if(!zoned){
-      const zoom=1+Math.min(.86,size.width/size.height)*(.73*(1-MathUtils.smoothstep(seconds,2.3,3.95))+.11*(1-MathUtils.smoothstep(seconds,6.5,7.5)))
-      if(lens.zoom!==zoom){lens.zoom=zoom;lens.updateProjectionMatrix()}
+      const wide=MathUtils.smoothstep(seconds,3,7.5)
+      const y=trip?.altitude??0
+      rig.root.rotation.z=options.reduced?0:(trip?.bank??0)*(1-power.surf)
+      rig.root.position.y+=y*wide
+      if(ring.visible)ring.position.y+=y
+      const deep=size.width<size.height
+      if(trip?.free&&!options.reduced)rig.root.rotation.x+=trip.velocity.z*.011*(1-power.surf)
+      if(trip?.show.active)trip.show.pose(rig)
+      else if(trip?.explore.enabled)trip.explore.pose(rig,motion)
+      const cx=follow.focus.x,cz=follow.focus.y
+      if(trip?.explore.enabled&&!options.reduced){
+        lens.position.z+=trip.explore.intensity*.67
+        lens.position.x+=trip.explore.direction.x*trip.explore.intensity*.23
+      }
+      lens.position.y+=wide*(y+5+5*(trip?.lift??0))
+      lens.position.z+=wide*(deep?11:8)
+      const near=Math.min(points[0].distanceTo(motion.position),points[1].distanceTo(motion.position))
+      const portal=1-MathUtils.smoothstep(near,1,17)
+      const board=1-MathUtils.smoothstep(sites[5].distanceTo(motion.position),0,7)
+      const focus=(i:number)=>1-MathUtils.smoothstep(sites[i].distanceTo(motion.position),2,18)
+      const core=focus(4),identity=focus(3),skills=focus(7),contact=focus(10)
+      const gallery=focus(6)+focus(9)
+      const lift=trip?.lift??0
+      lens.lookAt(cx-identity*3,1.57+wide*(y+1.2+portal*7+board*2.1+core*8+identity*5+skills*3+contact*4),cz-3*wide)
+      if(trip){
+        trip.distance=options.reduced?trip.zoom:MathUtils.damp(trip.distance,trip.zoom,5,Math.min(dt,.1))
+        const factor=1+(trip.distance-1)*wide
+        project.set(cx-identity*3,1.57+wide*(y+1.2+portal*7+board*2.1+core*8+identity*5+skills*3+contact*4),cz-3*wide)
+        lens.position.sub(project).multiplyScalar(factor).add(project)
+        lens.position.y+=Math.max(0,factor-1)*8
+        const panorama=MathUtils.smoothstep(factor,2,12)
+        if(panorama){
+          project.x*=1-panorama
+          project.z=MathUtils.lerp(project.z,-80,panorama)
+          project.y=MathUtils.lerp(project.y,10,panorama)
+          lens.position.x*=1-panorama
+          lens.position.z=MathUtils.lerp(lens.position.z,100,panorama)
+          lens.position.y=MathUtils.lerp(lens.position.y,deep?1160:410,panorama)
+        }
+        if(scene.fog&&'near' in scene.fog){
+          scene.fog.near=24+Math.max(0,factor-1)*38+panorama*(deep?1050:190)
+          scene.fog.far=scene.fog.near+81+factor*14
+        }
+        lens.lookAt(project)
+      }
+      const home=(1-MathUtils.smoothstep(motion.position.length(),1,13))*(1-MathUtils.smoothstep(Math.abs((trip?.distance??1)-1),0,.7))*MathUtils.smoothstep(seconds,3,4.55)*(1-lift)
+      if(home){
+        lens.position.y=MathUtils.lerp(lens.position.y,deep?5:4.5,home)
+        lens.position.z-=home*(deep?13:0)
+        project.y=MathUtils.lerp(project.y,deep?5.55:3.95,home)
+        lens.lookAt(project)
+        if(scene.fog&&'near' in scene.fog){scene.fog.near+=home*104;scene.fog.far+=home*104}
+      }
+      lens.updateMatrixWorld()
+      const zoom=1-wide*(1-MathUtils.smoothstep(trip?.distance??1,2,9))*(.25+.37*portal+board*(deep?.36:.16)+core*.465+identity*.32+skills*.29+contact*.29+gallery*.13+.09*lift)+Math.min(.86,size.width/size.height)*(.73*(1-MathUtils.smoothstep(seconds,2.3,3.95))+.11*(1-MathUtils.smoothstep(seconds,6.5,7.5)))
+      let composed=seconds<3?openingCamera(lens,age,size.width/size.height,zoom):MathUtils.lerp(zoom,Math.min(.81,size.width/size.height*.66),home)
+      if(filming){
+        director.pose(rig,ft)
+        composed=director.camera(lens,rig,ft,size.width/size.height,composed)
+        const far=MathUtils.smoothstep(ft,2.2,4)*(1-MathUtils.smoothstep(ft,12.6,14.7))
+        if(scene.fog&&'near' in scene.fog){scene.fog.near+=far*48;scene.fog.far+=far*100}
+        lens.updateMatrixWorld()
+      }
+      if(trip?.explore.enabled&&trip.explore.framing>.001){
+        const f=trip.explore.framing
+        const center=trip.explore.center
+        project.copy(rig.root.position).lerp(center,.47)
+        project.y=trip.altitude+1.44
+        lens.position.x+=f*(project.x-motion.position.x)
+        lens.position.y+=f*(trip.altitude+5-lens.position.y)
+        lens.position.z+=f*(project.z+13*trip.distance-lens.position.z)
+        const view=viewRay.set(0,0,-1).applyQuaternion(lens.quaternion).multiplyScalar(13).add(lens.position)
+        lens.lookAt(view.lerp(project,f))
+        composed=MathUtils.lerp(composed,Math.min(1.12,size.width/size.height*.77),f)
+        lens.updateMatrixWorld()
+      }
+      if(trip?.show.active)composed=trip.show.camera(lens,composed)
+      if(lens.zoom!==composed){lens.zoom=composed;lens.updateProjectionMatrix()}
     }
     if(display){
       const compact=size.width<=760||size.width/size.height<1.12
@@ -170,6 +413,13 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
     points.forEach((point,i)=>{
       const button=labels[i]
       if(!button)return
+      if(!zoned){
+        project.set(point.x,i?7:1,point.y+7).project(camera)
+        button.hidden=(filming?ft<10.81||ft>12.94&&ft<15.23:seconds<6.5)||motion.position.length()>7||Math.abs(project.x)>.91||project.z>1||(trip?.distance??1)>1.55
+        button.style.left=MathUtils.clamp((1+project.x)*size.width/2,70,size.width-70)+'px'
+        button.style.top=(1-project.y)*50+'%'
+        return
+      }
       const lift=universe.response(point)
       const offset=Math.round(lift*4)
       const label=button.lastElementChild as HTMLElement|null
@@ -195,18 +445,19 @@ function World({display,zone,controls,options,status,fail,labels,opening,enter}:
   })
   const Station=engineering?Circuit:Studio
   return <>
+    {trip&&<fog attach="fog" args={["#f5f5f2",24,105]}/>}
     <hemisphereLight intensity={2.1}/>
     <directionalLight position={[-4,7,4]} intensity={1.7}/>
     <mesh ref={ripple} visible={false} rotation-x={-Math.PI/2}>
       <ringGeometry args={[.984,1,64]}/>
       <meshBasicMaterial transparent depthWrite={false} color={engineering?'#22d3ee':'#6548f5'}/>
     </mesh>
-    <group ref={platform}><Floor paper={zoned&&!engineering} dark={engineering} rig={rig} motion={motion} follow={follow}/>
+    <group ref={platform}>{trip&&<Landscape trip={trip} reduced={options.reduced} low={options.quality==="Low"} opening={opening}/> }<Floor trip={trip} paper={zoned&&!engineering} dark={engineering} rig={rig} motion={motion} follow={follow}/>
       <group ref={gates}><group name="core">{engineering?<SystemCore/>:zoned&&<Core/>}</group>{points.map((point,i)=>zone?<Station universe={universe} vision={!!options.vision} key={i} index={i} point={point} scale={scale} motion={motion} finished={zone.finished[i]} active={zone.active} reduced={options.reduced}/>:<Portal universe={universe} vision={!!options.vision} key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
     </group>
     {display?.fusion&&<Echo rig={rig} dark={engineering} progress={progress}/>}
     {display&&!display.lab&&zone&&<Display fusion={display.fusion} dark={engineering} reduced={options.reduced} vision={!!options.vision} index={zone.active} step={display.step} technical={display.technical} progress={progress}/>}
-    <Genesis pointing={awareness} {...{rig,motion,options,opening,zone,display,progress,points,scale,platform,labels}}/>
+    <Genesis director={director} expedition={trip} pointing={awareness} {...{rig,motion,options,opening,zone,display,progress,points,scale,platform,labels}}/>
     <group ref={body}><primitive object={rig.root}/></group>
   </>
 }
@@ -220,7 +471,7 @@ export default function Stage(props:SceneProps){
     onClick={props.zone?.active===i?props.zone.openProjects:()=>props.controls.current?.go(i)}>
     {props.zone?.active===i?<span>Projects ↗</span>:<>
     {props.options.form==='Engineer'&&<code aria-hidden="true">{['</>','{}','[]','ƒ','Δ','::','λ'][i]}</code>}
-    <span><small>{props.options.form==='Engineer'?(i+1).toString(2).padStart(3,'0'):'0'+(i+1)}</small>{studio.name}{props.zone?.finished[i]?' ✓':''}</span></>}</button>):marks.map((mark,i)=><button key={mark.id} className="gate" hidden ref={el=>{labels.current[i]=el}}
+    <span><small>{props.options.form==='Engineer'?(i+1).toString(2).padStart(3,'0'):'0'+(i+1)}</small>{studio.name}{props.zone?.finished[i]?' ✓':''}</span></>}</button>):props.expedition?marks.map((m,i)=><button key={m.id} hidden className="world-title" ref={el=>{labels.current[i]=el}} onClick={()=>props.controls.current?.go(i)}>{m.name} ↗<small>{i?"Development":"Design"} Universe</small></button>):marks.map((mark,i)=><button key={mark.id} className="gate" hidden ref={el=>{labels.current[i]=el}}
     aria-label={'Visit '+mark.name} onClick={()=>props.controls.current?.go(i)}>
     <svg aria-hidden="true" width="42" height="42" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
       {i?<path d="M13 12l-9 8 9 8m14-16 9 8-9 8M24 6l-8 28"/>:<g transform="rotate(-45 20 20)"><path d="M20 3L9 21l5 9h12l5-9L20 3v14M13 30v5h14v-5"/><circle cx="20" cy="20" r="3"/></g>}
