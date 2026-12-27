@@ -75,3 +75,11 @@ D25 · Owner approved Phase 09.1 and authorized Living Universe. Binary transfor
 - D43 · Infinite Atelier replaces circular Origin floors with rectangular decks and a shared three-elevation travel graph. Keep the existing presentations, opening, portfolio records and world interiors. Explicit travel uses a shared skippable corridor.
 
 D44 · STROKE uses the shared Expedition, Atlas and cursor controllers with its own eight-stop ribbon graph. Creative studies remain illustrative. Visual approval pending.
+
+D45 · Owner's Imaginarium arrival image governs STROKE architecture, signage, camera and edge controls. Seven physical links connect eight stops through the Core and arrival.
+
+D46 · POINT ZERO Self Creation uses the first Power Leap and impact of World Forge. Loader shows scene readiness without estimating byte progress.
+
+### SYNTAX — Infinite Framework
+
+Use the owner's two reference sheets for composition. The three-level bus and seven exhibits share the expedition graph. Spatial names leave content IDs intact. Data Vault retains Neural and labels the record exercise as a separate simulation. No new dependencies or external services.

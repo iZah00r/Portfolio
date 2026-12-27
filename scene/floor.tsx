@@ -42,9 +42,10 @@ void main(){
  float crosshair=crossmark*(1.-smoothstep(3.,4.,max(line.x,line.y)));
  float shade=fade*(thin*.094+crosshair*.19);
  shade*=1.-.7*paper;
+ if(terrain>1.5&&dark>.5)shade=0.;
  float r=length(pos-island);
  if(any(greaterThan(abs(pos-island),extent)))discard;
- if(terrain>1.5 && dot(pow(abs((pos-island)/extent),vec2(2.)),pow(abs((pos-island)/extent),vec2(2.)))>1.)discard;
+ if(terrain>1.5 && dark<.5 && dot(pow(abs((pos-island)/extent),vec2(2.)),pow(abs((pos-island)/extent),vec2(2.)))>1.)discard;
  if(terrain>.5)shade*=.18;
  shade*=.35+.65*smoothstep(1.31,1.33,r);
  if(terrain<.5){
@@ -58,8 +59,15 @@ void main(){
  shade+=.16*blob((d-vec2(.17,-.08))*vec2(1.4,2.4));
  shade+=.34*(leg(pos-leftFoot)+leg(pos-rightFoot));
  vec3 c=mix(mix(vec3(.961,.961,.949),vec3(.993),min(1.,terrain)),vec3(.973,.969,.957),paper)-shade;
- if(terrain>1.5)c=vec3(.988,.984,1.)-shade;
+ if(terrain>1.5)c=vec3(.99,.965,1.)-shade-.055*smoothstep(1.,10.,r)-.022*blob(vec2(d.x*.28,d.y*.65))-.16*blob(vec2((d.x+.8)*1.15,(d.y-.06+d.x*.09)*7.));
  c=mix(c,vec3(.0353,.0353,.0431)+shade*.58,dark);
+ if(terrain>1.5&&dark>.5){
+   vec2 local=pos-island;
+   vec2 gridlines=abs(fract(local/1.6+.5)-.5)/max(fwidth(local/1.6),vec2(.001));
+   float seam=1.-smoothstep(0.,.6,min(gridlines.x,gridlines.y));
+   c=vec3(.73,.74,.78)-shade-.043*seam-.11*length(local/extent)+.037*sin(pos.x*2.);
+   c-=.25*blob(vec2((d.x+.77)*.91,(d.y-.33+.37*d.x)*4.));
+ }
  if(travel>.001){
    vec2 path=target-root;
    float along=clamp(dot(d,path)/max(.0001,dot(path,path)),0.,1.);
@@ -71,7 +79,7 @@ void main(){
  }
  gl_FragColor=vec4(c,1.);
 }`
-export function Floor({trip,rig,motion,follow,dark,paper=false}:{trip?:Expedition,paper?:boolean,dark:boolean,rig:Rig,motion:Motion,follow:Follow}){
+export function Floor({presenting,trip,rig,motion,follow,dark,paper=false}:{presenting?:boolean,trip?:Expedition,paper?:boolean,dark:boolean,rig:Rig,motion:Motion,follow:Follow}){
   const plane=useRef<T.Mesh>(null)
   const shader=useRef<T.ShaderMaterial>(null)
   const p=useMemo(()=>new T.Vector3(),[])
@@ -87,9 +95,10 @@ export function Floor({trip,rig,motion,follow,dark,paper=false}:{trip?:Expeditio
       plane.current!.visible=!trip.creative||trip.studio.time>=3.3
       const {sites,decks,levels}=trip.map
       const p=sites[trip.current]
-      plane.current!.position.set(p.x,levels[trip.current]+.01,p.y)
+      plane.current!.position.set(p.x,presenting?0:levels[trip.current]+.01,p.y)
       shader.current!.uniforms.island.value.copy(p)
-      uniforms.extent.value.set(decks[trip.current][0],decks[trip.current][1])
+      if(presenting)uniforms.extent.value.set(14,12)
+      else uniforms.extent.value.set(decks[trip.current][0],decks[trip.current][1])
     }else plane.current!.position.set(follow.focus.x,0,follow.focus.y)
     for(const [i,foot] of [uniforms.leftFoot,uniforms.rightFoot].entries()){
       rig.root.localToWorld(p.copy(rig.limbs[i].foot))

@@ -76,3 +76,11 @@ Phase 09.2 · 18 focused tests, type checking, production build and Chrome tests
 - Infinite Atelier · 39 tests, TypeScript, lint and one production build passed. Chrome checked playback/skip, movement, orbit, all six transitions and 11 presentations. Post-build mobile dock overlap fixed in CSS and retested on dev at 320/390px, including Atlas, portals and Quick Access. Evidence in docs/evidence/atelier. Physical performance, memory profiling and final visual approval pending.
 
 STROKE / Infinite Imaginarium · Visual review pending. 13 focused tests, typecheck, lint and production build passed. Production Chrome checked Genesis and skip, Core flight, seven demos in six studios, Vision, pigment, touch/undo, scrub, lab entry, Core activation/close, SYNTAX navigation and Origin mount. Desktop and resized viewport evidence in docs/evidence/imaginarium. Physical device, budgets and exhaustive cursor/camera behavior unverified.
+
+STROKE reference pass · 9 focused tests, lint and production build passed. Chrome verified seven demos across six studios, Core, Atlas, Vision, Walk menu, pigment controls, settings and skip. See docs/evidence/imaginarium/reference for 1672×941 captures and a resized portrait view. Physical device and exhaustive motion checks pending.
+
+Self Creation · 4 focused tests, TypeScript, lint and production build passed. Chrome normal playback reached exploration. Verified return, replay, skip, reduced motion and WebGL fallback. docs/evidence/self-creation contains controlled-clock production captures and a throttled loader. Visual approval pending.
+
+### Infinite Framework · owner review
+
+SYNTAX now uses three elevations, seven project destinations, a separate Core and the shared movement, cursor and presentation systems. Type check, lint, production build and 23 focused tests passed. Headless Chrome with SwiftShader opened all seven demos and verified the sample API, Genesis, Cascade skip, free flight, Atlas, zoom controls and a 390×844 record selection. Origin and STROKE received route smoke checks. Initial desktop transfer was 636,950 bytes including the document in a reduced-motion run. Hardware FPS and physical Pixel checks remain open. [Overview](evidence/framework/overview.jpg) · [Mobile](evidence/framework/mobile.jpg) · [Inspector](evidence/framework/execution.jpg).

@@ -12,16 +12,18 @@ export function geometry() {
   const accent=ink.clone()
   const rim=ink.clone()
   const tint=new T.Color()
+  let graphite=false
   function vision(amount:number){
-    rim.color.copy(ink.color).lerp(tint,amount)
+    rim.color.copy(graphite?outline.color:ink.color).lerp(tint,amount)
     lens.color.set(0xffffff).lerp(tint,amount)
     lens.opacity=.09+.22*amount
   }
-  function setForm(form:Form){
+  function setForm(form:Form,framework=false){
+    graphite=framework&&form==="Engineer"
     const engineer=form==='Engineer'
     tint.set(engineer?0x22d3ee:0x6548f5)
-    ink.color.set(engineer?0xf4f4f5:0x181818)
-    joint.color.set(engineer?0x83d6de:0x181818)
+    ink.color.set(graphite?0x0a111a:engineer?0xf4f4f5:0x181818)
+    joint.color.set(graphite?0x101822:engineer?0x83d6de:0x181818)
     white.color.set(engineer?0x18181b:0xf9f9f6)
     outline.color.set(engineer?0xf4f4f5:0x121212)
     accent.color.set(form==='Creator'?0x6548f5:engineer?0x22d3ee:0x262626)

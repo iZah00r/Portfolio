@@ -90,7 +90,7 @@ export class Expedition{
        this.current=this.active=i;this.altitude=this.map.levels[i];this.visit(i);return true
      }
    }
-   let best=3.35**2,height=this.altitude
+   let best=6**2,height=this.altitude
    for(const {points,id} of this.map.spans){
      const {built,reverse}=this.bridge[id]
      for(let k=0;k<Math.floor(built);k++){
@@ -99,10 +99,10 @@ export class Expedition{
        const u=MathUtils.clamp(((p.x-a.x)*x+(p.y-a.z)*z)/(x*x+z*z),0,1)
        const dist=(p.x-a.x-u*x)**2+(p.y-a.z-u*z)**2
        const y=MathUtils.lerp(a.y,b.y,u)
-       if(dist<best&&Math.abs(this.altitude-y)<1){height=y;best=dist}
+       if(dist<best&&dist<(this.framework?busWidth(id)-.1:this.creative?strokeWidth(id,(k+u)/64)-.13:3.35)**2&&Math.abs(this.altitude-y)<1){height=y;best=dist}
      }
    }
-   if(best>=3.35**2)return false
+   if(best>=36)return false
    this.active=-1;this.altitude=height;return true
  }
  startFree(){
@@ -205,6 +205,7 @@ export class Expedition{
    this.bank=.13*Math.sin(u*2*Math.PI)*Math.sign(this.origin.x-point.x)
    if(u<1)return false
    this.current=this.active=this.path[0]
+   if(this.framework)this.altitude=this.map.levels[this.current]
    this.path=[];this.visit(this.current)
    this.lift=this.bank=0
    return true
@@ -227,18 +228,19 @@ export class Expedition{
  creative:boolean
  pickStudio?:(ray:import('three').Raycaster)=>number
  studio={time:18,tool:'',phase:0,playing:false,age:0,color:'#7658d2',bend:62,copies:12,ink:'#6548f5',core:false,preset:0}
- constructor(creative=false){
+ runtime={cascade:-1,repeated:false,action:'',elapsed:0,step:0,running:false,focus:0,skip:false,repeatView:false,presented:new Set<number>()}
+ constructor(creative=false,readonly framework=false){
   this.creative=creative
-  this.map=creative?creativeMap:originMap
+  this.map=framework?frameworkMap:creative?creativeMap:originMap
   this.bridge=this.map.spans.map(()=>({built:creative?64:0,reverse:false}))
-  if(creative){this.current=this.active=7;this.seen=new Set([7])}
-  try{for(const i of JSON.parse(sessionStorage.getItem(this.creative?'stroke.visits':'canvas.visits')??'[]'))this.seen.add(i)}catch{}
+  if(creative){this.current=this.active=framework?8:7;this.seen=new Set([this.current])}
+  try{for(const i of JSON.parse(sessionStorage.getItem(this.framework?'syntax.visits':this.creative?'stroke.visits':'canvas.visits')??'[]'))this.seen.add(i)}catch{}
  }
  visit(i:number){
   if(this.explore.arrival!==i||this.explore.airborne)this.explore.acknowledge(i,!this.seen.has(i))
   if(this.seen.has(i))return
   this.seen.add(i)
-  try{sessionStorage.setItem(this.creative?'stroke.visits':'canvas.visits',JSON.stringify([...this.seen]))}catch{}
+  try{sessionStorage.setItem(this.framework?'syntax.visits':this.creative?'stroke.visits':'canvas.visits',JSON.stringify([...this.seen]))}catch{}
  }
 }
 
@@ -270,31 +272,35 @@ export function staircase(i:number,chart?:{sites:Vector2[],levels:number[],climb
  const end=sites[b].clone().addScaledVector(d,2-edge(b,d))
  const count=Math.ceil(Math.max(start.distanceTo(end)/.8,(levels[b]-levels[a])/.32))
  return Array.from({length:count+1},(_,k)=>{
-  const u=k/count,p=start.clone().lerp(end,u),offset=6*Math.sin(Math.PI*u)
+  const u=k/count,p=start.clone().lerp(end,u),offset=(chart===frameworkMap&&a===8?10:6)*Math.sin(Math.PI*u)
   return new Vector3(p.x+d.y*offset,MathUtils.lerp(levels[a],levels[b],u),p.y-d.x*offset)
  })
 }
 
 
 export const originMap={names,sites,levels,spans,decks,climbs,clearance,edge,xy,obstacles,itinerary}
+export function strokeWidth(id:number,u:number){
+ return id===0?4+2.7*Math.cos(Math.PI*u)**4:id<=2?2.8:1.65+.68*Math.cos(Math.PI*u)**4
+}
 function creativeChart(){
  const names=['Experience Architecture','Brand Foundry','Visual Gallery','Kinetic Theatre','Interactive Playground','Laboratory of Possibilities','Creative Core','First Stroke']
- const sites=[[-51,-68],[-29,-28],[30,-29],[52,-69],[-32,-111],[34,-112],[0,-65],[0,0]].map(([x,z])=>new Vector2(x,z))
- const levels=[9,1,2,10,17,18,7,0]
- const decks=[[15,11],[13,9],[16,10],[15,10],[14,11],[15,11],[13,13],[10,13]]
+ const sites=[[-28,-64],[-14,-17],[15,-19],[29,-64],[-34,-105],[40,-105],[0,-65],[0,0]].map(([x,z])=>new Vector2(x,z))
+ const levels=[6.45,-1.48,-.54,6.6,20,19,4.35,0]
+ const decks=[[10,7],[8,6],[8,6],[9,7],[13,8],[14,8],[11,12],[8,11]]
  const climbs=[[7,6],[1,0],[2,3],[4,5]]
- const xy=(x:number,z:number)=>[400+x*5.65,470+z*3.65]
+ const xy=(x:number,z:number)=>[400+x*7.1,487+z*3.94]
  const clearance=(i:number,p:Vector2)=>{
    const [x,z]=decks[i],dx=Math.abs(p.x-sites[i].x)/x,dz=Math.abs(p.y-sites[i].y)/z
    return (1-Math.pow(dx**4+dz**4,.25))*Math.min(x,z)
  }
  const edge=(i:number,d:Vector2)=>1/(1-clearance(i,sites[i].clone().add(d))/Math.min(...decks[i]))
- const spans=[[7,6,5],[7,1,-4],[7,2,4],[1,0,4],[0,4,-5],[4,5,-7],[5,3,-4],[3,2,4],[0,6,5],[6,3,-5],[6,4,4],[6,5,-4]].map(([a,b,bow],id)=>{
+ const spans=[[7,6,2],[7,1,-.2],[7,2,.2],[0,4,12],[3,5,-14],[0,6,1.3],[6,3,1.3]].map(([a,b,bow],id)=>{
    const d=sites[b].clone().sub(sites[a]).normalize()
    const start=sites[a].clone().addScaledVector(d,edge(a,d)-1.6)
    const end=sites[b].clone().addScaledVector(d,1.6-edge(b,d))
+   if(id===3||id===4){start.x+=(id===3?5:-5);end.x+=(id===3?6:-6)}
    const points=Array.from({length:65},(_,k)=>{
-     const u=k/64,p=start.clone().lerp(end,u),offset=4*bow*u*(1-u)
+     const u=k/64,p=start.clone().lerp(end,u),offset=id===0?1.55*Math.sin(2.1*Math.PI*u):4*bow*u*(1-u)
      return new Vector3(p.x-d.y*offset,MathUtils.lerp(levels[a],levels[b],MathUtils.smoothstep(u,0,1)),p.y+d.x*offset)
    })
    return {a,b,id,points}
@@ -302,3 +308,27 @@ function creativeChart(){
  return {names,sites,levels,decks,climbs,xy,clearance,edge,spans,obstacles:sites.slice(0,7).map((_,i)=>[i,0,-6,2,14]),itinerary:(a:number,b:number)=>itinerary(a,b,spans,sites)}
 }
 export const creativeMap=creativeChart()
+
+export const busWidth=(id:number)=>id===0?4.8:id===9?1.65:1.18
+function computationalChart(){
+ const sites=[[-14,-8],[14,-8],[0,-51],[-17,-27],[-24,-51],[17,-27],[24,-51],[0,-23],[0,0]].map(([x,z])=>new Vector2(x,z))
+ const names=['Interface Engine','Logic Engine','Full-Stack Nexus','Data Vault','Execution Chamber','Architecture Grid','Engineering Lab','System Core','Arrival Terminal']
+ const levels=[0,0,8,3,8,3,8,0,0]
+ const decks=[[5,4],[5,4],[11,6],[6,5],[7,5],[6,5],[7,5],[4.8,6],[5.9,9]]
+ const climbs=[[8,2],[0,3],[1,5],[3,4],[5,6],[7,2]]
+ const clearance=(i:number,p:Vector2)=>Math.min(decks[i][0]-Math.abs(p.x-sites[i].x),decks[i][1]-Math.abs(p.y-sites[i].y))
+ const edge=(i:number,d:Vector2)=>Math.min(decks[i][0]/Math.abs(d.x),decks[i][1]/Math.abs(d.y))
+ const spans=[[8,7,0],[8,0,-6],[8,1,-6],[0,3,-12.8],[1,5,12.8],[3,4,-18.8],[5,6,18.8],[4,2,-50],[6,2,-50],[3,5,-30.25]].map(([a,b,axis],id)=>{
+   const vertical=id===0||id>=3&&id<=6
+   const start=vertical?sites[a].y-decks[a][1]+.34:sites[a].x+Math.sign(sites[b].x-sites[a].x)*(decks[a][0]-.34)
+   const end=vertical?sites[b].y+decks[b][1]-.34:sites[b].x-Math.sign(sites[b].x-sites[a].x)*(decks[b][0]-.34)
+   const points=Array.from({length:65},(_,j)=>{
+     const u=j/64,d=start+(end-start)*u
+     return new Vector3(vertical?axis:d,MathUtils.lerp(levels[a],levels[b],u),vertical?d:axis)
+   })
+   return {a,b,id,points}
+ })
+ const obstacles=sites.slice(0,7).map((_,i)=>[i,0,-2.6,1.4,i===2?6:4])
+ return {sites,names,levels,decks,spans,climbs,clearance,edge,obstacles,xy:(x:number,z:number)=>[400+x*11.8,491+z*8.4],itinerary:(a:number,b:number)=>itinerary(a,b,spans,sites)}
+}
+export const frameworkMap=computationalChart()

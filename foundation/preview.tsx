@@ -12,7 +12,7 @@ import {Boundary} from '../app/boundary'
 import {useSettings} from './settings'
 import {profile} from './profile'
 import {portfolio,zoneProjects,type Mode} from './catalog'
-import {forgeDuration,genesisDuration,pace} from './construction'
+import {forgeDuration,genesisDuration} from './construction'
 import {carryLine} from './line'
 import {Experiment} from './lab'
 import {ExhibitionFrame,Unfold} from './unfold'
@@ -24,25 +24,10 @@ import {studios as creativeStudios,sample} from './design'
 import './origin.css'
 import './atelier.css'
 import './stroke.css'
+import './framework.css'
+import {Workspace,Inspector} from './workspace'
 
-function PointZero({ready=false}:{ready?:boolean}){
- return <div className="zero-loader" data-ready={ready} role="status">
-   <svg viewBox="-160 -160 320 320" aria-hidden="true" fill="none" stroke="currentColor">
-     <g opacity=".29" strokeWidth=".75">
-       <circle r="92"/><circle r="65" strokeDasharray="1 5"/>
-       <path d="M-125 0H125M0-125V125M-65-65H65V65H-65Z" strokeDasharray="3 5"/>
-       <path d="M-100 0h16M84 0h16M0-100v16M0 84v16"/>
-     </g>
-     <circle className="zero-arc" r="92" pathLength="1" strokeWidth="1.6"/>
-     <circle r="4.5" fill="currentColor"/>
-     <g fill="currentColor" stroke="none" fontSize="10" fontFamily="monospace">
-       <text x="-119" y="-15">−1</text><text x="98" y="21">+1</text>
-       <text x="12" y="-12">[0,0]</text><text x="-63" y="81">π</text><text x="55" y="-76">01</text>
-     </g>
-   </svg>
-   <strong>POINT ZERO</strong><small>INITIALIZING REALITY</small>
- </div>
-}
+import {PointZero} from './point-zero'
 let returningTo=-1
 const traversed=new Set<string>()
 const Stage=dynamic(()=>import('../scene/stage'),{ssr:false})
@@ -85,7 +70,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  const core=engineering?'System Core':'Creative Core'
  const zoned=!!world
  const [trip]=useState(()=>{
-   const t=new Expedition(art)
+   const t=new Expedition(zoned,engineering)
    if(!zoned&&returningTo>=0){
      t.current=t.active=returningTo;t.position.copy(sites[t.current]);t.altitude=levels[t.current]
      t.visit(t.current)
@@ -101,7 +86,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  const toggleVision=()=>update('vision',vision?'Off':'On')
  const router=useRouter()
  const [active,select]=useState(-1)
- const work=world&&active>=0?zoneProjects(portfolio(art&&!sampleMode?"demo":sampleMode).projects,world,active):[]
+ const work=world&&active>=0?zoneProjects(portfolio(zoned&&!sampleMode?"demo":sampleMode).projects,world,active):[]
  const [display,setDisplay]=useState<import('../app/model').Presentation>()
  const [feedback,announce]=useState("")
  useEffect(()=>{
@@ -129,6 +114,12 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    controls.current?.cancel()
    const fusion=work[projectIndex].worlds.length>1
    if(!reduced&&!fusion)controls.current?.gesture('Trace')
+   trip.runtime.skip=false
+   if(engineering){
+     trip.runtime.repeatView=trip.runtime.presented.has(active)
+     trip.runtime.presented.add(active)
+     trip.runtime.running=false
+   }
    setDisplay({step:0,closing:false,projectIndex,technical:engineering,fusion})
  }
  function switchView(technical:boolean){
@@ -152,6 +143,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  const title=world?.toUpperCase()??'Origin'
  const [error,fail]=useState(''),[state,status]=useState('Loading')
  const [hidden,setHidden]=useState(false),[system,setSystem]=useState(false)
+ const epoch=useRef<number|null>(null)
  const [opening,start]=useState<number|null>(null)
  const controls=useRef<Controls|null>(null),worlds=useRef<HTMLDialogElement>(null)
  const permitted=ready&&prefs.lightweight==='Off'&&prefs.mode!=='Quick Access'
@@ -217,8 +209,8 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    }
    const timer=setTimeout(()=>{
      if(display.closing)setDisplay(undefined)
-     else if(!(art&&display.lab))setReading(true)
-   },reduced?50:display.fusion?(display.closing?740:2500):display.closing?420:1650)
+     else if(!(zoned&&display.lab))setReading(true)
+   },reduced?50:display.fusion?(display.closing?740:2500):display.closing?420:engineering?(trip.runtime.repeatView?650:3600):1650)
    return ()=>clearTimeout(timer)
  },[!!display,display?.closing,display?.technical,display?.lab?display.step:-1,reduced])
  useEffect(()=>{
@@ -248,11 +240,11 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  useEffect(()=>{
    if(zoned&&state!=='Loading'&&!expanded.current){
      expanded.current=true
-     if(art&&!reduced){
+     if(zoned&&!reduced){
        try{
          const replay=prefs.opening==='Always'||new URLSearchParams(location.search).get('intro')==='full'
-         if(replay||prefs.opening!=='Skip')start(performance.now()-(replay||!localStorage.getItem('stroke.seen')?0:14600))
-         localStorage.setItem('stroke.seen','1')
+         if(replay||prefs.opening!=='Skip')start(performance.now()-(replay||!localStorage.getItem(engineering?'syntax.seen':'stroke.seen')?0:engineering?17500:14600))
+         localStorage.setItem(engineering?'syntax.seen':'stroke.seen','1')
        }catch{if(prefs.opening!=='Skip')start(performance.now())}
      }else if(!reduced)start(performance.now())
    }
@@ -260,14 +252,14 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  useEffect(()=>{
    if(opening===null)return
    if(reduced||!permitted||error){start(null);return}
-   if(opening===Infinity&&state!=='Loading'){start(performance.now());return}
+   if(opening===Infinity&&state!=='Loading'){const now=performance.now();start(Math.max(now-1930,epoch.current??now));return}
    const skip=()=>start(null)
-   const timer=opening===Infinity?undefined:setTimeout(skip,Math.max(0,opening+(art?17000:zoned?2250/pace:(genesisDuration+forgeDuration)*1000)-performance.now()))
+   const timer=opening===Infinity?undefined:setTimeout(skip,Math.max(0,opening+(engineering?20000:art?17000:(genesisDuration+forgeDuration)*1000)-performance.now()))
    window.addEventListener('pointerdown',skip,true)
    window.addEventListener('keydown',skip,true)
    return ()=>{clearTimeout(timer);window.removeEventListener('pointerdown',skip,true);window.removeEventListener('keydown',skip,true)}
  },[opening,reduced,permitted,error,zoned,state])
- if(!permitted||error)return <>{!ready&&!zoned&&<PointZero/>}<div className={ready?'':'origin-pending'}>
+ if(!permitted||error)return <>{!ready&&!zoned&&<PointZero epoch={epoch}/>}<div className={ready?'':'origin-pending'}>
    {error&&<aside role="status">{error}. Lightweight view. <button onClick={()=>fail('')}>Retry 3D</button></aside>}{children}</div></>
  const intro=opening!==null&&!reduced
  const assembling=zoned&&!reduced&&!expanded.current&&state==='Loading'
@@ -277,17 +269,17 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    aria-pressed={vision} title={art?"Designer’s Eye (V)":shortcutEnabled?'Vision Mode (V)':'Vision Mode'} onClick={toggleVision}>
    <svg width="32" height="20" viewBox="0 0 54 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3">
      <circle cx="13" cy="12" r="10"/><circle cx="41" cy="12" r="10"/><path d="M23 11Q27 8 31 11"/>
-   </svg><span>Vision{shortcutEnabled&&' · V'}</span>
+   </svg><span>{engineering?"Debug":"Vision"}{!engineering&&shortcutEnabled&&' · V'}</span>
  </button>
- return <section data-shift={shifting||routing||undefined} data-genesis={!engineering&&intro||undefined} className={'origin'+(art?' imaginarium':'')+(engineering?' engineering':'')+(zoned?' design-world'+(intro?' expanding':''):intro&&opening!==Infinity?' opening':'')} aria-label={title} data-state={state}>
-   <Boundary fail={fail}><Stage corridor={corridor} expedition={engineering?undefined:trip} controls={controls} status={status} fail={fail} opening={assembling?Infinity:intro?opening:null}
+ return <section data-still={reduced||undefined} data-shift={shifting||routing||undefined} data-genesis={intro||undefined} className={'origin'+(art?' imaginarium':'')+(engineering?' engineering':'')+(zoned?' design-world'+(intro?' expanding':''):intro&&opening!==Infinity?' opening':'')} aria-label={title} data-state={state}>
+   <Boundary fail={fail}><Stage corridor={corridor} expedition={trip} controls={controls} status={status} fail={fail} opening={assembling?Infinity:intro?opening:null}
      display={display}
      zone={zoned?{active,finished,openProjects:work.length?()=>openProjects():experimental?openLab:undefined}:undefined}
      enter={zoned?select:i=>travel(i?'syntax':'stroke')}
-     options={{vision,steady:prefs.camera==='Steady',interactions:prefs.interactions==='On',form:engineering?'Engineer':zoned?'Creator':'Origin',run:false,reduced,paused:hidden||reading,quality:prefs.quality,manual:!engineering||prefs.mode==='Explore'}}/></Boundary>
+     options={{vision,steady:prefs.camera==='Steady',interactions:prefs.interactions==='On',form:engineering?'Engineer':zoned?'Creator':'Origin',run:false,reduced,paused:hidden||reading,quality:prefs.quality,manual:true}}/></Boundary>
    {(shifting||routing)&&<div className="passage">{routing?<span role="status">Opening {corridor.to}…</span>:<button autoFocus onClick={finishShift}>Skip transition →</button>}</div>}
-   {!zoned&&(state==='Loading'||intro)&&<PointZero ready={state!=='Loading'}/>}
-   {intro&&!engineering&&<><button className="bypass" onClick={()=>start(null)}>Skip intro →</button></>}
+   {!zoned&&(state==='Loading'||intro)&&<PointZero epoch={epoch} opening={opening} still={reduced||opening===null} ready={state!=='Loading'}/>}
+   {intro&&<><button className="bypass" onClick={()=>start(null)}>Skip intro →</button></>}
    {!intro&&!display&&!reading&&<div className="power-tools">
      <details name={art?'creative-tools':undefined}><summary>Powers</summary><div>
      {powers.map((name,i)=> <button key={name} style={engineering?undefined:{'--angle':i*40+'deg'} as React.CSSProperties} onClick={e=>{
@@ -295,22 +287,23 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
        const result=controls.current?.power?.(name)??'Loading'
        announce(result)
        if(result===name||result==='Released')panel.open=false
-     }}>{i+1} · {name}</button>)}
+     }}>{i+1} · {engineering?(['Data Dash','Air Dash','Cursor Boost','Power Leap','Execution Pulse','Packet Surf','Acrobatic Ascent','Line Swing','Reality Break'][i]):name}</button>)}
      <small>Focus the grid for keys 1–9. Repeat to release. Escape stops movement.</small>
      </div></details><output>{feedback}</output>
    </div>}
    {art&&!display&&!intro&&!reading&&<><Atlas trip={trip} enter={center} onZone={select}/><Instruments trip={trip} reduced={reduced} trace={()=>controls.current?.gesture('Trace')}/></>}
    {!zoned&&<Atlas trip={trip} enter={i=>travel(i?'syntax':'stroke')}/>}
-   {intro&&engineering&&<div aria-hidden="true" className="compiling">{['</>','01','{}','10','[]','=>','11'].map((token,i)=><i key={token} style={{'--i':i} as React.CSSProperties}>{token}</i>)}</div>}
-   {zoned?<><div className="studio-heading" aria-live="polite">
-    <h1>{active<0?title:art?trip.map.names[active]:studios[active].name}<span aria-hidden="true">{engineering?'_':'.'}</span></h1>
+   {engineering&&!intro&&!reading&&!display&&<><Atlas trip={trip} enter={center} onZone={select}/><Workspace trip={trip} vision={vision} reduced={reduced} trace={()=>controls.current?.gesture("Trace")} /><header className="sys-top"><b>SYNTAX <small>Infinite Framework</small></b><button onClick={()=>travel("origin")}>Origin</button> / <button onClick={()=>travel("stroke")}>Stroke</button> /</header></>}
+   {art&&<a className="art-brand" onClick={e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();travel("origin")}}} href="/">STROKE <em>/</em><small>THE INFINITE IMAGINARIUM</small></a>}
+   {zoned?<><div className="studio-heading" hidden={active<0} aria-live="polite">
+    <h1>{active<0?title:zoned?trip.map.names[active]:studios[active].name}<span aria-hidden="true">{engineering?'_':'.'}</span></h1>
     {active<0?<p className="core-name">{art?'Where imagination becomes form.':core}{sampleMode==='demo'&&' · Demo'}</p>:<p>{engineering&&(vision||finished[active])?systems[active].flow:studios[active].text}</p>}
    </div>
    {active>=0&&<div className="studio-tools">
      <button onClick={center}>← Core</button>
      <button aria-pressed={finished[active]} onClick={touch}>{engineering?(finished[active]?'Disconnect':'Engineer’s Command'):finished[active]?'Undo touch':'Creator’s Touch'}</button>
      {experimental&&<button onClick={openLab}>Experiment</button>}
-     {(art||sampleMode==='demo')&&work.some(p=>p.worlds.length>1)?work.map((p,i)=>
+     {(zoned||sampleMode==='demo')&&work.some(p=>p.worlds.length>1)?work.map((p,i)=>
        <button key={p.id} onClick={()=>openProjects(i)}>{p.title}{p.worlds.length>1?' · Fusion':''} (Demo)</button>
      ):work.length>0&&<button onClick={()=>openProjects()}>{work[0]?.permission==='demo'?'Demo':sampleMode?'Sample project':'Projects'} ({work.length})</button>}
      {active===(engineering?1:2)&&<button onClick={()=>exhibition.current?.showModal()}>View sample ↗</button>}
@@ -325,7 +318,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
        controls.current?.gesture(name)
      }}/>
    </ExhibitionFrame>}
-   {display&&!display.lab&&work[display.projectIndex]&&<Unfold experiment={experimental?openLab:undefined} perspective={display.fusion?display.technical:undefined}
+   {display&&!display.lab&&work[display.projectIndex]&&<Unfold firstRun={engineering&&!trip.runtime.repeatView} inspector={engineering&&display.technical?<Inspector index={active}/>:undefined} skip={engineering?()=>trip.runtime.skip=true:undefined} experiment={experimental?openLab:undefined} perspective={display.fusion?display.technical:undefined}
      switchView={switchView} visionButton={visionButton} project={work[display.projectIndex]} step={display.step} closing={display.closing} reduced={reduced}
      change={step=>setDisplay(old=>old&&{...old,step})} close={closeProjects} browse={()=>{browseAfterClose.current=true;closeProjects()}}/>}
    {sampleMode!=='demo'&&<dialog ref={gallery} className="gallery" aria-label="Project exhibition" onClose={()=>gallery.current?.querySelectorAll('video').forEach(video=>video.pause())}>
@@ -349,7 +342,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    </dialog></>:<div className="identity"><h1>{profile.name}</h1><p>{profile.title.split(' & ')[0]} <span>&amp;</span> {profile.title.split(' & ')[1]}</p></div>}
    <div className="location"><i/> {engineering?'System Core':zoned?'Design World':'Origin'}{sampleMode==='demo'&&' · Demo'}</div>
    <nav className="dock" aria-label={title+' controls'}>
-     <button onClick={()=>{controls.current?.cancel();worlds.current?.showModal()}}><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>{art?'Creative Index':zoned?'Zones':'Atelier Index'}</button>
+     <button aria-label={art?"Creative Index":undefined} onClick={()=>{if(engineering)document.querySelector<HTMLButtonElement>('.engineering .compass[data-create] button[aria-expanded=true]')?.click();controls.current?.cancel();worlds.current?.showModal()}}><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>{art?<><span>Index</span><svg aria-hidden="true" width="23" height="18" viewBox="0 0 23 18"><path d="M0 1H23M0 9H23M0 17H23" stroke="currentColor" strokeWidth="2"/></svg></>:zoned?'Menu':'Atelier Index'}</button>
      <button disabled={state==='Loading'} aria-label="Return Z to center" title="Return to center" onClick={center}>
        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
          <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/>
@@ -361,14 +354,16 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
      <Link href="/lite">Quick Access <span>↗</span></Link>
    </nav>
    {zoned?<dialog className="world-menu" ref={worlds} aria-label="Choose a zone">
-    <h2>{art?'Creative Index':core}</h2>
-    {art&&<><label>Travel by <select onFocus={e=>e.currentTarget.value=trip.method} defaultValue={trip.method} onChange={e=>trip.method=e.target.value}><option>Fly</option><option>Walk</option><option>Guide</option><option>Quick Access</option></select></label> <Link href="/work?demo=1">Demo projects ↗</Link></>}
+    <h2>{art?'Creative Index':'System Navigator'}</h2>
+    {engineering&&<p>Current location · {trip.map.names[trip.active]??trip.mode}</p>}
+    {zoned&&<><label>Travel by <select onFocus={e=>e.currentTarget.value=trip.method} defaultValue={trip.method} onChange={e=>trip.method=e.target.value}><option>Fly</option><option>Walk</option><option>Guide</option><option>Quick Access</option></select></label> <Link href="/work?demo=1">Demo projects ↗</Link></>}
     {sampleMode==='demo'&&<Link className="textlink" href="/work?demo=1">Demonstration projects</Link>}
     <form method="dialog">
-     {studios.map((s,i)=><button key={s.name} disabled={state==='Loading'} onClick={()=>{if(art&&trip.method==="Quick Access"){const d=zoneProjects(portfolio("demo").projects,"stroke",i)[0];if(d){router.push("/work/"+d.slug);return}}select(-1);controls.current?.go(i)}} className="destination"><span>0{i+1}</span> {art?trip.map.names[i]:s.name} <span>→</span></button>)}
+     {studios.map((s,i)=><button key={s.name} disabled={state==='Loading'} onClick={()=>{if(zoned&&trip.method==="Quick Access"){const d=zoneProjects(portfolio("demo").projects,world!,i)[0];if(d){router.push("/work/"+d.slug);return}}select(-1);controls.current?.go(i)}} className="destination"><span>0{i+1}</span> {zoned?trip.map.names[i]:s.name} <span>→</span></button>)}
      <button onClick={()=>{worlds.current?.close();exhibition.current?.showModal()}} type="button">Sample exhibition ↗</button>
-     {art&&<><button type="button" onClick={()=>{worlds.current?.close();document.querySelector<HTMLButtonElement>('.imaginarium .atlas-access')?.click()}}>Creative Atlas</button><Link href="/lite">Quick Access ↗</Link><button onClick={()=>trip.go(7)}>First Stroke</button>{!reduced&&<button onClick={()=>location.assign(location.pathname+'?intro=full'+(sampleMode==='demo'?'&demo=1':''))}>Replay Creative Genesis</button>}</>}
-     <button onClick={center}>Return to core</button>
+     {art&&<><button type="button" onClick={()=>{worlds.current?.close();document.querySelector<HTMLButtonElement>('.mast .tools')?.click()}}>Settings</button><button type="button" onClick={()=>{worlds.current?.close();document.querySelector<HTMLButtonElement>('.imaginarium .atlas-access')?.click()}}>Creative Atlas</button><Link href="/lite">Quick Access ↗</Link><button onClick={()=>trip.go(7)}>First Stroke</button>{!reduced&&<button onClick={()=>location.assign(location.pathname+'?intro=full'+(sampleMode==='demo'?'&demo=1':''))}>Replay Creative Genesis</button>}</>}
+     {engineering&&<><button onClick={()=>trip.go(8)}>Arrival Terminal</button><button type="button" onClick={()=>{worlds.current?.close();document.querySelector<HTMLButtonElement>(".mast .tools")?.click()}}>Settings</button>{!reduced&&<button onClick={()=>location.assign("/syntax?intro=full")}>Replay System Genesis</button>}</>}
+     <button onClick={center}>{engineering?"System Core":"Return to core"}</button>
      <button onClick={()=>travel('origin')}>← Origin</button>
      <button onClick={()=>travel(engineering?'stroke':'syntax')}>{engineering?'STROKE':'SYNTAX'} →</button>
      <button>Close</button>

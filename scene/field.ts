@@ -16,10 +16,10 @@ export function field(){
  const pins=Array.from({length:4},()=>new Vector3())
  let link=0
  function draw(t:Expedition,r:Rig,m:Motion,line:Line,low:boolean){
-   const signal=t.creative?violet:orange
+   const signal=t.framework?cyan:t.creative?violet:orange
    const e=t.explore,origin=r.root.position,base=t.altitude
    const quiet=e.reduced
-   const color=!t.creative&&t.current===1?cyan:violet
+   const color=t.framework||!t.creative&&t.current===1?cyan:violet
    const ring=(x:number,y:number,z:number,radius:number,c:Color,extent=1)=>{
      const count=low?16:32
      a.set(x+radius,y,z)
@@ -64,7 +64,7 @@ export function field(){
        hand.copy(r.limbs[1].hand).applyMatrix4(r.root.matrixWorld)
        pins.forEach((v,i)=>{
          v.lerpVectors(hand,corners[i*5],link)
-         line(hand,v,i%2?cyan:violet)
+         line(hand,v,t.framework||i%2?cyan:violet)
        })
      }
    }
@@ -117,20 +117,20 @@ export function field(){
  function assign(t:Expedition,i:number,out:Vector3,c:Color,r:Rig){
    const e=t.explore
    if(i>=12&&i<16&&link>0&&(e.action==='Unfold'||e.action==='Fragment')){
-     out.copy(corners[(i-12)*6+2]);c.copy(i%2?cyan:violet)
+     out.copy(corners[(i-12)*6+2]);c.copy(t.framework||i%2?cyan:violet)
      return link*(1-s(e.time,1.18,1.54))
    }
    if(i>=8&&i<=11&&link>0){
-     out.copy(pins[i-8]);c.copy(i%2?violet:cyan);return 1
+     out.copy(pins[i-8]);c.copy(!t.framework&&i%2?violet:cyan);return 1
    }
-   if(i===7&&e.target>=0&&!t.airborne){out.copy(e.guide);c.copy(t.creative?violet:orange);return 1}
+   if(i===7&&e.target>=0&&!t.airborne){out.copy(e.guide);c.copy(t.framework?cyan:t.creative?violet:orange);return 1}
    if(i===6&&e.trick===1){
      out.copy(r.limbs[1].hand).applyMatrix4(r.root.matrixWorld)
      out.y+=.13+.17*sin(e.idle*4);return s(e.idle,8,8.52)*(1-s(e.idle,10,10.5))
    }
    const scout=e.scouts[i-9]
    if(!scout?.weight)return 0
-   out.copy(scout.point);c.lerp(!t.creative&&t.current===1?cyan:violet,.72)
+   out.copy(scout.point);c.lerp(t.framework||!t.creative&&t.current===1?cyan:violet,.72)
    return scout.weight
  }
  return {draw,assign}

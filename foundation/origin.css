@@ -102,19 +102,15 @@ span.hint{padding:5px 9px;background:color-mix(in srgb,var(--origin) 88%,transpa
 
 .zero-loader{position:fixed;inset:0;z-index:4;pointer-events:none;background:var(--origin,#f8f7f4);color:#242329;--dial:min(75vw,54dvh,340px);opacity:1}
 .zero-loader>*{position:absolute;left:50%;transform:translate(-50%,-50%)}
-.zero-loader svg{width:var(--dial);top:50%}
-.zero-loader strong{top:calc(50% - var(--dial)*.48);font:550 14px Inter,sans-serif;letter-spacing:.32em;white-space:nowrap}
-.zero-loader small{top:calc(50% + var(--dial)*.45);font:10px monospace;letter-spacing:.14em;white-space:nowrap}
-.zero-arc{stroke-dasharray:1;animation:inscribe 1.65s ease-in-out infinite alternate}
-@keyframes inscribe{from{stroke-dashoffset:1}to{stroke-dashoffset:.03}}
-.zero-loader[data-ready=true]{visibility:hidden;transition:opacity .35s .08s,visibility 0s .44s}
-.zero-loader[data-ready=true]{opacity:0}
-.zero-loader[data-ready=true] .zero-arc{animation:none;stroke-dashoffset:0}
-body:has(.zero-loader[data-ready=false]) .mast{visibility:hidden}
+.zero-loader svg{width:min(92vw,178dvh);top:50%;overflow:visible}
+.zero-loader [data-nib]{filter:drop-shadow(1px 5px 5px #26212a38)}
+.zero-loader{background:#f3f2ef}
+body:has(.zero-loader:not([style*="hidden"])) .mast{visibility:hidden}
 .origin[data-genesis] .bypass{z-index:6;bottom:4%}
+.origin:not(.design-world)[data-genesis] .bypass{left:auto;right:3vw;transform:none;background:#f3f2efcc}
 .origin[data-genesis] :is(.identity,.location,.dock,.compass,.lens-controls,.hint),body:has(.origin[data-genesis]) .mast{animation:genesis-hud .6s 24.35s backwards!important}
 .opening .world-title{animation:forge-title .74s ease-out both}
 @keyframes forge-title{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @keyframes genesis-hud{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
 @media(scripting:none){.zero-loader{display:none}}
-@media(prefers-reduced-motion:reduce){.zero-arc{animation:none}}
+@media(prefers-reduced-motion:reduce){.zero-loader [data-nib]{visibility:hidden}}

@@ -1,40 +1,65 @@
 import * as T from 'three'
-import type {Expedition} from './geography'
+import {busWidth,strokeWidth,type Expedition} from './geography'
 
 export function crossings(root:T.Group,trip:Expedition){
- const paper=new T.MeshBasicMaterial({color:trip.creative?0xe7e2f6:0xeae9e5,side:T.DoubleSide})
- const ink=new T.LineBasicMaterial({color:trip.creative?0x7658d2:0x98979c})
+ const paper=new T.MeshBasicMaterial({toneMapped:!trip.creative,color:trip.framework?0x536172:trip.creative?0xfdf6ff:0xeae9e5,side:T.DoubleSide})
+ const ink=new T.LineBasicMaterial({color:trip.framework?0x26ccdf:trip.creative?0x993eda:0x98979c})
  const paths=trip.map.spans.map(({points,id,a,b})=>{
    const side=new T.Vector3()
    const pairs=points.map((p,k)=>{
      side.subVectors(points[Math.min(k+1,64)],points[Math.max(k-1,0)])
      side.set(-side.z,0,side.x).normalize()
-     return [p.clone().addScaledVector(side,-3.6),p.clone().addScaledVector(side,3.6)]
+     const w=trip.framework?busWidth(id):trip.creative?strokeWidth(id,k/64):3.6
+     return [p.clone().addScaledVector(side,-w),p.clone().addScaledVector(side,w)]
    })
    const faces=new T.BufferGeometry().setFromPoints(pairs.flat())
    const indices:number[]=[]
    for(let i=0;i<128;i+=2)indices.push(i,i+1,i+2,i+1,i+3,i+2)
    faces.setIndex(indices)
-   const mesh=new T.Mesh(faces,paper)
+   if(trip.creative){
+     const colors=[]
+     for(let k=0;k<=64;k++){
+       const light=.87+.13*Math.sin(k*Math.PI/64)
+       colors.push(light,light*.98,light,light+.04,light+.03,light+.05)
+     }
+     faces.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+     paper.vertexColors=true
+   }
+   const mesh=new T.Mesh(faces,trip.framework&&id===0?new T.MeshBasicMaterial({color:0xc4c7d0,side:T.DoubleSide}):paper)
    root.add(mesh)
+   const stairs=trip.framework&&points[0].y!==points[64].y?new T.InstancedMesh(new T.BoxGeometry(busWidth(id)*2,.38,Math.abs(points[64].z-points[0].z)/16+.01),new T.MeshStandardMaterial({color:0xc7cdd6}),16):null
+   if(stairs){
+     root.add(stairs)
+     for(let j=0;j<16;j++){
+       const p=points[j*4+2]
+       stairs.setMatrixAt(j,new T.Matrix4().makeTranslation(p.x,p.y-.14,p.z))
+     }
+   }
+   if(trip.creative){
+     const skin=new T.MeshBasicMaterial({color:trip.framework?0x263343:0xe5d6e6,side:T.DoubleSide})
+     for(const j of [0,1]){
+       const edge=new T.BufferGeometry().setFromPoints(pairs.flatMap(pair=>[pair[j],pair[j].clone().add(new T.Vector3(0,-.28,0))]))
+       edge.setIndex(indices);root.add(new T.Mesh(edge,skin));mesh.userData[j]=edge
+     }
+   }
    const edges=[0,1].map(i=>{
-     const geo=new T.BufferGeometry().setFromPoints(pairs.map(pair=>pair[i]))
+     const geo=new T.BufferGeometry().setFromPoints(pairs.map(pair=>trip.framework?pair[i].clone().lerp(pair[1-i],id===0?.058:.23).add(new T.Vector3(0,.03,0)):pair[i]))
      root.add(new T.Line(geo,ink));return geo
    })
    const outline=new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineDashedMaterial({color:0xbdbbc3,dashSize:.6,gapSize:.55}))
    outline.computeLineDistances();root.add(outline)
    const arrow=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(-.44,0,-.55),new T.Vector3(0,0,0),new T.Vector3(.44,0,-.55)]),new T.LineBasicMaterial({color:0xca4f24}))
    arrow.position.copy(points[32]);arrow.position.y+=.14;root.add(arrow)
-   return {id,a,b,faces,edges,pairs,outline,arrow}
+   return {id,a,b,stairs,mesh,faces,edges,pairs,outline,arrow}
  })
  const step=new T.BoxGeometry(2.45,.135,.79)
- const material=new T.MeshBasicMaterial({color:0x353338})
+ const material=new T.MeshBasicMaterial({color:trip.framework?0x22b8cf:0x353338})
  const pads=trip.tips.slice(0,6).map(()=>{const pad=new T.Mesh(step,material);root.add(pad);return pad})
  let last=0
  return (t:number,sec:number,still:boolean)=>{
    const dt=Math.max(0,Math.min(.1,t-last));last=t
    let lead=0
-   for(const {id,a,b,faces,edges,pairs,outline,arrow} of paths){
+   for(const {id,a,b,stairs,mesh,faces,edges,pairs,outline,arrow} of paths){
      const state=trip.bridge[id]
      if(trip.forging){
        const start=3.21+id*.17
@@ -54,7 +79,9 @@ export function crossings(root:T.Group,trip:Expedition){
        }
      }
      const n=Math.floor(state.built),start=state.reverse?64-n:0
+     if(stairs)stairs.count=Math.floor(n/4)
      faces.setDrawRange(start*6,n*6)
+     if(trip.creative)for(const j of [0,1])mesh.userData[j].setDrawRange(start*6,n*6)
      edges.forEach(edge=>edge.setDrawRange(start,n+1))
      const e=trip.explore
      arrow.visible=false
@@ -65,7 +92,7 @@ export function crossings(root:T.Group,trip:Expedition){
        const guide=e.next===a&&trip.current===b||e.next===b&&trip.current===a
        arrow.visible=guide
        if(guide)arrow.rotation.y=Math.atan2(trip.explore.guide.x-trip.position.x,trip.explore.guide.z-trip.position.y)
-       outline.material.color.set(guide?0xdf491c:0xbdbbc3)
+       outline.material.color.set(trip.framework?0x22b8cf:guide?0xdf491c:0xbdbbc3)
        outline.visible=n<64||guide||!!endpoint&&forward>0&&Math.hypot(dx,dz)<14&&e.intensity>.12
      }else outline.visible=n<64&&(trip.creative?sec>3:trip.forging?n>0:sec>5)
    }

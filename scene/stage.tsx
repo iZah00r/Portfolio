@@ -4,6 +4,7 @@ import {useMemo,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {awaken,openingCamera} from './awakening'
 import {forge,strike} from './forge'
 import {genesisDuration,buildTime} from '../foundation/construction'
+import {Framework,systemLens} from './framework'
 import {Imaginarium,artistLens} from './imaginarium'
 import {Landscape} from './landscape'
 import {sites,staircase} from './geography'
@@ -33,7 +34,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
   const [rig]=useState(makeRig)
   const [viewRay]=useState(()=>new Vector3())
   const [director]=useState(forge)
-  useEffect(()=>{rig.setForm(options.form??'Origin')},[rig,options.form])
+  useEffect(()=>{rig.setForm(options.form??'Origin',trip?.framework)},[rig,options.form,trip])
   const {gl,camera,size,scene}=useThree()
   const heading=useRef<HTMLElement|null>(null)
   useEffect(()=>{
@@ -52,7 +53,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
   const zoned=!!zone
   const engineering=options.form==='Engineer'
   const {points,scale,stops}=useMemo(()=>{
-    if(trip?.creative){const points=trip.map.sites.slice(0,6);return {points,stops:points,scale:4}}
+    if(trip?.creative){const points=trip.map.sites.slice(0,trip.framework?7:6);return {points,stops:points,scale:4}}
     if(zoned)return studiosLayout(size.width,size.height,engineering)
     const layout={points:sites.slice(0,2),scale:14}
     return {...layout,stops:layout.points}
@@ -163,12 +164,12 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
         const steps=staircase(trip.current,trip.map)
         if(!steps.length||trip.airborne)return
         io.clear();motion.cancel();trip.clearModes()
-        trip.step=steps[0].y===trip.altitude?0:steps.length-1
+        trip.step=Math.abs(steps[0].y-trip.altitude)<.001?0:steps.length-1
         const p=steps[trip.step]
         trip.walkingTo=-2;trip.walking=[new Vector2(p.x,p.z)]
         gl.domElement.focus({preventScroll:true})
       }
-      api.reset=()=>trip.go(art?6:2)
+      api.reset=()=>trip.go(trip.framework?7:art?6:2)
     }
     return ()=>{io.dispose(); controls.current=null; disposeTree(rig.root)}
   },[gl,camera,controls,motion,rig,trip])
@@ -184,7 +185,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
     const seconds=zoned?8:elapsed
     if(art){
       const last=trip.studio.time
-      trip.studio.time=opening===null||options.reduced?18:Math.max(0,(performance.now()-opening)/1000)
+      trip.studio.time=opening===null||options.reduced?(trip.framework?21:18):Math.max(0,(performance.now()-opening)/1000)
       if(opening!==null){
         const t=trip.studio.time
         if(last<.5&&t>=.5)motion.pose('Reach')
@@ -207,9 +208,16 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
     gates.current!.visible=!trip||trip.show.mix<.58
     gates.current!.scale.setScalar(1)
     const age=seconds*genesisDuration/3
-    body.current!.visible=age>=4
+    body.current!.visible=age>=2.84
+    rig.head.visible=age>=2.84
     for(const part of rig.head.children){
-      if(part.name==='Circular frame'||'isInstancedMesh' in part)part.visible=age>=5
+      if(part.name==='Circular frame'){
+        part.visible=age>=5.4
+        const wear=MathUtils.smoothstep(age,5.35,5.76)
+        part.position.z=.351+.23*(1-wear)
+        part.position.y=-.012-.105*(1-wear)
+        part.children[0].visible=age>=5.4
+      }else if('isInstancedMesh' in part)part.visible=age>=5.76
     }
     if(!art&&!display&&zone&&zone.active>=0&&points[zone.active].x<0&&motion.action==='Trace')rig.root.scale.x=-1
     else rig.root.scale.x=1
@@ -271,11 +279,12 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
         motion.position.copy(trip.position)
         if(landed&&trip.explore.climbAfterLanding===trip.current){trip.explore.climbAfterLanding=-1;trip.climb()}
       }else{
-        if((power.speed||power.active==='Cursor Boost')&&!trip.clearPath(motion.position)){
-          motion.position.set(oldX,oldZ);motion.speed=0;power.stop()
+        if((power.speed||power.active==='Cursor Boost'||engineering&&!trip.walking.length)&&!trip.clearPath(motion.position)){
+          if(engineering){motion.position.copy(trip.position);motion.destination=null;power.stop();motion.speed=0}
+          else {motion.position.set(oldX,oldZ);motion.speed=0;power.stop()}
         }
         if(trip.support(motion.position))trip.position.copy(motion.position)
-        else {motion.position.copy(trip.position);if(power.speed){motion.speed=0;power.stop()}}
+        else {motion.position.copy(trip.position);if(engineering&&!trip.walking.length)motion.destination=null;if(power.speed){motion.speed=0;power.stop()}}
       }
     }
     if(trip){
@@ -291,7 +300,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
         if(!motion.manual.lengthSq() && motion.position.distanceToSquared(goal)<.000001)enter(index)
       }else if(!motion.destination.equals(goal))visit.current=null
     }
-    if(!display&&zone&&zone.active>=0){
+    if(!engineering&&!display&&zone&&zone.active>=0){
       const stop=stops[zone.active]
       if(motion.destination||motion.manual.lengthSq()||motion.position.distanceToSquared(stop)>.00001)enter(-1)
     }
@@ -333,7 +342,13 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
       rig.root.position.y+=trip.altitude
       ring.position.y+=trip.altitude
       rig.root.rotation.z=options.reduced?0:trip.bank
-      artistLens(trip,lens,rig.root,project,dt,options.reduced||!!options.steady)
+      if(engineering)systemLens(trip,lens,rig,project,dt,options.reduced||!!options.steady,motion)
+      else artistLens(trip,lens,rig.root,project,dt,options.reduced||!!options.steady)
+    }else if(trip?.framework&&display){
+      const range=size.width/size.height<.86?14.6:12.1
+      lens.position.set(motion.position.x,3.62,motion.position.y+range)
+      lens.lookAt(motion.position.x,1.51,motion.position.y)
+      lens.updateMatrixWorld()
     }else if(!zoned){
       const wide=MathUtils.smoothstep(seconds,3,7.5)
       const y=trip?.altitude??0
@@ -429,8 +444,8 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
       const compact=size.width<=760||size.width/size.height<1.12
       const previousProgress=progress.current
       const direction=display.closing?-1:1
-      progress.current=options.reduced?Number(!display.closing):
-        MathUtils.clamp(progress.current+direction*dt/(display.fusion?(display.closing?.64:1.24):display.closing?.38:.68),0,1)
+      progress.current=options.reduced||trip?.runtime.skip?Number(!display.closing):
+        MathUtils.clamp(progress.current+direction*dt/(display.fusion?(display.closing?.64:1.24):display.closing?.38:engineering?(trip?.runtime.repeatView?.35:3.1):.68),0,1)
       if(display.fusion&&!options.reduced&&previousProgress<.62&&progress.current>=.62)motion.pose('Trace')
       const k=MathUtils.smoothstep(progress.current,0,1)
       lens.zoom=compact?1-.5*k:1
@@ -446,7 +461,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
       if(corridor.progress>.28)platform.current!.visible=false
       scene.background=corridor.bg
     }else if(corridor&&scene.background===corridor.bg){
-      scene.background=null;rig.setForm(options.form??'Origin')
+      scene.background=null;rig.setForm(options.form??'Origin',trip?.framework)
     }
     points.forEach((point,i)=>{
       const button=labels[i]
@@ -483,15 +498,15 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
   })
   const Station=engineering?Circuit:Studio
   return <>
-    {trip&&<fog attach="fog" args={art?["#f8f6fc",30,175]:["#f3f2ef",24,105]}/>}
-    <hemisphereLight intensity={2.1} groundColor={trip?"#edeae5":"#ffffff"}/>
-    <directionalLight position={[-4,7,4]} intensity={1.7}/>
+    {trip&&<fog attach="fog" args={engineering?["#0b151f",62,166]:art?["#f3e8fa",85,212]:["#f3f2ef",24,105]}/>}
+    <hemisphereLight intensity={engineering?2.1:art?2.55:2.1} color={art?'#fff7ff':'white'} groundColor={engineering?'#526479':art?'#c7aecb':trip?"#edeae5":"#ffffff"}/>
+    <directionalLight position={art?[6,9,4]:[-4,7,4]} intensity={art?1.42:1.7}/>
     <mesh ref={ripple} visible={false} rotation-x={-Math.PI/2}>
       <ringGeometry args={[.984,1,64]}/>
       <meshBasicMaterial transparent depthWrite={false} color={engineering?'#22d3ee':'#6548f5'}/>
     </mesh>
-    <group ref={platform}>{art?<Imaginarium trip={trip} hidden={!!display&&!display.lab} finished={zone!.finished} vision={!!options.vision} low={options.quality==="Low"} reduced={options.reduced}/>:trip&&<Landscape trip={trip} reduced={options.reduced} low={options.quality==="Low"} opening={opening}/> }<Floor trip={trip} paper={zoned&&!engineering} dark={engineering} rig={rig} motion={motion} follow={follow}/>
-      <group ref={gates}><group name="core">{engineering?<SystemCore/>:zoned&&!art&&<Core/>}</group>{!art&&points.map((point,i)=>zone?<Station universe={universe} vision={!!options.vision} key={i} index={i} point={point} scale={scale} motion={motion} finished={zone.finished[i]} active={zone.active} reduced={options.reduced}/>:<Portal universe={universe} vision={!!options.vision} key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
+    <group ref={platform}>{trip?.framework?<Framework trip={trip} presenting={!!display&&!display.lab} finished={zone!.finished} vision={!!options.vision} low={options.quality==="Low"} reduced={options.reduced}/>:art?<Imaginarium trip={trip} hidden={!!display&&!display.lab} finished={zone!.finished} vision={!!options.vision} low={options.quality==="Low"} reduced={options.reduced}/>:trip&&<Landscape trip={trip} reduced={options.reduced} low={options.quality==="Low"} opening={opening}/> }<Floor presenting={engineering&&!!display&&!display.lab} trip={trip} paper={zoned&&!engineering} dark={engineering} rig={rig} motion={motion} follow={follow}/>
+      <group ref={gates}><group name="core">{engineering&&!trip?<SystemCore/>:zoned&&!art&&<Core/>}</group>{!art&&points.map((point,i)=>zone?<Station universe={universe} vision={!!options.vision} key={i} index={i} point={point} scale={scale} motion={motion} finished={zone.finished[i]} active={zone.active} reduced={options.reduced}/>:<Portal universe={universe} vision={!!options.vision} key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
     </group>
     {display?.fusion&&<Echo rig={rig} dark={engineering} progress={progress}/>}
     {display&&!display.lab&&zone&&<Display fusion={display.fusion} dark={engineering} reduced={options.reduced} vision={!!options.vision} index={zone.active} step={display.step} technical={display.technical} progress={progress}/>}
