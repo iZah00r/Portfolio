@@ -1,3 +1,5 @@
+import {useSettings} from './settings'
+import {Minimap} from './minimap'
 import {Presenter} from './presenter'
 import {useCallback,useEffect,useRef,useState} from 'react'
 import Link from 'next/link'
@@ -8,6 +10,7 @@ import {profile,experience,groups} from './profile'
 import {demos} from './demos'
 import {DemoArt} from './demo-art'
 import './atlas.css'
+import './minimap.css'
 
 export const featured=demos.filter(d=>d.featured)
 export function plot(c:CanvasRenderingContext2D,t:Expedition){
@@ -51,6 +54,7 @@ export function plot(c:CanvasRenderingContext2D,t:Expedition){
 }
 export function Atlas({trip,enter,onZone}:{trip:Expedition,enter:(n:number)=>void,onZone?:(i:number)=>void}){
  const {sites,levels,xy,names,climbs}=trip.map
+ const {prefs,update}=useSettings()
  const art=trip.creative
  const [walk,steps]=useState(false)
  const [create,tools]=useState(false)
@@ -67,6 +71,7 @@ export function Atlas({trip,enter,onZone}:{trip:Expedition,enter:(n:number)=>voi
  const [presenting,setPresenting]=useState(false)
  const done=useCallback(()=>setPresenting(false),[])
  const present=()=>{trip.present();setPresenting(trip.show.active)}
+ const [selection,pick]=useState(-1)
  const [preview,choose]=useState(-1)
  const [,tick]=useState('')
  useEffect(()=>{
@@ -83,6 +88,7 @@ export function Atlas({trip,enter,onZone}:{trip:Expedition,enter:(n:number)=>voi
  const paths=art?(trip.framework?zones.syntax:zones.stroke).map(z=>{const d=demos.find(d=>d.zones.includes(z));return d?'/work/'+d.slug:''}):['/stroke','/syntax','','/about','','','/experience','/skills','/resume','/work','/contact']
  const open=()=>{if(trip.framework){tools(false);steps(false)}state.reset();state.panel=false;choose(-1);dialog.current?.showModal();plot(canvas.current!.getContext('2d')!,trip)}
  const go=(j:number)=>{
+   pick(-1)
    if(trip.method==='Guide'&&preview!==j&&!trip.airborne){
      trip.go(j);choose(j);plot(canvas.current!.getContext('2d')!,trip);return
    }
@@ -96,6 +102,10 @@ export function Atlas({trip,enter,onZone}:{trip:Expedition,enter:(n:number)=>voi
  }} onLostPointerCapture={()=>trip.input.setScalar(0)} onKeyDown={e=>{if(e.key===' ')trip.input.set(x,y,z)}} onKeyUp={()=>trip.input.setScalar(0)}>{name}</button>
 
  return <>
+ {!post&&!presenting&&<Minimap trip={trip} selected={selection} select={pick} expand={open} direct={!!paths[selection]} travel={method=>{
+    if(method==='Quick Access'){pick(-1);if(!art&&selection<2)enter(selection);else location.assign(paths[selection]);return}
+    trip.method=method;go(selection)
+ }}/>}
  {!art&&<div hidden className="canvas-prints">{featured.map(d=><DemoArt key={d.slug} project={d}/>)}</div>}
  <span className="atelier-location">{names[i]??trip.mode}{!trip.framework&&"　/　"}{!trip.framework&&String(i<0?'—':art?levels[i]+' m':i<2||i===9?'03':[5,6,7,8].includes(i)?'02':'01')}</span>
  {post&&<button className="exit-post" onClick={postcard}>Exit postcard ×</button>}
@@ -148,6 +158,7 @@ export function Atlas({trip,enter,onZone}:{trip:Expedition,enter:(n:number)=>voi
  <dialog onClose={()=>{if(preview>=0&&state.target>=0)trip.go(preview);choose(-1)}} className="atlas-panel" ref={dialog} aria-label={trip.framework?"Computational Atlas":art?"Creative Atlas":"Origin Atlas"}>
  <button style={{float:'right'}} onClick={()=>dialog.current?.close()}>Close ×</button>
  <h2>{trip.framework?"Computational":art?"Creative":"Origin"} Atlas</h2>
+ {prefs.minimap==='Hidden'&&<button onClick={()=>update('minimap','Expanded')}>Restore minimap</button>}
  <label>Travel by <select value={trip.method} onChange={e=>{state.clearGuide();choose(-1);trip.method=e.target.value;tick(trip.method)}}>
  {['Fly','Walk','Guide','Quick Access'].map(s=><option key={s} disabled={(s==='Walk'||s==='Guide')&&trip.airborne}>{s}</option>)}</select></label>
  {trip.method==='Guide'&&<p>Pick a destination to preview the route. Follow the {trip.framework?"cyan":art?"violet":"orange"} cursor at your own pace.</p>}
@@ -166,6 +177,7 @@ export function Atlas({trip,enter,onZone}:{trip:Expedition,enter:(n:number)=>voi
  const r=e.currentTarget.getBoundingClientRect()
  sites.forEach((p,j)=>{const [x,y]=xy(p.x,p.y);if(Math.hypot((e.clientX-r.left)*800/r.width-x,(e.clientY-r.top)*550/r.height-y)<38)go(j)})
  }}/>
- <nav>{names.map((name,j)=><button key={name} onClick={()=>go(j)}>{trip.seen.has(j)?'●':'○'} {name}</button>)}</nav>
+ {selection>=0&&<p>Selected · {names[selection]}</p>}
+ <nav>{names.map((name,j)=><button aria-current={j===selection?'location':undefined} key={name} onClick={()=>go(j)}>{trip.seen.has(j)?'●':'○'} {name}</button>)}</nav>
  </dialog></>
 }

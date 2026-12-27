@@ -84,3 +84,7 @@ Self Creation · 4 focused tests, TypeScript, lint and production build passed. 
 ### Infinite Framework · owner review
 
 SYNTAX now uses three elevations, seven project destinations, a separate Core and the shared movement, cursor and presentation systems. Type check, lint, production build and 23 focused tests passed. Headless Chrome with SwiftShader opened all seven demos and verified the sample API, Genesis, Cascade skip, free flight, Atlas, zoom controls and a 390×844 record selection. Origin and STROKE received route smoke checks. Initial desktop transfer was 636,950 bytes including the document in a reduced-motion run. Hardware FPS and physical Pixel checks remain open. [Overview](evidence/framework/overview.jpg) · [Mobile](evidence/framework/mobile.jpg) · [Inspector](evidence/framework/execution.jpg).
+
+### Compass · visual review
+
+Type check, lint, production build and 12 focused navigation tests passed. Chrome verified the three maps, selection, Atlas handoff, elevation inspection, guide, walking, cancellation, flight, ascent, direct access, collapse across worlds and exhibition recovery. Expanded HUD bounds checked at 1280×720, 820×760, 390×844, 844×390 and 320×568. [Screenshots](evidence/compass/) use desktop Chrome with reduced motion. Physical phone testing remains open.

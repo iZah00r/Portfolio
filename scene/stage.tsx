@@ -293,6 +293,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
       else if(opening===null)state.update(trip,motion,Math.min(.1,dt),options.reduced,options.interactions!==false&&!trip.postcard)
       else state.enabled=false
     }
+    trip?.updateMinimap?.(motion)
     if(visit.current!==null){
       const index=visit.current,goal=stops[index]
       if(!motion.destination){

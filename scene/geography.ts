@@ -226,6 +226,7 @@ export class Expedition{
  go=(_i:number)=>{}
  map:typeof originMap
  creative:boolean
+ updateMinimap?:(motion:import('./controller').Motion)=>void
  pickStudio?:(ray:import('three').Raycaster)=>number
  studio={time:18,tool:'',phase:0,playing:false,age:0,color:'#7658d2',bend:62,copies:12,ink:'#6548f5',core:false,preset:0}
  runtime={cascade:-1,repeated:false,action:'',elapsed:0,step:0,running:false,focus:0,skip:false,repeatView:false,presented:new Set<number>()}

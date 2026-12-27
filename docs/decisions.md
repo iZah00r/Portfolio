@@ -83,3 +83,7 @@ D46 · POINT ZERO Self Creation uses the first Power Leap and impact of World Fo
 ### SYNTAX — Infinite Framework
 
 Use the owner's two reference sheets for composition. The three-level bus and seven exhibits share the expedition graph. Spatial names leave content IDs intact. Data Vault retains Neural and labels the record exercise as a separate simulation. No new dependencies or external services.
+
+### Compass
+
+One SVG minimap uses each Expedition graph and the existing scene frame. Atlas owns selection and travel. Settings stores the shared visibility preference. The marker pins to the edge beyond the mapped platforms.
