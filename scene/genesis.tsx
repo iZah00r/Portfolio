@@ -407,9 +407,9 @@ function create(){
     if(show)show.draw(line,rig)
     const corridor=props.corridor?.pending?props.corridor:null
     if(corridor)corridor.draw(line,fill)
-    const exploring=!corridor&&!show&&!!trip?.explore.enabled&&opening===null&&!o.paused
+    const exploring=!trip?.atlas.open&&!corridor&&!show&&!!trip?.explore.enabled&&opening===null&&!o.paused
     if(exploring)nearby.draw(trip,rig,m,line,cheap)
-    const demand=trip?.framework&&(trip.runtime.cascade>=0||trip.runtime.action&&trip.runtime.elapsed<1.4||trip.studio.time>1&&trip.studio.time<17)?8:trip?.creative&&trip.studio.time>1&&trip.studio.time<15?8:corridor?(corridor.progress<.67?8:0):show?show.demand:forging?Number(drawing)*8:exploring&&trip.explore.selected&&trip.explore.time<1.34&&(trip.explore.action==='Unfold'||trip.explore.action==='Fragment')?4:creation<divide?0:drawing||instruments.filter(slot=>slot.busy).length>=5||construction.length||trip?.steps.length||trip?.boost||trip?.powerBoost||ability&&ability!=='Cursor Surf'||unfoldingScene?8:
+    const demand=trip?.atlas.open?(trip.atlas.phase<.8?8:0):trip?.framework&&(trip.runtime.cascade>=0||trip.runtime.action&&trip.runtime.elapsed<1.4||trip.studio.time>1&&trip.studio.time<17)?8:trip?.creative&&trip.studio.time>1&&trip.studio.time<15?8:corridor?(corridor.progress<.67?8:0):show?show.demand:forging?Number(drawing)*8:exploring&&trip.explore.selected&&trip.explore.time<1.34&&(trip.explore.action==='Unfold'||trip.explore.action==='Fragment')?4:creation<divide?0:drawing||instruments.filter(slot=>slot.busy).length>=5||construction.length||trip?.steps.length||trip?.boost||trip?.powerBoost||ability&&ability!=='Cursor Surf'||unfoldingScene?8:
       trip?.path.length||vision&&visionAge<1.6?4:0
     if(creation<divide)swarm.update(1,0,true)
     else swarm.update(h,demand,still)

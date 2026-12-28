@@ -293,6 +293,12 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
       else if(opening===null)state.update(trip,motion,Math.min(.1,dt),options.reduced,options.interactions!==false&&!trip.postcard)
       else state.enabled=false
     }
+    if(trip&&!trip.creative){
+      const a=trip.atlas
+      a.yaw=motion.yaw
+      if(a.command){a.command=false;if(!options.reduced&&trip.active===5&&!trip.walking.length)motion.pose('Point')}
+      a.mix=options.reduced?Number(a.open):MathUtils.clamp(a.mix+dt*(a.open?1.35:-2.8),0,1)
+    }
     trip?.updateMinimap?.(motion)
     if(visit.current!==null){
       const index=visit.current,goal=stops[index]
@@ -437,6 +443,20 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
           lens.position.set(target.x+d*Math.sin(a)*Math.cos(b),target.y+d*Math.sin(b),target.z+d*Math.cos(a)*Math.cos(b))
           lens.lookAt(target);lens.updateMatrixWorld()
         }
+      }
+      if(trip?.atlas.mix){
+        const a=trip.atlas,k=MathUtils.smoothstep(a.mix,0,1),aspect=size.width/size.height
+        const compact=size.width<760,arc=options.reduced?0:Math.sin(a.phase*Math.PI)
+        const distance=Math.max(a.expanded?19:21, (compact?24:34)/aspect)
+        viewRay.set(0,0,-1).applyQuaternion(lens.quaternion).multiplyScalar(distance).add(lens.position)
+        project.set(23+(compact?0:1.12)+a.focus,4.25+(compact?-distance*.024:.36)+(a.stack?.25:0),-28.6)
+        const x=project.x,y=project.y
+        project.set(x+(.38+arc*.11)*distance,y+.204*distance,-28.6+distance)
+        lens.position.lerp(project,k)
+        project.set(x,y,-28.6)
+        lens.lookAt(viewRay.lerp(project,k));lens.updateMatrixWorld()
+        composed=MathUtils.lerp(composed,1,k)
+        a.camera=lens
       }
       if(trip?.show.active)composed=trip.show.camera(lens,composed)
       if(lens.zoom!==composed){lens.zoom=composed;lens.updateProjectionMatrix()}

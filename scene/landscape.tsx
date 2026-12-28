@@ -2,8 +2,9 @@ import {useEffect,useState} from 'react'
 import {useFrame} from '@react-three/fiber'
 import * as T from 'three'
 import {foundationTime,strike} from './forge'
+import {observatory} from './observatory'
 import {crossings} from './crossings'
-import {sites,radii,names,ground,decks as dimensions,levels,spans,type Expedition} from './geography'
+import {sites,radii,names,ground,decks as dimensions,type Expedition} from './geography'
 import {profile} from '../foundation/profile'
 import {historyItems} from './presentation'
 import {featured} from '../foundation/atlas'
@@ -82,8 +83,7 @@ function create(trip:Expedition,low:boolean){
  }
  const guide=stroke(root,sample(48,()=>new V()),'#e65c34')
  guide.frustumCulled=false
- const mini=(x:number,y:number,z:number)=>new V(x*.095,1.35+y*.066,-2+(z+54)*.041)
- const location=new T.Mesh(new T.SphereGeometry(.17,10,8),new T.MeshBasicMaterial({color:'#d64b16'}))
+ const atlas=observatory(trip,label)
  const nodes=sites.map((site,i)=>{
    const g=new T.Group(),h=ground(site.x,site.y)
    g.position.set(site.x,h,site.y);root.add(g)
@@ -125,12 +125,12 @@ function create(trip:Expedition,low:boolean){
      lettering.position.copy(sprite.position);lettering.scale.copy(sprite.scale)
      hall.remove(sprite);sprite.material.dispose();hall.add(lettering)
    }
-   if(i!==2&&i!==4){
+   if(i!==2&&i!==4&&i!==5){
      const h=[10,10,0,5,0,5,7.8,7.8,3,11,3][i]
      const x=i===0?0:i===1?11:0,z=i===1?-.5:-d+.6
      box(hall,x,h/2,z,i===0?18:i===1?13:w*1.87,h,.52)
      sign(names[i].toUpperCase(),x,h*.84,z+.42,h*(i===1?.23:i===0?.28:.225))
-     box(hall,x,h*.69,z+.32,w*.32,.065,.1,i===1||i===7||i===5?cyan:purple)
+     box(hall,x,h*.69,z+.32,w*.32,.065,.1,i===1||i===7?cyan:purple)
      if(i<2)sign(i?'DEVELOPMENT WORLD':'DESIGN WORLD',x,5.45,z+.5,i===1?.94:1.28)
    }
    if(i===0)ribbon(hall,true)
@@ -171,28 +171,9 @@ function create(trip:Expedition,low:boolean){
      hall.userData.dual={band,cage}
      sign('ORIGIN NEXUS',0,.85,6,1.44)
    }
-   if(i===5)box(hall,0,.61,-2,12,1.22,5.4)
    if(i===5){
-     for(const {points} of spans)stroke(g,points.filter((_,j)=>j%4===0).map(p=>mini(p.x,p.y,p.z)),gray)
-     sites.forEach((p,k)=>{
-       const m=mini(p.x,levels[k],p.y),[x,z]=dimensions[k]
-       const model=new T.Mesh(new T.BoxGeometry(.19*x,.14,.082*z),new T.MeshBasicMaterial({color:k===0?purple:k===1?cyan:bronze}))
-       model.position.copy(m);parts.add(model)
-       if(k!==2){
-         for(const s of [-1,1])box(hall,m.x+.05*s*x,m.y-.5,m.z,.12,1,.14,bronze)
-         if(k===4){
-           const gem=new T.Mesh(new T.OctahedronGeometry(.37),surface(ivory));gem.position.copy(m);gem.position.y+=.48;hall.add(gem)
-         }else if(k<2){
-           const arch=new T.Mesh(k?new T.BoxGeometry(1,.12,.32):new T.TorusGeometry(.51,.09,6,20,PI),surface(k?cyan:purple))
-           arch.position.copy(m);arch.position.y+=k?.65:.1;hall.add(arch)
-           if(k)for(const s of [-1,1])box(hall,m.x+s*.46,m.y+.32,m.z,.1,.64,.32,cyan)
-         }else box(hall,m.x,m.y+.18,m.z-.1,.13*x,.34,.18)
-       }
-       print(String(k).padStart(2,'0'),m.x,m.y+.35,m.z,.39)
-     })
-     parts.add(location)
-     const face=new T.Mesh(new T.PlaneGeometry(800*.095/6,550*.041/3.82),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}))
-     face.rotation.x=-PI/2;face.position.set(0,1.9,-2.29);g.add(face);trip.board=face
+     g.add(atlas.root)
+     box(hall,0,-.075,d+.02,2*w,.046,.06,'#30343a')
    }
    if(i===6)historyItems.forEach((item,j)=>{
      const x=(j-(historyItems.length-1)/2)*3.84
@@ -267,7 +248,6 @@ function create(trip:Expedition,low:boolean){
    decks.visible=show.mix<.55
    const pos=trip.position
    if(still||trip.postcard)t=0
-   location.position.set(pos.x*.095,1.55+trip.altitude*.066,-2+(pos.y+54)*.041)
    const ftime=trip.forgeTime,forming=trip.forging
    const reveal=forming?smooth(ftime,strike,5.4):smooth(sec,3,6.55)
    field.visible=reveal>.1&&show.mix<.55
@@ -336,9 +316,10 @@ function create(trip:Expedition,low:boolean){
      }
      g.visible=forming?(ftime>=begin):(i<2||i===4)&&reveal>.2||i===trip.current||distance<(145+trip.distance*29)*reveal
      if(show.mix>.55&&i!==show.id)g.visible=false
-     node.guides.visible=g.visible&&(vision||forming&&structure<1)&&!show.active
+     node.guides.visible=g.visible&&(trip.atlas.open&&trip.atlas.world===0&&trip.atlas.selected===i||vision||forming&&structure<1)&&!show.active
+     if(trip.atlas.open&&i===5)g.visible=true
      if(!g.visible)return
-     if(i===5)g.children[g.children.length-1].visible=!forming&&distance<16
+
      if(!assigned&&!node.done&&(i===trip.active||trip.path[0]===i&&trip.duration-trip.elapsed<3.5)&&sec>=6.6&&node.start<0)node.start=t
      const elapsed=node.start<0?-1:t-node.start
      const amount=node.done||still?1:smooth(elapsed,.42,3.15)
@@ -398,12 +379,6 @@ function create(trip:Expedition,low:boolean){
          }
        }
 
-       if(i===5){
-         for(let k=0;k<spans.length;k++){
-           const {a,b}=spans[k]
-           lines[k+4].material=e.next===a&&i===b||e.next===b&&i===a?materials.get(cyan)!:materials.get(gray)!
-         }
-       }
        if(i===7||i===6||i===9)parts.children.forEach((obj,j)=>{
          const d=Math.hypot(pos.x-g.position.x-obj.position.x,pos.y-g.position.z-obj.position.z)
          const k=still?0:1-smooth(d,1.4,6)
@@ -453,8 +428,11 @@ function create(trip:Expedition,low:boolean){
        assigned=true
      }
    })
+   const assembly=forming?smooth(ftime,foundationTime(5)+.24,foundationTime(5)+2.42):1
+   atlas.root.visible=assembly>0&&show.id!==5
+   if(atlas.root.visible)atlas.update(t,still,assembly,pos.distanceTo(sites[5]))
  }
- return {root,update,dispose(){textures.forEach(m=>m.dispose());root.traverse(o=>{if(o instanceof T.Sprite)o.material.dispose()});disposeTree(root)}}
+ return {root,update,dispose(){atlas.dispose();textures.forEach(m=>m.dispose());root.traverse(o=>{if(o instanceof T.Sprite)o.material.dispose()});disposeTree(root)}}
 }
 export function Landscape({trip,low,reduced,opening,vision}:{vision:boolean,trip:Expedition,low:boolean,reduced:boolean,opening:number|null}){
  const [land]=useState(()=>create(trip,low))

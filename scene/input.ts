@@ -1,5 +1,5 @@
 import {Plane,Raycaster,Vector2,Vector3,type Camera} from 'three'
-import {sites,type Expedition,xy} from './geography'
+import {type Expedition} from './geography'
 import {powers} from './powers'
 import {Motion} from './controller'
 import type {Options} from '../app/model'
@@ -97,12 +97,9 @@ export function bind(canvas:HTMLCanvasElement,camera:Camera,m:Motion,options:()=
       const site=trip.pickStudio(ray)
       if(site>=0&&site!==trip.active){trip.go(site);return}
     }
-    if(trip?.board?.visible&&trip.position.distanceTo(sites[5])<10){
-      const uv=ray.intersectObject(trip.board)[0]?.uv
-      if(uv){
-        const i=sites.findIndex(p=>Math.hypot(uv.x*800-xy(p.x,p.y)[0],(1-uv.y)*550-xy(p.x,p.y)[1])<38)
-        if(i>=0){trip.go(i);return}
-      }
+    if(trip?.active===5&&!trip.walking.length&&trip.atlas.pick){
+      const id=trip.atlas.pick(ray)
+      if(id!==-1){trip.atlas.inspect?.(id);return}
     }
     const hit=ray.ray.intersectPlane(plane,new Vector3())
     if(!hit||options().paused)return

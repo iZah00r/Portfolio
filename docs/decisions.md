@@ -90,3 +90,5 @@ One SVG minimap uses each Expedition graph and the existing scene frame. Atlas o
 
 ### Origin Nexus
 Retain eleven canonical destinations and shared expedition routing. Three main terraces have local height offsets for the identity galleries and featured work. The Nexus uses a rectangular plaza. Atlas and Compass derive their positions from the same sites and spans. Use approved experience dates and demo artwork only.
+
+Atlas Nexus retains Origin destination 5. The single physical model uses the three canonical charts and groups height offsets into three inspection layers. Selection previews are independent of committed travel.

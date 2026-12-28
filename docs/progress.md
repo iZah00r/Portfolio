@@ -92,3 +92,5 @@ Type check, lint, production build and 12 focused navigation tests passed. Chrom
 ### Origin Nexus · owner visual review
 
 Updated Origin layout, installations, Forge shots and dock. 29 focused tests, type check, lint and production build passed. Headless Chrome with SwiftShader reached eleven destinations, opened nine presentations, completed World Forge and transferred to STROKE. STROKE and SYNTAX route smoke checks passed. [Desktop](evidence/nexus/desktop.jpg) and [mobile viewport](evidence/nexus/mobile.jpg) use reduced motion. Physical mobile, reference GPU performance, detailed collision and full accessibility verification remain open.
+
+Atlas Nexus · 13 focused tests, lint, types and production build passed. Chrome SwiftShader verified Walk, Fly, Guide persistence, About direct access, model picking, six model switches, rapid switching and onward travel to Logic Engine. [Desktop](evidence/nexus/atlas.jpg) · [mobile viewport](evidence/nexus/atlas-mobile.jpg). Physical touch, GPU retention and complete Forge choreography remain unverified.

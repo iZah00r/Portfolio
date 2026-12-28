@@ -1,4 +1,5 @@
 import {useSettings} from './settings'
+import {Observatory} from './observatory'
 import {Minimap} from './minimap'
 import {Presenter} from './presenter'
 import {useCallback,useEffect,useRef,useState} from 'react'
@@ -86,10 +87,24 @@ export function Atlas({trip,enter,onZone}:{trip:Expedition,enter:(n:number)=>voi
  },[trip,onZone])
  const i=trip.active
  const paths=art?(trip.framework?zones.syntax:zones.stroke).map(z=>{const d=demos.find(d=>d.zones.includes(z));return d?'/work/'+d.slug:''}):['/stroke','/syntax','','/about','','','/experience','/skills','/resume','/work','/contact']
- const open=()=>{if(trip.framework){tools(false);steps(false)}state.reset();state.panel=false;choose(-1);dialog.current?.showModal();plot(canvas.current!.getContext('2d')!,trip)}
+ const directory=()=>{if(trip.framework){tools(false);steps(false)}state.reset();state.panel=false;choose(-1);dialog.current?.showModal();plot(canvas.current!.getContext('2d')!,trip)}
+ const [inspecting,inspect]=useState(false)
+ const open=(hit=-1)=>{
+   if(art){directory();return}
+   Object.assign(trip.atlas,{open:true,world:hit<=-2&&hit>=-4?-2-hit:0,phase:1,command:true,selected:hit>=0?hit:hit===-1?selection:-1})
+   pick(trip.atlas.selected);inspect(true)
+ }
+ useEffect(()=>{
+   trip.atlas.inspect=open
+   return ()=>{trip.atlas.inspect=undefined}
+ })
+ const leave=()=>{
+   Object.assign(trip.atlas,{open:false,selected:-1,world:0,layer:-1,angle:0,zoom:1,stack:false,expanded:false,routes:false,structure:false})
+   inspect(false)
+ }
  const go=(j:number)=>{
    pick(-1)
-   if(trip.method==='Guide'&&preview!==j&&!trip.airborne){
+   if(dialog.current?.open&&trip.method==='Guide'&&preview!==j&&!trip.airborne){
      trip.go(j);choose(j);plot(canvas.current!.getContext('2d')!,trip);return
    }
    dialog.current?.close()
@@ -102,14 +117,23 @@ export function Atlas({trip,enter,onZone}:{trip:Expedition,enter:(n:number)=>voi
  }} onLostPointerCapture={()=>trip.input.setScalar(0)} onKeyDown={e=>{if(e.key===' ')trip.input.set(x,y,z)}} onKeyUp={()=>trip.input.setScalar(0)}>{name}</button>
 
  return <>
- {!post&&!presenting&&<Minimap trip={trip} selected={selection} select={pick} expand={open} direct={!!paths[selection]} travel={method=>{
+ {inspecting&&<Observatory trip={trip} select={pick} leave={leave} index={directory} travel={(j,method,world)=>{
+   pick(-1)
+   if(method==='Enter'){
+     try{sessionStorage.setItem('atlas.onward',JSON.stringify([world,j]))}catch{/* World access remains available without storage. */}
+     enter(world-1);return
+   }
+   if(method==='Quick Access'){if(j<2)enter(j);else if(paths[j])location.assign(paths[j]);return}
+   trip.method=method;trip.go(j)
+ }}/>}
+ {!inspecting&&!post&&!presenting&&<Minimap trip={trip} selected={selection} select={pick} expand={()=>open()} direct={!!paths[selection]} travel={method=>{
     if(method==='Quick Access'){pick(-1);if(!art&&selection<2)enter(selection);else location.assign(paths[selection]);return}
     trip.method=method;go(selection)
  }}/>}
  {!art&&<div hidden className="canvas-prints">{featured.map(d=><DemoArt key={d.slug} project={d}/>)}</div>}
  <span className="atelier-location">{names[i]??trip.mode}{!trip.framework&&"　/　"}{!trip.framework&&String(i<0?'—':art?levels[i]+' m':i<2||i===9?'03':[5,6,7,8].includes(i)?'02':'01')}</span>
  {post&&<button className="exit-post" onClick={postcard}>Exit postcard ×</button>}
- <button className="atlas-access" onClick={open}>{art?<><svg width="24" height="21" viewBox="0 0 24 21" stroke="currentColor" fill="none"><path d="M2 5l7-3 6 3 7-3v14l-7 3-6-3-7 3zM9 2v14m6-11v14"/></svg> Atlas</>:"Atlas ↗"}</button>
+ <button className="atlas-access" onClick={()=>open()}>{art?<><svg width="24" height="21" viewBox="0 0 24 21" stroke="currentColor" fill="none"><path d="M2 5l7-3 6 3 7-3v14l-7 3-6-3-7 3zM9 2v14m6-11v14"/></svg> Atlas</>:"Atlas ↗"}</button>
  <div className="compass" data-home={art||i===2} data-walk={walk||undefined} data-create={create||undefined}>
  {!trip.airborne&&<button aria-expanded={walk} onClick={()=>{steps(!walk);tools(false);trip.method='Walk'}}>Walk</button>}
 
@@ -123,11 +147,11 @@ export function Atlas({trip,enter,onZone}:{trip:Expedition,enter:(n:number)=>voi
  {trip.steps.length>0&&<>{[1,0,-1].map((d,k)=><button key={d} aria-pressed={trip.stepDir===d} onClick={()=>trip.stepDir=d}>{['Up','Pause','Down'][k]}</button>)}</>}
  {!art&&<><button aria-pressed={prefs.vision==='On'} onClick={()=>document.querySelector<HTMLButtonElement>('.origin .dock .vision-toggle')?.click()}>Vision</button>
  <button onClick={()=>document.querySelector<HTMLElement>('.origin .power-tools summary')?.click()}>Tools</button>
- <button onClick={open}>Atlas</button></>}
- {trip.airborne||trip.walking.length?<button onClick={()=>trip.cancel()}>{trip.path.length?'Cancel flight to '+names[trip.path[0]]+' ×':trip.free?'Return':'Cancel'}</button>:!art&&i>=0&&i!==2?<button onClick={()=>i<2?enter(i):present()}>{i<2?'Enter ':''}{names[i]} ↗</button>:null}
+ <button onClick={()=>open()}>Atlas</button></>}
+ {trip.airborne||trip.walking.length?<button onClick={()=>trip.cancel()}>{trip.path.length?'Cancel flight to '+names[trip.path[0]]+' ×':trip.free?'Return':'Cancel'}</button>:!art&&i>=0&&i!==2?<button onClick={()=>i<2?enter(i):i===5?open():present()}>{i<2?'Enter ':''}{names[i]} ↗</button>:null}
  {!art&&!trip.airborne&&!trip.walking.length&&i>=0&&i<=2&&<button onClick={present}>{i===2?'Point Zero':'Preview '+names[i]}</button>}
  </div>
- {presenting&&<Presenter trip={trip} enter={enter} map={open} done={done}/>}
+ {presenting&&<Presenter trip={trip} enter={enter} map={directory} done={done}/>}
  {state.enabled&&state.available&&<details className="mind" onToggle={e=>{state.panel=e.currentTarget.open;if(!state.panel)state.reset()}}>
    <summary>Manipulate</summary>
    <section aria-label="Cursor Telekinesis">

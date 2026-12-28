@@ -170,7 +170,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  useEffect(()=>{
    if(!shifting||routing)return
    const key=(e:KeyboardEvent)=>{
-     if(e.key==='Escape'){corridor.pending=false;shift(false);return}
+     if(e.key==='Escape'){sessionStorage.removeItem("atlas.onward");corridor.pending=false;shift(false);return}
      if(e.key==='Enter')finishShift()
    }
    const timer=setTimeout(finishShift,reduced?0:corridor.duration)
@@ -180,7 +180,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  useEffect(()=>{
    const media=matchMedia('(prefers-reduced-motion: reduce)')
    const sync=()=>setSystem(media.matches)
-   const visibility=()=>setHidden(document.hidden||!!document.querySelector('dialog[open]:not(.unfold,.presenter)'))
+   const visibility=()=>setHidden(document.hidden||!!document.querySelector('dialog[open]:not(.unfold,.presenter,.observatory)'))
    document.addEventListener('toggle',visibility,true)
    sync();visibility();media.addEventListener('change',sync);document.addEventListener('visibilitychange',visibility)
    return ()=>{document.removeEventListener('toggle',visibility,true);media.removeEventListener('change',sync);document.removeEventListener('visibilitychange',visibility)}
@@ -260,6 +260,18 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    window.addEventListener('keydown',skip,true)
    return ()=>{clearTimeout(timer);window.removeEventListener('pointerdown',skip,true);window.removeEventListener('keydown',skip,true)}
  },[opening,reduced,permitted,error,zoned,state])
+ useEffect(()=>{
+   if(!zoned||state==='Loading'||opening!==null||!expanded.current)return
+   let raw
+   try{raw=sessionStorage.getItem('atlas.onward')
+   if(!raw)return
+   sessionStorage.removeItem('atlas.onward')}catch{return}
+   const target=/^\[([12]),([0-8])\]$/.exec(raw)
+   if(target&&+target[1]===(engineering?2:1)&&trip.map.sites[+target[2]]){
+     const id=+target[2]
+     window.requestAnimationFrame(()=>{trip.method='Fly';trip.go(id)})
+   }
+ },[zoned,engineering,trip,state,opening])
  if(!permitted||error)return <>{!ready&&!zoned&&<PointZero epoch={epoch}/>}<div className={ready?'':'origin-pending'}>
    {error&&<aside role="status">{error}. Lightweight view. <button onClick={()=>fail('')}>Retry 3D</button></aside>}{children}</div></>
  const intro=opening!==null&&!reduced

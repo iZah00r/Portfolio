@@ -4,7 +4,7 @@ import {Vector2,Vector3,MathUtils} from 'three'
 export const names=['STROKE','SYNTAX','Point Zero','About Me','Origin Nexus','Atlas Observatory','Experience','Skills','CV','Featured Work','Contact']
 export const sites=[[-41,-85],[41,-85],[0,0],[-18,-25],[0,-47],[18,-25],[-28,-47],[28,-47],[-12,-7],[0,-108],[12,-7]].map(([x,z])=>new Vector2(x,z))
 export const levels=[16,16,0,1,6,1,6,6,0,24,0]
-export const decks=[[18,11],[18,11],[7,9],[7,5],[12,10],[7,5],[12,7],[12,7],[4,4],[20,9],[4,4]]
+export const decks=[[18,11],[18,11],[7,9],[7,5],[12,10],[12,8],[12,7],[12,7],[4,4],[20,9],[4,4]]
 export const radii=decks.map(([w,h])=>Math.max(w,h))
 export function clearance(i:number,p:Vector2){
  const [x,z]=decks[i]
@@ -17,7 +17,7 @@ export const xy=(x:number,z:number)=>[400+x*6,474+z*3.82]
 export function ground(x:number,z:number){
  return levels[sites.findIndex(p=>p.x===x&&p.y===z)]??0
 }
-const obstacles=[[4,0,-8,2.5,36],[5,0,-5,1.8,9],[8,0,-6,1,11],[10,0,-5,1,12],[3,-7,-4,1,19]]
+const obstacles=[[4,0,-8,2.5,36],[5,5,-3.6,2,7],[5,2,-3.6,1.25,7],[5,8,-3.6,1.25,7],[8,0,-6,1,11],[10,0,-5,1,12],[3,-7,-4,1,19]]
 export class Expedition{
  orbit=0
  tilt=0
@@ -218,7 +218,10 @@ export class Expedition{
  active=2
  origin=new Vector2()
  departure=0
- board?:import("three").Mesh
+ atlas={open:false,mix:0,world:0,selected:-1,layer:-1,angle:0,zoom:1,stack:false,structure:false,routes:false,expanded:false,
+   phase:1,repeat:false,yaw:0,command:false,focus:0,
+   pick:undefined as undefined|((ray:import('three').Raycaster)=>number),
+   inspect:undefined as undefined|((id:number)=>void),camera:undefined as undefined|import('three').Camera}
 
  run=false
  jump=()=>{}
