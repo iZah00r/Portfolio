@@ -1,0 +1,56 @@
+body:has(.origin:not(.design-world)) .mast .brand{display:none}
+.origin:not(.design-world){background:radial-gradient(ellipse at 54% 36%,#fffdf8,#f6ebe6 52%,#ddcdca);--gap:2vw}
+.origin:not(.design-world) .world-title{opacity:0}
+.origin:not(.design-world) .world-title:hover{opacity:1;background:#fff9f0}
+.origin:not(.design-world) .dock a{white-space:nowrap}
+.origin:not(.design-world) .world-title:focus-visible{opacity:1}
+.nexus-bar{position:absolute;inset:15px 222px auto 2%;display:flex;gap:12px;align-items:start;pointer-events:none}
+.nexus-bar strong{font:700 21px Space;letter-spacing:.48em;padding-left:14px;border-left:2px solid #7227ac;margin-right:auto}
+.nexus-bar small{display:block;font:600 9px Space;letter-spacing:.34em}
+.origin:not(.design-world) :is(.nexus-bar button,.dock button:first-child,.dock a){border-radius:28px;pointer-events:auto;background:linear-gradient(#514e52,#242328);color:white;min-height:34px;padding:0 20px;font:600 12px Space;letter-spacing:.09em;text-transform:uppercase}
+.origin:not(.design-world) .nexus-bar button:first-of-type{background:linear-gradient(#984ad6,#552490)}
+.origin:not(.design-world) .nexus-bar button:last-child{background:linear-gradient(#129ebe,#026381)}
+.origin:not(.design-world) .dock button:first-child{right:90px;top:15px}
+.origin:not(.design-world) .dock button:first-child svg{display:none}
+.origin:not(.design-world) .dock a{bottom:12px;border-radius:12px;height:40px}
+.origin:not(.design-world) .compass{bottom:12px;border-radius:28px;min-height:40px;background:#fffaf6ed}
+.origin:not(.design-world) .compass button{min-height:32px;padding:6px 12px;border-radius:22px}
+.origin:not(.design-world) .compass button:first-child,.origin:not(.design-world) .compass button[aria-pressed=true]{background:#ecdbff}
+.origin:not(.design-world):has(.power-tools details[open]) .compass{z-index:4}
+.origin:not(.design-world) .power-tools details[open] summary{position:fixed;right:2%;top:18%}
+.origin:not(.design-world) .atelier-location{top:auto;bottom:13px;border-radius:12px;border:1px solid #c7b8af;padding:12px 16px;background:#fffaf6ed;font:bold 11px Space}
+.origin:not(.design-world) .minimap{right:1%;bottom:64px;width:clamp(160px,15vw,195px)}
+.origin:not(.design-world) .minimap[data-compact]{width:auto}
+.origin:not(.design-world) .power-tools details[open] summary{display:grid}
+.origin:not(.design-world) .compass button:hover{background:#ede0ff}
+.origin:not(.design-world) .lens-controls{left:1%;right:auto;gap:1px}
+.origin:not(.design-world) .lens-controls section{left:52px;right:auto}
+.origin:not(.design-world) .lens-controls :is(summary,button){min-width:32px;min-height:32px}
+.origin:not(.design-world) .mind{bottom:66px}
+.origin:not(.design-world) :is(.atlas-access,.dock .vision-toggle,.power-tools summary){display:none}
+.origin:is([data-shift],[data-genesis],:has(.exit-post),:has(.presenter[open])) .nexus-bar{display:none}
+@media(max-width:900px),(max-height:540px){
+ .origin:not(.design-world) .compass{max-width:96vw;bottom:5px;flex-wrap:nowrap;overflow:auto;justify-content:start}
+ .origin:not(.design-world) .compass button{font-size:11px;padding-inline:8px;white-space:nowrap}
+ .origin:not(.design-world) .dock a,.origin:not(.design-world) .atelier-location{bottom:56px;font-size:10px;padding-inline:9px}
+ .origin:not(.design-world) .mind{bottom:104px}
+ .origin:not(.design-world) .minimap{bottom:106px;top:auto;right:10px}
+ .nexus-bar{right:123px;gap:4px}
+ .nexus-bar strong{font-size:12px;letter-spacing:.17em;padding-left:6px}
+ .nexus-bar small{font-size:6px;letter-spacing:.05em}
+ .origin:not(.design-world) :is(.nexus-bar button,.dock button:first-child){padding:4px 6px;font-size:9px}
+ .origin:not(.design-world) .dock button:first-child{right:62px}
+ .origin:not(.design-world) .lens-controls{top:11%;bottom:auto;display:grid}
+ .origin:not(.design-world):has(.pilot) .lens-controls{top:9%}
+}
+@media(max-height:540px){
+ .origin:not(.design-world) .lens-controls{top:66px;bottom:auto;display:flex;left:10px;transform:none}
+ .origin:not(.design-world):has(.pilot) .lens-controls{top:66px}
+ .origin:not(.design-world) .minimap:not([data-compact]){top:62px;bottom:auto}
+ .origin:not(.design-world) .mind{bottom:100px}
+}
+@media(max-width:900px) and (min-height:541px){
+ .origin:not(.design-world) .lens-controls{top:75px;transform:none}
+}
+body:has(.origin:not(.design-world)) .mast .tools{position:fixed;top:10px;right:12px}
+@media(min-width:901px){.origin:not(.design-world) .dock button:first-child{right:70px}.nexus-bar{right:162px}}

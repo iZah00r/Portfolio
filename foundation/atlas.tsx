@@ -111,16 +111,19 @@ export function Atlas({trip,enter,onZone}:{trip:Expedition,enter:(n:number)=>voi
  {post&&<button className="exit-post" onClick={postcard}>Exit postcard ×</button>}
  <button className="atlas-access" onClick={open}>{art?<><svg width="24" height="21" viewBox="0 0 24 21" stroke="currentColor" fill="none"><path d="M2 5l7-3 6 3 7-3v14l-7 3-6-3-7 3zM9 2v14m6-11v14"/></svg> Atlas</>:"Atlas ↗"}</button>
  <div className="compass" data-home={art||i===2} data-walk={walk||undefined} data-create={create||undefined}>
- {art&&!trip.airborne&&<button aria-expanded={walk} onClick={()=>{steps(!walk);tools(false);trip.method='Walk'}}>Walk</button>}
+ {!trip.airborne&&<button aria-expanded={walk} onClick={()=>{steps(!walk);tools(false);trip.method='Walk'}}>Walk</button>}
 
- <button onClick={()=>{if(trip.framework){tools(false);steps(false)}trip.fly()}}>{trip.free?'Land':trip.path.length?'Take control':trip.framework?'Flight':art?'Fly':'Fly · F'}</button>
+ <button onClick={()=>{if(trip.framework){tools(false);steps(false)}trip.fly()}}>{trip.free?'Land':trip.path.length?'Take control':trip.framework?'Flight':'Fly'}</button>
  {art&&!trip.airborne&&<button aria-expanded={create} onClick={()=>{tools(!create);steps(false)}}>{trip.framework?'Command':'Create'}</button>}
- {!trip.airborne&&(!art||walk)&&<>
+ {!trip.airborne&&walk&&<>
  <button aria-pressed={trip.run} onClick={()=>trip.run=!trip.run}>{trip.run?'Walk':'Run'}</button>
  <button onClick={()=>trip.jump()}>Jump</button>
  {climbs.some(pair=>pair.includes(i))&&<button onClick={()=>trip.climb()}>{trip.framework?'Stack Ascent':'Cursor Ascent'}</button>}</>}
  {trip.free&&trip.landingClimb>=0&&<button onClick={()=>{state.climbAfterLanding=trip.landingClimb;trip.launch(trip.landingClimb)}}>Land & climb</button>}
  {trip.steps.length>0&&<>{[1,0,-1].map((d,k)=><button key={d} aria-pressed={trip.stepDir===d} onClick={()=>trip.stepDir=d}>{['Up','Pause','Down'][k]}</button>)}</>}
+ {!art&&<><button aria-pressed={prefs.vision==='On'} onClick={()=>document.querySelector<HTMLButtonElement>('.origin .dock .vision-toggle')?.click()}>Vision</button>
+ <button onClick={()=>document.querySelector<HTMLElement>('.origin .power-tools summary')?.click()}>Tools</button>
+ <button onClick={open}>Atlas</button></>}
  {trip.airborne||trip.walking.length?<button onClick={()=>trip.cancel()}>{trip.path.length?'Cancel flight to '+names[trip.path[0]]+' ×':trip.free?'Return':'Cancel'}</button>:!art&&i>=0&&i!==2?<button onClick={()=>i<2?enter(i):present()}>{i<2?'Enter ':''}{names[i]} ↗</button>:null}
  {!art&&!trip.airborne&&!trip.walking.length&&i>=0&&i<=2&&<button onClick={present}>{i===2?'Point Zero':'Preview '+names[i]}</button>}
  </div>

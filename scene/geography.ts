@@ -1,10 +1,10 @@
 import {Presentation} from './presentation'
 import {Exploration} from './exploration'
 import {Vector2,Vector3,MathUtils} from 'three'
-export const names=['STROKE','SYNTAX','Point Zero','Identity','Origin Core','Origin Atlas','Journey','Capabilities','Credentials','Featured Work','Connect']
-export const sites=[[-44,-108],[44,-108],[0,0],[-46,0],[0,-78],[23,-40],[-100,-44],[106,-44],[62,-44],[0,-154],[46,0]].map(([x,z])=>new Vector2(x,z))
-export const levels=[16,18,0,1,2,10,11,12,7,17,.5]
-export const decks=[[18,18],[18,18],[11,18],[17,10],[13,14],[12,9],[31,9],[21,10],[8,11],[34,10],[13,9]]
+export const names=['STROKE','SYNTAX','Point Zero','About Me','Origin Nexus','Atlas Observatory','Experience','Skills','CV','Featured Work','Contact']
+export const sites=[[-41,-85],[41,-85],[0,0],[-18,-25],[0,-47],[18,-25],[-28,-47],[28,-47],[-12,-7],[0,-108],[12,-7]].map(([x,z])=>new Vector2(x,z))
+export const levels=[16,16,0,1,6,1,6,6,0,24,0]
+export const decks=[[18,11],[18,11],[7,9],[7,5],[12,10],[7,5],[12,7],[12,7],[4,4],[20,9],[4,4]]
 export const radii=decks.map(([w,h])=>Math.max(w,h))
 export function clearance(i:number,p:Vector2){
  const [x,z]=decks[i]
@@ -13,7 +13,7 @@ export function clearance(i:number,p:Vector2){
 function edge(i:number,d:Vector2){
  return Math.min(decks[i][0]/Math.abs(d.x),decks[i][1]/Math.abs(d.y))
 }
-export const xy=(x:number,z:number)=>[394+x*2.96,458+z*2.52]
+export const xy=(x:number,z:number)=>[400+x*6,474+z*3.82]
 export function ground(x:number,z:number){
  return levels[sites.findIndex(p=>p.x===x&&p.y===z)]??0
 }
@@ -99,7 +99,7 @@ export class Expedition{
        const u=MathUtils.clamp(((p.x-a.x)*x+(p.y-a.z)*z)/(x*x+z*z),0,1)
        const dist=(p.x-a.x-u*x)**2+(p.y-a.z-u*z)**2
        const y=MathUtils.lerp(a.y,b.y,u)
-       if(dist<best&&dist<(this.framework?busWidth(id)-.1:this.creative?strokeWidth(id,(k+u)/64)-.13:3.35)**2&&Math.abs(this.altitude-y)<1){height=y;best=dist}
+       if(dist<best&&dist<(this.framework?busWidth(id)-.1:this.creative?strokeWidth(id,(k+u)/64)-.13:id===0?3.35:1.58)**2&&Math.abs(this.altitude-y)<1){height=y;best=dist}
      }
    }
    if(best>=36)return false
@@ -245,7 +245,7 @@ export class Expedition{
  }
 }
 
-export const spans=[[2,4],[2,3],[2,10],[3,6],[6,0],[0,4],[4,1],[1,7],[7,8],[8,10],[8,5],[5,4],[0,9],[9,1],[4,9],[5,1]].map(([a,b],id)=>{
+export const spans=[[2,4],[2,8],[2,10],[8,3],[10,5],[3,6],[5,7],[6,4],[4,7],[6,0],[7,1],[0,9],[1,9],[4,9]].map(([a,b],id)=>{
  const d=sites[b].clone().sub(sites[a]).normalize()
  const start=sites[a].clone().addScaledVector(d,edge(a,d)-1)
  const end=sites[b].clone().addScaledVector(d,1-edge(b,d))

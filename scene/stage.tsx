@@ -205,7 +205,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
     }
     platform.current!.visible=seconds>=3&&(!filming||ft>=strike)
     platform.current!.scale.setScalar(1)
-    gates.current!.visible=!trip||trip.show.mix<.58
+    gates.current!.visible=!trip||art||!!options.vision
     gates.current!.scale.setScalar(1)
     const age=seconds*genesisDuration/3
     body.current!.visible=age>=2.84
@@ -384,29 +384,29 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
         const panorama=MathUtils.smoothstep(factor,2,12)
         if(panorama){
           project.x*=1-panorama
-          project.z=MathUtils.lerp(project.z,-80,panorama)
+          project.z=MathUtils.lerp(project.z,-51,panorama)
           project.y=MathUtils.lerp(project.y,10,panorama)
           lens.position.x*=1-panorama
           lens.position.z=MathUtils.lerp(lens.position.z,100,panorama)
           lens.position.y=MathUtils.lerp(lens.position.y,deep?1160:410,panorama)
         }
         if(scene.fog&&'near' in scene.fog){
-          scene.fog.near=24+Math.max(0,factor-1)*38+panorama*(deep?1050:190)
+          scene.fog.near=55+Math.max(0,factor-1)*38+panorama*(deep?1050:190)
           scene.fog.far=scene.fog.near+81+factor*14
         }
         lens.lookAt(project)
       }
       const home=(1-MathUtils.smoothstep(motion.position.length(),1,13))*(1-MathUtils.smoothstep(Math.abs((trip?.distance??1)-1),0,.7))*MathUtils.smoothstep(seconds,3,4.55)*(1-lift)
       if(home){
-        lens.position.y=MathUtils.lerp(lens.position.y,deep?4.3:4.9,home)
-        lens.position.z-=home*(deep?15:1)
-        project.y=MathUtils.lerp(project.y,deep?5.45:5.3,home)
+        lens.position.y=MathUtils.lerp(lens.position.y,deep?17:9.4,home)
+        lens.position.z=MathUtils.lerp(lens.position.z,deep?18:25,home)
+        project.y=MathUtils.lerp(project.y,deep?7:7.17,home)
         lens.lookAt(project)
         if(scene.fog&&'near' in scene.fog){scene.fog.near+=home*104;scene.fog.far+=home*104}
       }
       lens.updateMatrixWorld()
       const zoom=1-wide*(1-MathUtils.smoothstep(trip?.distance??1,2,9))*(.25+.37*portal+board*(deep?.36:.16)+core*.465+identity*.32+skills*.29+contact*.29+gallery*.13+.09*lift)+Math.min(.86,size.width/size.height)*(.73*(1-MathUtils.smoothstep(seconds,2.3,3.95))+.11*(1-MathUtils.smoothstep(seconds,6.5,7.5)))
-      let composed=seconds<3?openingCamera(lens,age,size.width/size.height,zoom):MathUtils.lerp(zoom,Math.min(.68,size.width/size.height*.45),home)
+      let composed=seconds<3?openingCamera(lens,age,size.width/size.height,zoom):MathUtils.lerp(zoom,Math.min(.71,size.width/size.height*(deep?.373:.42)),home)
       if(filming){
         director.pose(rig,ft)
         composed=director.camera(lens,rig,ft,size.width/size.height,composed)
@@ -468,7 +468,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
       const button=labels[i]
       if(!button)return
       if(!zoned){
-        project.set(point.x,i?14:12,point.y+4).project(camera)
+        project.set(point.x,22,point.y+4).project(camera)
         button.hidden=!!trip?.orbit||!!trip?.tilt||(filming?ft<10.81||ft>12.94&&ft<15.23:seconds<6.5)||motion.position.length()>7||Math.abs(project.x)>.91||project.z>1||(trip?.distance??1)>1.55
         button.style.left=MathUtils.clamp((1+project.x)*size.width/2,61,size.width-61)+'px'
         button.style.top=(1-project.y)*50+'%'
@@ -500,13 +500,13 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
   const Station=engineering?Circuit:Studio
   return <>
     {trip&&<fog attach="fog" args={engineering?["#0b151f",62,166]:art?["#f3e8fa",85,212]:["#f3f2ef",24,105]}/>}
-    <hemisphereLight intensity={engineering?2.1:art?2.55:2.1} color={art?'#fff7ff':'white'} groundColor={engineering?'#526479':art?'#c7aecb':trip?"#edeae5":"#ffffff"}/>
-    <directionalLight position={art?[6,9,4]:[-4,7,4]} intensity={art?1.42:1.7}/>
+    <hemisphereLight intensity={engineering?2.1:art?2.55:1.53} color={art?'#fff7ff':'white'} groundColor={engineering?'#526479':art?'#c7aecb':trip?"#edeae5":"#ffffff"}/>
+    <directionalLight position={art?[6,9,4]:[-4,7,4]} intensity={art?1.42:2.3}/>
     <mesh ref={ripple} visible={false} rotation-x={-Math.PI/2}>
       <ringGeometry args={[.984,1,64]}/>
       <meshBasicMaterial transparent depthWrite={false} color={engineering?'#22d3ee':'#6548f5'}/>
     </mesh>
-    <group ref={platform}>{trip?.framework?<Framework trip={trip} presenting={!!display&&!display.lab} finished={zone!.finished} vision={!!options.vision} low={options.quality==="Low"} reduced={options.reduced}/>:art?<Imaginarium trip={trip} hidden={!!display&&!display.lab} finished={zone!.finished} vision={!!options.vision} low={options.quality==="Low"} reduced={options.reduced}/>:trip&&<Landscape trip={trip} reduced={options.reduced} low={options.quality==="Low"} opening={opening}/> }<Floor presenting={engineering&&!!display&&!display.lab} trip={trip} paper={zoned&&!engineering} dark={engineering} rig={rig} motion={motion} follow={follow}/>
+    <group ref={platform}>{trip?.framework?<Framework trip={trip} presenting={!!display&&!display.lab} finished={zone!.finished} vision={!!options.vision} low={options.quality==="Low"} reduced={options.reduced}/>:art?<Imaginarium trip={trip} hidden={!!display&&!display.lab} finished={zone!.finished} vision={!!options.vision} low={options.quality==="Low"} reduced={options.reduced}/>:trip&&<Landscape vision={!!options.vision} trip={trip} reduced={options.reduced} low={options.quality==="Low"} opening={opening}/> }<Floor presenting={engineering&&!!display&&!display.lab} trip={trip} paper={zoned&&!engineering} dark={engineering} rig={rig} motion={motion} follow={follow}/>
       <group ref={gates}><group name="core">{engineering&&!trip?<SystemCore/>:zoned&&!art&&<Core/>}</group>{!art&&points.map((point,i)=>zone?<Station universe={universe} vision={!!options.vision} key={i} index={i} point={point} scale={scale} motion={motion} finished={zone.finished[i]} active={zone.active} reduced={options.reduced}/>:<Portal universe={universe} vision={!!options.vision} key={i} reduced={options.reduced} code={i===1} at={point} scale={scale} motion={motion}/>)}</group>
     </group>
     {display?.fusion&&<Echo rig={rig} dark={engineering} progress={progress}/>}

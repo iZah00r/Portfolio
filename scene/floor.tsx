@@ -59,6 +59,11 @@ void main(){
  shade+=.16*blob((d-vec2(.17,-.08))*vec2(1.4,2.4));
  shade+=.34*(leg(pos-leftFoot)+leg(pos-rightFoot));
  vec3 c=mix(mix(vec3(.961,.961,.949),vec3(.993),min(1.,terrain)),vec3(.973,.969,.957),paper)-shade;
+ if(terrain>.5&&terrain<1.5){
+   c=vec3(.966,.913,.886)-.32*shade-.06*length((pos-island)/extent);
+   c-=.25*blob(vec2((d.x+.68)*.97,(d.y-.12+d.x*.13)*6.));
+   c+=.046*blob(vec2(d.x*.35,d.y*.085));
+ }
  if(terrain>1.5)c=vec3(.99,.965,1.)-shade-.055*smoothstep(1.,10.,r)-.022*blob(vec2(d.x*.28,d.y*.65))-.16*blob(vec2((d.x+.8)*1.15,(d.y-.06+d.x*.09)*7.));
  c=mix(c,vec3(.0353,.0353,.0431)+shade*.58,dark);
  if(terrain>1.5&&dark>.5){

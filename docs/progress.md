@@ -88,3 +88,7 @@ SYNTAX now uses three elevations, seven project destinations, a separate Core an
 ### Compass · visual review
 
 Type check, lint, production build and 12 focused navigation tests passed. Chrome verified the three maps, selection, Atlas handoff, elevation inspection, guide, walking, cancellation, flight, ascent, direct access, collapse across worlds and exhibition recovery. Expanded HUD bounds checked at 1280×720, 820×760, 390×844, 844×390 and 320×568. [Screenshots](evidence/compass/) use desktop Chrome with reduced motion. Physical phone testing remains open.
+
+### Origin Nexus · owner visual review
+
+Updated Origin layout, installations, Forge shots and dock. 29 focused tests, type check, lint and production build passed. Headless Chrome with SwiftShader reached eleven destinations, opened nine presentations, completed World Forge and transferred to STROKE. STROKE and SYNTAX route smoke checks passed. [Desktop](evidence/nexus/desktop.jpg) and [mobile viewport](evidence/nexus/mobile.jpg) use reduced motion. Physical mobile, reference GPU performance, detailed collision and full accessibility verification remain open.

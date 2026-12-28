@@ -612,6 +612,10 @@ function create(){
         orbit.z=m.position.y+.17*sin(phi)-.08*run*m.direction.y
       }
       if(still)orbit.set(m.position.x+side*(.66+.1*(i%3)),.62+.31*Math.floor(i%12/2)-.34*m.seated,m.position.y+.06*(i%3))
+      if(trip&&!zone&&!support&&!show&&opening===null&&m.position.length()<5&&!compact){
+        const a=tau*i/12+.19+(still?0:.09*sin(clock))
+        orbit.set(m.position.x+2.9*cos(a),m.height+.76+.22*cos(2*a),m.position.y+1.93*sin(a))
+      }
       if(art&&!display&&!support&&opening===null){
         const angle=tau*i/12+.17+(still?0:.08*sin(clock))
         if(night)orbit.set(m.position.x+3.5*cos(angle),1.54+.21*sin(angle*2)+m.height,m.position.y+2.7*sin(angle))
@@ -993,6 +997,7 @@ function create(){
       if(child&&parent)tool.angle=lerp(parent.angle,tool.angle,child.split)
       const splitting=i>=4&&i<12?sin(PI*swarm.children[i-4].split):0
       if(art&&!w&&!follow)tool.ink.copy(night?i%3?paper:cyan:i%2?violet:graphite)
+      if(trip&&!zone&&!support&&!show&&opening===null&&!w&&!follow&&i%4===0)tool.ink.copy(i%8?cyan:violet)
       const rot=t<3?.22*sin(i*3+creation):tool.angle,cs=cos(rot),sn=sin(rot),size=(t<3?Math.min(1.36,camera.position.distanceTo(tool.pos)*.23):forging?Math.max(1,camera.position.distanceTo(tool.pos)/13):1)*(compact?.015:.016)*(trip?.framework&&!display?1.45:1)*(1+splitting*.36)*(1+.16*w)*(1-.42*w*Number(!!view))
       const shape=t<3||forging||art&&!w?0:lerp(.07+.93*w,1,mix)
       for(let j=0;j<16;j+=2){

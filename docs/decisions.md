@@ -87,3 +87,6 @@ Use the owner's two reference sheets for composition. The three-level bus and se
 ### Compass
 
 One SVG minimap uses each Expedition graph and the existing scene frame. Atlas owns selection and travel. Settings stores the shared visibility preference. The marker pins to the edge beyond the mapped platforms.
+
+### Origin Nexus
+Retain eleven canonical destinations and shared expedition routing. Three main terraces have local height offsets for the identity galleries and featured work. The Nexus uses a rectangular plaza. Atlas and Compass derive their positions from the same sites and spans. Use approved experience dates and demo artwork only.

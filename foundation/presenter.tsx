@@ -55,9 +55,9 @@ export function Presenter({trip,enter,map,done}:{trip:Expedition,enter:(n:number
    <small>ORIGIN　/　{String(id).padStart(2,'0')}　 {names[id]}</small>
    <h2 id="show-title">{labels[id]}</h2>
    {id<2&&<><p>{id?'Follow connected systems into the development world.':'Follow the curves into the design world.'}</p><button onClick={()=>close(()=>enter(id))}>Enter {names[id]} ↗</button></>}
-   {id===2&&<><p>{profile.philosophy}</p><a href="/?intro=full">Replay POINT ZERO + World Forge ↗</a></>}
-   {id===3&&<><h3>{profile.name}</h3>{profile.title}<p>{profile.biography}</p>{choices(fields.slice(0,5))}<p>{services[[1,0,2,0,3][j]].description}</p><Link href="/about">About ↗</Link></>}
-   {id===4&&<><p>{profile.tagline}</p><ol>{phases.map((x,k)=><li key={x} aria-current={Math.min(6,beat)===k?'step':undefined}>{x}</li>)}</ol></>}
+   {id===2&&<><h3>{profile.name}</h3><p>{profile.title}</p><p>{profile.philosophy}</p><a href="/?intro=full">Replay POINT ZERO + World Forge ↗</a></>}
+   {id===3&&<><h3>{profile.name}</h3>{profile.title}<p>{profile.biography}</p><p>{profile.education}</p>{choices(fields.slice(0,5))}<p>{services[[1,0,2,0,3][j]].description}</p><Link href="/about">About ↗</Link></>}
+   {id===4&&<><p>{profile.tagline}</p>{[0,1].map(n=><button key={n} onClick={()=>close(()=>enter(n))}>Enter {names[n]} ↗</button>)}<ol>{phases.map((x,k)=><li key={x} aria-current={Math.min(6,beat)===k?'step':undefined}>{x}</li>)}</ol></>}
    {id===5&&<>{choices(names)}<p>{method==='Fly'?names[5]+' → '+names[j]:itinerary(5,j).map(i=>names[i]).join(' → ')}</p>
     {choices(['Walk','Fly','Guide'],['Walk','Fly','Guide'].indexOf(method),k=>{travel(['Walk','Fly','Guide'][k]);show.select(j,0,'',k===1)})}
     <button disabled={j===5} onClick={()=>close(()=>{trip.method=method;trip.go(j)})}>{method} to {names[j]} →</button>

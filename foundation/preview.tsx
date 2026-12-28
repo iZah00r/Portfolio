@@ -24,6 +24,7 @@ import {studios as creativeStudios,sample} from './design'
 import './origin.css'
 import './atelier.css'
 import './stroke.css'
+import './nexus.css'
 import './framework.css'
 import {Workspace,Inspector} from './workspace'
 
@@ -340,9 +341,10 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
      <p>{sample.description}</p></>}
      <form method="dialog"><button>Close exhibition</button></form>
    </dialog></>:<div className="identity"><h1>{profile.name}</h1><p>{profile.title.split(' & ')[0]} <span>&amp;</span> {profile.title.split(' & ')[1]}</p></div>}
+   {!zoned&&<div className="nexus-bar"><strong>ORIGIN<small>THE INFINITE ATELIER</small></strong><button onClick={()=>travel('stroke')}>STROKE</button><button onClick={()=>travel('syntax')}>SYNTAX</button></div>}
    <div className="location"><i/> {engineering?'System Core':zoned?'Design World':'Origin'}{sampleMode==='demo'&&' · Demo'}</div>
    <nav className="dock" aria-label={title+' controls'}>
-     <button aria-label={art?"Creative Index":undefined} onClick={()=>{if(engineering)document.querySelector<HTMLButtonElement>('.engineering .compass[data-create] button[aria-expanded=true]')?.click();controls.current?.cancel();worlds.current?.showModal()}}><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>{art?<><span>Index</span><svg aria-hidden="true" width="23" height="18" viewBox="0 0 23 18"><path d="M0 1H23M0 9H23M0 17H23" stroke="currentColor" strokeWidth="2"/></svg></>:zoned?'Menu':'Atelier Index'}</button>
+     <button aria-label={art?"Creative Index":undefined} onClick={()=>{if(engineering)document.querySelector<HTMLButtonElement>('.engineering .compass[data-create] button[aria-expanded=true]')?.click();controls.current?.cancel();worlds.current?.showModal()}}><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>{art?<><span>Index</span><svg aria-hidden="true" width="23" height="18" viewBox="0 0 23 18"><path d="M0 1H23M0 9H23M0 17H23" stroke="currentColor" strokeWidth="2"/></svg></>:zoned?'Menu':'Index'}</button>
      <button disabled={state==='Loading'} aria-label="Return Z to center" title="Return to center" onClick={center}>
        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
          <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/>
@@ -370,6 +372,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
     </form>
    </dialog>:<dialog className="world-menu" ref={worlds} aria-label="Choose a world">
     <h2>Atelier Index</h2>
+    {!reduced&&<button onClick={()=>location.assign('/?intro=full')}>Replay World Forge</button>}
     <label>Travel by <select defaultValue={trip.method} onChange={e=>trip.method=e.target.value}><option>Fly</option><option>Walk</option><option disabled={trip.airborne}>Guide</option><option>Quick Access</option></select></label>
     <form method="dialog"><button onClick={center}>Origin · Center</button>
     {marks.map((m,i)=><button className={'destination '+m.id+'-link'} key={m.id} disabled={state==='Loading'} onClick={()=>trip.method==='Quick Access'?router.push('/'+m.id):controls.current?.go(i)}>{m.name} · {m.text} <span>→</span></button>)}</form>

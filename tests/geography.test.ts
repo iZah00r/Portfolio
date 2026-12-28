@@ -2,7 +2,9 @@ import {expect,test} from 'vitest'
 import {sites,Expedition,levels,radii,xy} from '../scene/geography'
 test('Island bounds never intersect and Atlas markers are distinct',()=>{
  expect(sites).toHaveLength(11)
- expect(new Set(levels).size).toBe(11)
+ expect(levels[0]).toBe(levels[1])
+ expect(levels[2]).toBeLessThan(levels[4])
+ expect(levels[4]).toBeLessThan(levels[0])
  sites.forEach((p,i)=>sites.slice(i+1).forEach((q,k)=>{
    expect(p.distanceTo(q)).toBeGreaterThan(radii[i]+radii[i+k+1])
    const [x,y]=xy(p.x,p.y),[u,v]=xy(q.x,q.y)

@@ -52,8 +52,12 @@ export class Presentation{
  get count(){return [3,5,6,7,8,9].includes(this.id)?20:12}
  get progress(){return Math.min(1,this.time/this.duration)||0}
  get demand(){return !this.closing&&this.progress<1?this.count-12:0}
+ private resonanceSeen=false
+ private resonanceRate=1
  open(id:number,reduced:boolean){
    if(this.active||!sites[id])return
+   this.resonanceRate=id===4&&this.resonanceSeen?2:1
+   if(id===4)this.resonanceSeen=true
    this.id=id;this.reduced=reduced;this.weight=reduced?1:0
    this.closing=false;this.select(id===5?2:0)
  }
@@ -79,6 +83,7 @@ export class Presentation{
      return
    }
    this.weight=Math.min(1,this.weight+dt*1.18)
+   dt*=this.resonanceRate
    this.time=Math.min(this.duration+.5,this.time+dt)
    if(!this.gesture&&this.time>.38){
      this.gesture=true;m.pose(this.id===10?'Reach':this.id===8?'Adjust':this.id===6||this.id===5?'Point':this.id===3||this.id===7?'Reach':'Trace')

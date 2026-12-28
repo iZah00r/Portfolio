@@ -9,7 +9,7 @@ export function crossings(root:T.Group,trip:Expedition){
    const pairs=points.map((p,k)=>{
      side.subVectors(points[Math.min(k+1,64)],points[Math.max(k-1,0)])
      side.set(-side.z,0,side.x).normalize()
-     const w=trip.framework?busWidth(id):trip.creative?strokeWidth(id,k/64):3.6
+     const w=trip.framework?busWidth(id):trip.creative?strokeWidth(id,k/64):id===0?3.6:1.8
      return [p.clone().addScaledVector(side,-w),p.clone().addScaledVector(side,w)]
    })
    const faces=new T.BufferGeometry().setFromPoints(pairs.flat())
@@ -27,12 +27,14 @@ export function crossings(root:T.Group,trip:Expedition){
    }
    const mesh=new T.Mesh(faces,trip.framework&&id===0?new T.MeshBasicMaterial({color:0xc4c7d0,side:T.DoubleSide}):paper)
    root.add(mesh)
-   const stairs=trip.framework&&points[0].y!==points[64].y?new T.InstancedMesh(new T.BoxGeometry(busWidth(id)*2,.38,Math.abs(points[64].z-points[0].z)/16+.01),new T.MeshStandardMaterial({color:0xc7cdd6}),16):null
+   const originStairs=!trip.creative&&points[0].y!==points[64].y
+   const stairs=originStairs?new T.InstancedMesh(new T.BoxGeometry(id===0?7.2:3.6,.88,points[0].distanceTo(points[64])/16+.04),new T.MeshStandardMaterial({color:'#e3cfc1'}),16):trip.framework&&points[0].y!==points[64].y?new T.InstancedMesh(new T.BoxGeometry(busWidth(id)*2,.38,Math.abs(points[64].z-points[0].z)/16+.01),new T.MeshStandardMaterial({color:0xc7cdd6}),16):null
    if(stairs){
      root.add(stairs)
      for(let j=0;j<16;j++){
        const p=points[j*4+2]
-       stairs.setMatrixAt(j,new T.Matrix4().makeTranslation(p.x,p.y-.14,p.z))
+       const end=points[64]
+       stairs.setMatrixAt(j,new T.Matrix4().makeRotationY(originStairs?Math.atan2(end.x-points[0].x,end.z-points[0].z):0).setPosition(p.x,p.y-(originStairs?.36:.14),p.z))
      }
    }
    if(trip.creative){
@@ -64,7 +66,7 @@ export function crossings(root:T.Group,trip:Expedition){
      if(trip.forging){
        const start=3.21+id*.17
        state.built=64*T.MathUtils.smoothstep(trip.forgeTime,start,start+2.94)
-     }else if(still)state.built=64
+     }else if(still||!trip.creative&&sec>=7.5)state.built=64
      if(!trip.forging&&sec>6.5&&!trip.airborne&&state.built<64&&lead<12){
        if(!state.built&&trip.current===b)state.reverse=true
        if(state.built||trip.current===a||trip.current===b){
