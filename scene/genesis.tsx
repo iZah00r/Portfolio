@@ -5,6 +5,9 @@ import {assembly} from './assembly'
 import {Swarm} from './powers'
 import {pulseRadius,recall,strike,launch,landing,type forge} from './forge'
 import {spans} from './geography'
+import {Network} from './sentience'
+import type {Awareness} from './awareness'
+import {sonic} from '../foundation/sound'
 import {genesisDuration,instruments,bridge,buildTime,pace,visitor} from '../foundation/construction'
 import * as T from 'three'
 import {useEffect,useState,type RefObject} from 'react'
@@ -20,7 +23,7 @@ const {smoothstep:ease,lerp}=T.MathUtils
 const V=T.Vector3
 type Props=Pick<SceneProps,'corridor'|'expedition'|'opening'|'zone'|'display'|'options'> & {
   director:ReturnType<typeof forge>
-  pointing:{pointing:number},motion:Motion,rig:Rig,points:T.Vector2[],scale:number,progress:RefObject<number>,
+  pointing:Awareness,motion:Motion,rig:Rig,points:T.Vector2[],scale:number,progress:RefObject<number>,
   platform:RefObject<T.Group|null>,labels:(HTMLButtonElement|null)[]
 }
 // Tip is always the local origin. Equal sample counts allow continuous tool changes.
@@ -50,8 +53,11 @@ function batch(fill=false){
     new T.LineSegments(geo,new T.LineBasicMaterial({vertexColors:true}))
   obj.frustumCulled=false
   let n=0
-  return {obj,put(p:T.Vector3,c:T.Color){
-    pos.setXYZ(n,p.x,p.y,p.z);rgb.setXYZ(n++,c.r,c.g,c.b)
+  return {obj,night:0,put(p:T.Vector3,c:T.Color){
+    pos.setXYZ(n,p.x,p.y,p.z)
+    const f=this.night
+    if(f&&Math.max(c.r,c.g,c.b)<.112)rgb.setXYZ(n++,lerp(c.r,.79,f),lerp(c.g,.84,f),lerp(c.b,.92,f))
+    else rgb.setXYZ(n++,c.r,c.g,c.b)
   },flush(){
     geo.setDrawRange(0,n)
     obj.visible=n>0
@@ -65,7 +71,7 @@ let handoff:{time:number,angle:number,form:number,offsets:T.Vector3[]}|undefined
 function create(){
   const axis=new V(0,0,1)
   const nearby=field()
-  const swarm=new Swarm()
+  const swarm=new Swarm(),network=new Network()
   const extra=Array.from({length:8},()=>({working:false,busy:false,x:0,y:0}))
   const build=assembly(),inspect=inspection()
   const projected=new V(),face=new V()
@@ -274,6 +280,7 @@ function create(){
     const floor=props.platform.current!
     if(document.hidden)return
     if(o.paused&&!display)dt=0
+    lines.night=fill.night=props.expedition?.eclipse.mix??0
     const still=o.reduced,night=(props.corridor?.pending?props.corridor.form:o.form)==='Engineer',cheap=compact||o.quality==='Low'
     const art=props.expedition?.creative
     const elapsed=still||art?9:buildTime(opening,!!zone)
@@ -387,7 +394,7 @@ function create(){
       }
     }
     const recent=performance.now()-visitor.moved
-    const interactive=!props.expedition?.show.active&&!props.expedition?.explore.selected&&!m.power.active&&!props.expedition?.airborne&&!still&&opening===null&&!o.paused&&!display&&!nav&&!m.speed&&(!m.action||m.action==='Point')
+    const interactive=o.interactions!==false&&props.pointing.available&&!props.expedition?.atlas.open&&!props.expedition?.show.active&&!props.expedition?.explore.selected&&!m.power.active&&!props.expedition?.airborne&&!still&&opening===null&&!o.paused&&!display&&!nav&&!m.speed&&(!m.action||m.action==='Point')
     inspect.update(floor,camera,labels,!!zone,interactive&&visionAge>=1.76)
     const attention=interactive?1-ease(recent,430,1520):0
     if(!attention)followers.clear()
@@ -395,7 +402,7 @@ function create(){
       const distance=(i:number)=>Math.hypot(instruments[i].x-visitor.x,instruments[i].y-visitor.y)
       for(const {id} of [...instruments].sort((a,b)=>distance(a.id)-distance(b.id))){
         if(!instruments[id].busy&&!instruments[id].working)followers.set(id,followers.size)
-        if(followers.size>=4)break
+        if(followers.size>=2)break
       }
     }
     rig.head.getWorldPosition(face).project(camera)
@@ -409,12 +416,27 @@ function create(){
     if(corridor)corridor.draw(line,fill)
     const exploring=!trip?.atlas.open&&!corridor&&!show&&!!trip?.explore.enabled&&opening===null&&!o.paused
     if(exploring)nearby.draw(trip,rig,m,line,cheap)
-    const demand=trip?.atlas.open?(trip.atlas.phase<.8?8:0):trip?.framework&&(trip.runtime.cascade>=0||trip.runtime.action&&trip.runtime.elapsed<1.4||trip.studio.time>1&&trip.studio.time<17)?8:trip?.creative&&trip.studio.time>1&&trip.studio.time<15?8:corridor?(corridor.progress<.67?8:0):show?show.demand:forging?Number(drawing)*8:exploring&&trip.explore.selected&&trip.explore.time<1.34&&(trip.explore.action==='Unfold'||trip.explore.action==='Fragment')?4:creation<divide?0:drawing||instruments.filter(slot=>slot.busy).length>=5||construction.length||trip?.steps.length||trip?.boost||trip?.powerBoost||ability&&ability!=='Cursor Surf'||unfoldingScene?8:
-      trip?.path.length||vision&&visionAge<1.6?4:0
+    const demand=trip?.atlas.open?(trip.atlas.phase<.8?8:0):trip?.framework&&(trip.runtime.cascade>=0||trip.runtime.action&&trip.runtime.elapsed<1.4||trip.studio.time>1&&trip.studio.time<17)?8:trip?.creative&&trip.studio.time>1&&trip.studio.time<15?8:corridor?(corridor.progress<.67?8:0):show?show.demand:forging?Number(drawing)*8:exploring&&trip.explore.selected&&trip.explore.time<1.34&&(trip.explore.action==='Unfold'||trip.explore.action==='Fragment')?4:creation<divide?0:drawing||instruments.filter(slot=>slot.busy).length>=5||construction.length>=4||ability==='Reality Pulse'||unfoldingScene?8:
+      0
     if(creation<divide)swarm.update(1,0,true)
     else swarm.update(h,demand,still)
     m.summon=!forging&&t>=3&&demand&&!still&&!support?sin(PI*swarm.children[0].split):0
     root.userData.population=swarm.count
+    const living=opening===null&&!still&&!forging&&!show&&!display&&!corridor&&!trip?.atlas.open&&!trip?.explore.selected
+    network.begin(h,m,trip,props.pointing,tools,instruments,demand,living)
+    root.userData.members=network.members
+    const shift=trip?.eclipse
+    if(shift&&shift.phase<1&&!still&&!display&&!corridor){
+      const u=ease(shift.phase,.25,.89),n=cheap?32:72
+      if(u>0&&u<1)for(let j=0;j<=n;j++){
+        const theta=tau*j/n
+        const r=(.5+u*14)*(art&&!night?1+.074*sin(theta*3+u*5):1)
+        p.set(r*cos(theta),.09+(1-u)*.53,r*sin(theta)).add(rig.root.position)
+        if(j&&(!night||j%3)&&u<.97)line(q,p,night?cyan:art||j<n/2?violet:cyan)
+        if(j%6===0)line(p,a.copy(p).addScaledVector(camera.up,.16*(1-u)),paper)
+        q.copy(p)
+      }
+    }
     const homeY=rig.root.position.y
     const ground=trip?.altitude??0
     const here=trip?trip.map.sites[trip.current]:null
@@ -792,7 +814,7 @@ function create(){
       if(probing)w=probing
       const follow=i<12&&!w&&followers.has(i)&&!instruments[i].busy?attention:0
       if(follow){
-        const theta=(followers.get(i)??0)*tau/4+.28*sin(angle+i)
+        const theta=(followers.get(i)??0)*tau/2+.28*sin(angle+i)
         const radius=42+9*(i%3)
         let x=visitor.x+radius*cos(theta),y=visitor.y+radius*sin(theta)
         if(tech){x=Math.round(x/8)*8;y=Math.round(y/8)*8}
@@ -868,7 +890,7 @@ function create(){
           w=ease(elapsed,0,.3)*(1-ease(elapsed,1.7,2.15))
         }
       }else if(!show&&i>=12&&construction.length&&!support){
-        const task=construction[i%construction.length]
+        const task=construction[network.assist(tool,construction)]
         tip.copy(task.point);tip.y+=.12;tip.x+=side*.42
         line(task.point,tip,tool.ink);w=task.weight
       }else if(ability&&!trip?.steps.length){
@@ -937,6 +959,30 @@ function create(){
         w=corridor.assign(i,tip,tool.ink)
         orbit.copy(rig.root.position);orbit.y+=1+.68*sin(phi);orbit.x+=1.25*cos(phi)
       }
+      if(living&&trip?.steps.length&&i<6){
+        const dir=trip.movingStep||trip.stepDir||1
+        const start=Math.max(0,Math.min(trip.steps.length-6,trip.step-(dir>0?1:4)))
+        const index=start+((i-start)%6+6)%6
+        const step=trip.steps[index]
+        if(step){
+          orbit.copy(step);orbit.y+=.16;orbit.x+=side*.88
+          w=0
+        }
+      }
+      if(living&&follow&&followers.get(i)===0&&!cheap&&props.pointing.pathSize>2){
+        const trace=props.pointing.trace
+        for(let j=1;j<props.pointing.pathSize;j++){
+          if(trace[j-1].distanceToSquared(trace[j])<.36)line(trace[j-1],trace[j],accent)
+        }
+      }
+      const available=living&&!w&&!follow&&!instruments[i]?.busy&&(!ability||ability==='Air Dash')&&!trip?.steps.length
+      const rate=available?network.steer(tool,orbit,rig.root.position,tools,m,props.pointing,tool.ink,line,h,cheap):8
+      if(shift?.perform&&available&&i<4){
+        const u=shift.phase
+        a.copy(rig.limbs[1].hand).applyMatrix4(rig.root.matrixWorld)
+        a.x+=.29*cos(phi);a.y+=.27*sin(phi)
+        orbit.lerp(a,ease(u,.01,.23)*(1-ease(u,.31,.57)))
+      }
       const phase=w===0?'orbit':w===1?u>=1?'complete':'construct':tool.work>w?'return':w<.35?'deploy':'approach'
       const exact=phase==='construct'||phase==='complete'
       if(t<3){
@@ -959,21 +1005,28 @@ function create(){
         tool.pos.lerpVectors(from,tip,w)
         if(!tech)tool.pos.y+=.22*sin(w*PI)
         else tool.pos.x=lerp(orbit.x,tip.x,ease(w,0,.78))
-      }else tool.pos.lerp(orbit,1-Math.exp(-h*(follow?5.6+.58*i:8)))
+      }else tool.pos.lerp(orbit,1-Math.exp(-h*(follow?5.6+.58*i:rate)))
       tool.ready=true
       tool.phase=phase;tool.work=w
+      if(!available)network.work(tool,!!show||!!display,!!child,!!child&&!child.hold)
       if(child&&child.split<.85)tool.pos.lerp(orbit,.06)
       const parent=child?tools[child.parent]:null
       if(child&&parent){
         const split=ease(child.split,0,1)
         tool.pos.lerp(parent.pos,1-split)
         if(child.split<.62)line(parent.pos,tool.pos,tool.ink)
+        if(!still&&!cheap&&child.split>.15&&child.split<.85){
+          const u=ease(child.split,.15,.85)
+          a.lerpVectors(parent.pos,tool.pos,u)
+          b.copy(a);b.y+=.07
+          line(a,b,accent)
+        }
       }
       const slot=instruments[i]??extra[i-12]
       p.copy(tool.pos).project(camera)
       slot.working=w>0||support||!!(exploring&&i>=9&&trip.explore.scan)
       slot.x=(p.x+1)*innerWidth/2;slot.y=(1-p.y)*innerHeight/2
-      if(!awaken||slot.busy&&!support||flight?.steps.length&&i<6)continue
+      if(!awaken||slot.busy&&!support||still&&flight?.steps.length&&i<6)continue
       if(i===6&&(power.surf>.01||m.seated>.1)){
         const f=power.surf>.01?power.surf:m.seated
         base.set(m.position.x,homeY+(m.seated>.1?.23:0),m.position.y)
@@ -989,15 +1042,23 @@ function create(){
         !w&&attention&&Math.hypot(slot.x-fx,slot.y-fy)<innerHeight*.065)continue
       const speed=tool.pos.distanceTo(tool.last)
       if(!cheap&&!still&&speed>h*2&&speed<1.3){
-        a.lerpVectors(tool.pos,tool.last,Math.min(.83,(.13+run*.09)/speed))
-        line(a,tool.pos,tool.ink)
+        a.lerpVectors(tool.pos,tool.last,Math.min(.83,(.13+run*.19+(flight?.free?.26:0))/speed))
+        if(tech&&available){
+          line(a,b.lerpVectors(a,tool.pos,.38),tool.ink)
+          line(b.lerpVectors(a,tool.pos,.61),tool.pos,tool.ink)
+        }else line(a,tool.pos,tool.ink)
       }
       const bearing=Math.atan2(visitor.y-slot.y,visitor.x-slot.x)+Math.PI*.75
-      tool.angle+=((follow?Math.atan2(sin(bearing),cos(bearing))*follow:tech?0:sin(phi)*.27)-(.24*w+PI*ease(.4-tool.pos.y,0,.25))-tool.angle)*blend
+      tool.angle+=((available?network.members[i].turn+.19*sin(phi):follow?Math.atan2(sin(bearing),cos(bearing))*follow:tech?0:sin(phi)*.27)-(.24*w+PI*ease(.4-tool.pos.y,0,.25))-tool.angle)*blend
       if(child&&parent)tool.angle=lerp(parent.angle,tool.angle,child.split)
       const splitting=i>=4&&i<12?sin(PI*swarm.children[i-4].split):0
       if(art&&!w&&!follow)tool.ink.copy(night?i%3?paper:cyan:i%2?violet:graphite)
       if(trip&&!zone&&!support&&!show&&opening===null&&!w&&!follow&&i%4===0)tool.ink.copy(i%8?cyan:violet)
+      if(shift?.mix&&!w){
+        const highlight=i%4===0
+        tool.ink.lerp(highlight?(night||!art&&i%8===0?cyan:shift.tint.setHex(0xb387ff)):paper,shift.mix)
+      }
+      if(child)tool.ink.lerp(paper,.18)
       const rot=t<3?.22*sin(i*3+creation):tool.angle,cs=cos(rot),sn=sin(rot),size=(t<3?Math.min(1.36,camera.position.distanceTo(tool.pos)*.23):forging?Math.max(1,camera.position.distanceTo(tool.pos)/13):1)*(compact?.015:.016)*(trip?.framework&&!display?1.45:1)*(1+splitting*.36)*(1+.16*w)*(1-.42*w*Number(!!view))
       const shape=t<3||forging||art&&!w?0:lerp(.07+.93*w,1,mix)
       for(let j=0;j<16;j+=2){
@@ -1012,6 +1073,11 @@ function create(){
         }
         q.copy(p)
       }
+    }
+    if(sonic.core){
+      const tool=tools.find(v=>v.phase==='construct')
+      const scout=network.members.findIndex(v=>v.state!=='standby'&&v.state!=='returning')
+      sonic.core.swarm(swarm.count,!!tool,network.members[Math.max(0,scout)].state,tool?.pos??tools[Math.max(0,scout)].pos)
     }
     constructed=!forging&&t>=6.6
     lines.flush();fill.flush()

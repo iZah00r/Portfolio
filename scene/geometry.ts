@@ -13,10 +13,17 @@ export function geometry() {
   const rim=ink.clone()
   const tint=new T.Color()
   let graphite=false
-  function vision(amount:number){
+  const platinum=new T.Color(0xe7ebf2),slate=new T.Color(0x242932)
+  const base=[ink,joint,white,outline].map(m=>m.color.clone())
+  function vision(amount:number,reflection=0,mix=0){
+    ink.color.lerpColors(base[0],platinum,mix)
+    joint.color.lerpColors(base[1],platinum,mix)
+    white.color.lerpColors(base[2],slate,mix)
+    outline.color.lerpColors(base[3],platinum,mix)
+    ink.roughness=1-.48*mix
     rim.color.copy(graphite?outline.color:ink.color).lerp(tint,amount)
-    lens.color.set(0xffffff).lerp(tint,amount)
-    lens.opacity=.09+.22*amount
+    lens.color.set(0xffffff).lerp(tint,Math.max(amount,.48*reflection))
+    lens.opacity=.09+.22*amount+.13*reflection
   }
   function setForm(form:Form,framework=false){
     graphite=framework&&form==="Engineer"
@@ -26,6 +33,7 @@ export function geometry() {
     joint.color.set(graphite?0x101822:engineer?0x83d6de:0x181818)
     white.color.set(engineer?0x18181b:0xf9f9f6)
     outline.color.set(engineer?0xf4f4f5:0x121212)
+    base[0].copy(ink.color);base[1].copy(joint.color);base[2].copy(white.color);base[3].copy(outline.color)
     accent.color.set(form==='Creator'?0x6548f5:engineer?0x22d3ee:0x262626)
   }
   const shaft=new T.CylinderGeometry(1,1,1,12,1,true)

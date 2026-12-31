@@ -1,6 +1,6 @@
 import {Presentation} from './presentation'
 import {Exploration} from './exploration'
-import {Vector2,Vector3,MathUtils} from 'three'
+import {Color,Vector2,Vector3,MathUtils} from 'three'
 export const names=['STROKE','SYNTAX','Point Zero','About Me','Origin Nexus','Atlas Observatory','Experience','Skills','CV','Featured Work','Contact']
 export const sites=[[-41,-85],[41,-85],[0,0],[-18,-25],[0,-47],[18,-25],[-28,-47],[28,-47],[-12,-7],[0,-108],[12,-7]].map(([x,z])=>new Vector2(x,z))
 export const levels=[16,16,0,1,6,1,6,6,0,24,0]
@@ -19,6 +19,7 @@ export function ground(x:number,z:number){
 }
 const obstacles=[[4,0,-8,2.5,36],[5,5,-3.6,2,7],[5,2,-3.6,1.25,7],[5,8,-3.6,1.25,7],[8,0,-6,1,11],[10,0,-5,1,12],[3,-7,-4,1,19]]
 export class Expedition{
+ eclipse={revision:0,mix:0,phase:1,tint:new Color(),perform:false}
  orbit=0
  tilt=0
  postcard=false

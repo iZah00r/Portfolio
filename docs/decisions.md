@@ -92,3 +92,9 @@ One SVG minimap uses each Expedition graph and the existing scene frame. Atlas o
 Retain eleven canonical destinations and shared expedition routing. Three main terraces have local height offsets for the identity galleries and featured work. The Nexus uses a rectangular plaza. Atlas and Compass derive their positions from the same sites and spans. Use approved experience dates and demo artwork only.
 
 Atlas Nexus retains Origin destination 5. The single physical model uses the three canonical charts and groups height offsets into three inspection layers. Selection previews are independent of committed travel.
+
+SENTIENCE uses local behavior and the existing 12 + 8 cursor pool. H on the focused canvas requests a handshake. Existing interaction and motion preferences govern optional gestures.
+
+ECLIPSE uses the existing appearance preference for LUMEN, UMBRA and System. The scene interpolates architectural finishes in place and preserves project media.
+
+RESONANCE uses opt-in local Web Audio with one shared context. Sound generated signal, origin, stroke, syntax and fusion. Original procedural synthesis supplies cinematic modules, movement layers, atmospheres and effects. Media retains native controls.

@@ -67,12 +67,13 @@ function compile(trip:Expedition,low:boolean){
        for(const [u,v] of [[.85,.5],[.52,.21],[.15,.5],[.52,.79],[.85,.5]]){c.lineTo(u*768,v*height);rect(u-.05,v-.07,.1,.14,u>.7?'#22d3ee':'#adbed0')}
        c.stroke()
      }
-     c.textAlign='center';c.textBaseline='middle';c.fillStyle=style==='floor'?'#0b1726':style==='ocean'?'#40829b':'#f9fcff'
+     c.textAlign='center';c.textBaseline='middle';c.fillStyle=style==='floor'?'#ffffff':style==='ocean'?'#40829b':'#f9fcff'
      c.font='600 '+Math.round(height*(style==='label'?.46:.72))+'px Arial'
      c.fillText(label.toUpperCase(),style==='label'?401:384,height*.52,style==='label'?654:750)
    }
    const texture=new T.CanvasTexture(canvas);textures.push(texture);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4
    const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,toneMapped:false}))
+   if(style==='floor'){texture.userData.lettering=true;m.material.color.set('#0b1726')}
    m.position.set(x,y,z);parent.add(m);return m
  }
  const stations=sites.map((p,i)=>{
@@ -273,14 +274,14 @@ export function systemLens(trip:Expedition,c:T.PerspectiveCamera,rig:Rig,aim:T.V
  body.position.y+=fly*11.5+2.76*jump+climb*3
  body.rotation.z+=.41*fly*sin(t*1.62)
  body.rotation.y+=PI*(s(t,3.2,4.34)-s(t,13.6,16.1))
- if(t<3.2)rig.vision(s(t,.47,1.2)*(1-s(t,2,3)))
+ if(t<3.2)rig.vision(s(t,.47,1.2)*(1-s(t,2,3)),0,trip.eclipse.mix)
  const active=trip.active
  const moving=m.manual.lengthSq()||trip.airborne||trip.walking.length||m.destination
  if(r.cascade>=0){
    r.cascade+=dt*(r.repeated?2.3:1)
    if(r.cascade>=6.5||moving){r.cascade=-1;r.repeated=true}
  }
- if(r.cascade>=0)rig.vision(1)
+ if(r.cascade>=0)rig.vision(1,0,trip.eclipse.mix)
  if(active!==r.focus){r.focus=active;r.action='';r.step=0;r.running=false}
  r.elapsed+=dt
  if(r.running&&r.elapsed>.65){r.step=(r.step+1)%4;r.elapsed=0}

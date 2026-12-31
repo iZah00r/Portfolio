@@ -9,6 +9,7 @@ import {Corridor,type WorldId} from '../scene/corridor'
 import {Expedition,names,sites,levels} from '../scene/geography'
 import {marks,type Controls} from '../app/model'
 import {Boundary} from '../app/boundary'
+import {sonic} from './sound'
 import {useSettings} from './settings'
 import {profile} from './profile'
 import {portfolio,zoneProjects,type Mode} from './catalog'
@@ -82,7 +83,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
  const [shifting,shift]=useState(false)
  const [routing,route]=useState(false)
  useEffect(()=>{if(!zoned)returningTo=-1},[zoned])
- const {prefs,ready,update}=useSettings()
+ const {prefs,ready,update,mix}=useSettings()
  const vision=prefs.vision==='On'
  const toggleVision=()=>update('vision',vision?'Off':'On')
  const router=useRouter()
@@ -163,6 +164,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    const source=world??'origin',key=source+'-'+target
    controls.current?.cancel()
    router.prefetch(target==='origin'?'/':'/'+target)
+   sonic.core?.play(target==='stroke'?'rise':target==='syntax'?'bit':'chime','power',undefined,.47)
    corridor.begin(source,target,traversed.has(key));traversed.add(key)
    if(reduced){finishShift();return}
    shift(true)
@@ -215,7 +217,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    return ()=>clearTimeout(timer)
  },[!!display,display?.closing,display?.technical,display?.lab?display.step:-1,reduced])
  useEffect(()=>{
-   if(error||!permitted){setReading(false);setDisplay(undefined);select(-1)}
+   if(error||!permitted){sonic.core?.leave();setReading(false);setDisplay(undefined);select(-1)}
  },[error,permitted])
  useEffect(()=>{
    if(!permitted||error||prefs.visionShortcut==='Off')return
@@ -254,7 +256,10 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
    if(opening===null)return
    if(reduced||!permitted||error){start(null);return}
    if(opening===Infinity&&state!=='Loading'){const now=performance.now();start(Math.max(now-1930,epoch.current??now));return}
-   const skip=()=>start(null)
+   const skip=(e?:Event)=>{
+     if(e?.target instanceof Element&&e.target.closest('.resonance')||e instanceof KeyboardEvent&&e.key==='Tab')return
+     start(null)
+   }
    const timer=opening===Infinity?undefined:setTimeout(skip,Math.max(0,opening+(engineering?20000:art?17000:(genesisDuration+forgeDuration)*1000)-performance.now()))
    window.addEventListener('pointerdown',skip,true)
    window.addEventListener('keydown',skip,true)
@@ -292,6 +297,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
      options={{vision,steady:prefs.camera==='Steady',interactions:prefs.interactions==='On',form:engineering?'Engineer':zoned?'Creator':'Origin',run:false,reduced,paused:hidden||reading,quality:prefs.quality,manual:true}}/></Boundary>
    {(shifting||routing)&&<div className="passage">{routing?<span role="status">Opening {corridor.to}…</span>:<button autoFocus onClick={finishShift}>Skip transition →</button>}</div>}
    {!zoned&&(state==='Loading'||intro)&&<PointZero epoch={epoch} opening={opening} still={reduced||opening===null} ready={state!=='Loading'}/>}
+   {(intro||state==='Loading')&&prefs.sound==='On'?<div className="resonance"><button onClick={()=>update('sound','Off')}>Mute sound</button></div>:!mix.answered&&(intro||state==='Loading')&&<div className="resonance">RESONANCE <button onClick={()=>update('sound','On')}>Enable sound</button><button onClick={()=>update('sound','Off')}>Continue silently</button></div>}
    {intro&&<><button className="bypass" onClick={()=>start(null)}>Skip intro →</button></>}
    {!intro&&!display&&!reading&&<div className="power-tools">
      <details name={art?'creative-tools':undefined}><summary>Powers</summary><div>
@@ -373,7 +379,7 @@ export function Preview({children,world,sampleMode=false}:{sampleMode?:Mode,chil
     {zoned&&<><label>Travel by <select onFocus={e=>e.currentTarget.value=trip.method} defaultValue={trip.method} onChange={e=>trip.method=e.target.value}><option>Fly</option><option>Walk</option><option>Guide</option><option>Quick Access</option></select></label> <Link href="/work?demo=1">Demo projects ↗</Link></>}
     {sampleMode==='demo'&&<Link className="textlink" href="/work?demo=1">Demonstration projects</Link>}
     <form method="dialog">
-     {studios.map((s,i)=><button key={s.name} disabled={state==='Loading'} onClick={()=>{if(zoned&&trip.method==="Quick Access"){const d=zoneProjects(portfolio("demo").projects,world!,i)[0];if(d){router.push("/work/"+d.slug);return}}select(-1);controls.current?.go(i)}} className="destination"><span>0{i+1}</span> {zoned?trip.map.names[i]:s.name} <span>→</span></button>)}
+     {studios.map((s,i)=><button key={s.name} disabled={state==='Loading'} onClick={()=>{if(zoned&&trip.method==="Quick Access"){const d=zoneProjects(portfolio("demo").projects,world!,i)[0];if(d){router.push("/work/"+d.slug);return}}select(-1);controls.current?.go(i)}} data-scout={i} className="destination"><span>0{i+1}</span> {zoned?trip.map.names[i]:s.name} <span>→</span></button>)}
      <button onClick={()=>{worlds.current?.close();exhibition.current?.showModal()}} type="button">Sample exhibition ↗</button>
      {art&&<><button type="button" onClick={()=>{worlds.current?.close();document.querySelector<HTMLButtonElement>('.mast .tools')?.click()}}>Settings</button><button type="button" onClick={()=>{worlds.current?.close();document.querySelector<HTMLButtonElement>('.imaginarium .atlas-access')?.click()}}>Creative Atlas</button><Link href="/lite">Quick Access ↗</Link><button onClick={()=>trip.go(7)}>First Stroke</button>{!reduced&&<button onClick={()=>location.assign(location.pathname+'?intro=full'+(sampleMode==='demo'?'&demo=1':''))}>Replay Creative Genesis</button>}</>}
      {engineering&&<><button onClick={()=>trip.go(8)}>Arrival Terminal</button><button type="button" onClick={()=>{worlds.current?.close();document.querySelector<HTMLButtonElement>(".mast .tools")?.click()}}>Settings</button>{!reduced&&<button onClick={()=>location.assign("/syntax?intro=full")}>Replay System Genesis</button>}</>}

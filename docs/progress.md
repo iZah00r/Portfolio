@@ -94,3 +94,9 @@ Type check, lint, production build and 12 focused navigation tests passed. Chrom
 Updated Origin layout, installations, Forge shots and dock. 29 focused tests, type check, lint and production build passed. Headless Chrome with SwiftShader reached eleven destinations, opened nine presentations, completed World Forge and transferred to STROKE. STROKE and SYNTAX route smoke checks passed. [Desktop](evidence/nexus/desktop.jpg) and [mobile viewport](evidence/nexus/mobile.jpg) use reduced motion. Physical mobile, reference GPU performance, detailed collision and full accessibility verification remain open.
 
 Atlas Nexus · 13 focused tests, lint, types and production build passed. Chrome SwiftShader verified Walk, Fly, Guide persistence, About direct access, model picking, six model switches, rapid switching and onward travel to Logic Engine. [Desktop](evidence/nexus/atlas.jpg) · [mobile viewport](evidence/nexus/atlas-mobile.jpg). Physical touch, GPU retention and complete Forge choreography remain unverified.
+
+SENTIENCE · 51 focused tests, lint, types and production build passed. Headless Chrome with SwiftShader observed Reach and walking in three worlds, pointer dwell, flight and reduced-motion mobile viewport checks. Physical devices, GPU retention and full choreography review pending.
+
+ECLIPSE · 37 focused tests, lint, type check and production build passed. Headless Chrome verified theme changes during walking, flight, intro and presentation, Atlas access, Vision, Origin to STROKE, and five HTML routes. [UMBRA captures](evidence/eclipse/). Device FPS and full contrast review pending.
+
+RESONANCE • 34 local MP3s. Typecheck, lint, production build and 12 focused tests passed. Chrome verified world playback, presets, mute, theme continuity, silent entry and simulated visibility changes. Listening, detailed event sync and device checks pending.

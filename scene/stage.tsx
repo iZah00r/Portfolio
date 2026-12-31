@@ -1,4 +1,5 @@
 'use client'
+import {sonic} from '../foundation/sound'
 import {Canvas,useFrame,useThree} from '@react-three/fiber'
 import {useMemo,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {awaken,openingCamera} from './awakening'
@@ -8,6 +9,7 @@ import {Framework,systemLens} from './framework'
 import {Imaginarium,artistLens} from './imaginarium'
 import {Landscape} from './landscape'
 import {sites,staircase} from './geography'
+import {Eclipse} from './eclipse'
 import {Genesis} from './genesis'
 import {Echo} from './fusion'
 import {Display} from './unfold'
@@ -71,6 +73,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
       follow.focus.copy(motion.position)
     }
   },[stops,zoned,motion,active,follow])
+  useEffect(()=>()=>sonic.core?.leave(motion),[motion])
   useMonitor(motion,fail,options.paused,options.quality)
   const settings=useRef(options)
   const input=useRef<ReturnType<typeof bind>|null>(null)
@@ -94,6 +97,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
       power:p=>{
         const message=motion.power.use(p,motion,trip)
         if(message===p)gl.domElement.focus({preventScroll:true})
+        else sonic.core?.play('key','ui',undefined,.34,.56)
         return message
       },
       jump:()=>{if(!settings.current.reduced)motion.jump()},
@@ -173,11 +177,21 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
     }
     return ()=>{io.dispose(); controls.current=null; disposeTree(rig.root)}
   },[gl,camera,controls,motion,rig,trip])
+  const [eclipse]=useState(()=>trip?new Eclipse(trip):null)
+  useEffect(()=>()=>eclipse?.dispose(),[eclipse])
+  useFrame((_,dt)=>{
+    if(!trip||!eclipse||!platform.current)return
+    const busy=opening!==null||!!corridor?.pending||options.paused
+    const start=eclipse.update(scene,platform.current,trip,dt,options.reduced,busy)
+    const shift=trip.eclipse
+    if(start)shift.perform=true
+    if(busy||shift.phase===1||trip.airborne||trip.walking.length||trip.show.active||trip.atlas.open||display||motion.state!=='Idle'||motion.destination||motion.manual.lengthSq()||motion.power.active)shift.perform=false
+  },-1)
   useFrame(({invalidate},dt)=>{
     const goal=options.vision?1:0
     const delta=options.reduced?1:Math.min(dt,.05)/.65
     intensity.current=MathUtils.clamp(goal,intensity.current-delta,intensity.current+delta)
-    rig.vision(MathUtils.smoothstep(intensity.current,0,1))
+    rig.vision(MathUtils.smoothstep(intensity.current,0,1),options.reduced?0:awareness.pulse,trip?.eclipse.mix)
     if(intensity.current!==goal)invalidate()
     if(options.paused){trip?.explore.reset();pauseLatch.current=true;if(!display&&previous.current)return}
     if(pauseLatch.current){dt=0;pauseLatch.current=false}
@@ -232,8 +246,8 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
     power.reduced=options.reduced
     power.tick(Math.min(dt,.1),motion,trip)
     if(trip)motion.sitAllowed=false
-    const ambient=!trip?.postcard&&!trip?.show.active&&!trip?.explore.selected&&!power.active&&!trip?.airborne&&options.interactions!==false&&!options.reduced&&!display&&opening===null&&visit.current===null
-    if(opening===null)awareness.update(motion,Math.min(dt,.1),ambient,!!options.vision)
+    const ambient=!options.paused&&!corridor?.pending&&!trip?.atlas.open&&!trip?.explore.panel&&!trip?.explore.detail&&!trip?.walking.length&&!(trip&&trip.explore.target>=0)&&!trip?.forging&&!trip?.postcard&&!trip?.show.active&&!trip?.explore.selected&&!power.active&&!trip?.airborne&&options.interactions!==false&&!options.reduced&&!display&&opening===null&&visit.current===null
+    awareness.update(motion,Math.min(dt,.1),ambient,!!options.vision,rig,camera,trip)
     if(trip?.walking.length){
       if(motion.manual.lengthSq())trip.clearModes()
       else{
@@ -252,7 +266,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
     motion.hop=trip?.acrobatic&&!options.reduced?Math.sin(trip.stepPhase*Math.PI):0
     if(airborne){motion.speed=0;motion.manual.setScalar(0)}
     const oldX=motion.position.x,oldZ=motion.position.y
-    motion.advance(dt,!!trip?.run||options.run||!!input.current?.running(),options.reduced,ambient)
+    motion.advance(dt,!!trip?.run||options.run||!!input.current?.running(),options.reduced,false)
     if(power.active==='Line Swing'){
       const f=MathUtils.smoothstep(power.u,0,.19)
       motion.position.lerpVectors(power.start,power.pivot,f)
@@ -290,7 +304,7 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
     if(trip){
       const state=trip.explore
       if(trip.show.active)trip.show.update(Math.min(.1,dt),motion,options.reduced)
-      else if(opening===null)state.update(trip,motion,Math.min(.1,dt),options.reduced,options.interactions!==false&&!trip.postcard)
+      else if(opening===null)state.update(trip,motion,Math.min(.1,dt),options.reduced,options.interactions!==false&&!trip.postcard&&!trip.atlas.open&&awareness.available)
       else state.enabled=false
     }
     if(trip&&!trip.creative){
@@ -461,6 +475,23 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
       if(trip?.show.active)composed=trip.show.camera(lens,composed)
       if(lens.zoom!==composed){lens.zoom=composed;lens.updateProjectionMatrix()}
     }
+    if(trip?.eclipse.perform){
+      const f=trip.eclipse.phase,arm=rig.limbs[1]
+      const lift=MathUtils.smoothstep(f,0,.27)*(1-MathUtils.smoothstep(f,.46,.86))
+      const reach=MathUtils.smoothstep(f,.22,.43)*(1-MathUtils.smoothstep(f,.54,.86))
+      rig.head.rotation.x+=.14*lift-.24*reach
+      arm.hand.y+=.63*lift+.13*reach;arm.hand.x+=.48*reach;arm.hand.z+=.47*(lift-reach)
+      arm.elbow.x+=.22*reach;arm.elbow.y+=.29*lift;arm.update()
+    }
+    awareness.present(rig,options.reduced||options.interactions===false?'':display&&!display.lab?'work'+display.step+display.technical:trip?.show.active?'show'+trip.show.id+'-'+trip.show.index:'',Math.min(.1,dt))
+    if(ambient){
+      awareness.pose(rig,trip)
+      if(!options.steady&&awareness.frame>.001&&trip?.zoom===1&&!trip.orbit&&!trip.tilt){
+        lens.position.lerp(rig.root.position,.018*awareness.frame)
+        lens.updateMatrixWorld()
+      }
+    }
+    if(trip)sonic.core?.frame(motion,trip,camera,rig.root.position,opening===null?-1:opening===Infinity?-2:Math.max(0,(performance.now()-opening)/1000),!!options.vision,awareness.event,!!display,!!display?.fusion,display?.step??-1,!!corridor?.pending,options.reduced||options.quality==='Low',dt)
     if(display){
       const compact=size.width<=760||size.width/size.height<1.12
       const previousProgress=progress.current
@@ -480,6 +511,10 @@ function World({corridor,expedition:trip,display,zone,controls,options,status,fa
     if(corridor?.pending){
       corridor.update(rig,lens)
       if(corridor.progress>.28)platform.current!.visible=false
+      if(trip) {
+        corridor.bg.lerp(trip.eclipse.tint.setHex(0x121723),trip.eclipse.mix)
+        rig.vision(intensity.current,0,trip.eclipse.mix)
+      }
       scene.background=corridor.bg
     }else if(corridor&&scene.background===corridor.bg){
       scene.background=null;rig.setForm(options.form??'Origin',trip?.framework)
@@ -545,7 +580,7 @@ export default function Stage(props:SceneProps){
     onClick={props.zone?.active===i?props.zone.openProjects:()=>props.controls.current?.go(i)}>
     {props.zone?.active===i?<span>Projects ↗</span>:<>
     {props.options.form==='Engineer'&&<code aria-hidden="true">{['</>','{}','[]','ƒ','Δ','::','λ'][i]}</code>}
-    <span><small>{props.options.form==='Engineer'?(i+1).toString(2).padStart(3,'0'):'0'+(i+1)}</small>{studio.name}{props.zone?.finished[i]?' ✓':''}</span></>}</button>):props.expedition?marks.map((m,i)=><button key={m.id} hidden className="world-title" ref={el=>{labels.current[i]=el}} onClick={()=>props.controls.current?.go(i)}>{m.name} ↗<small>{i?"Development":"Design"} Universe</small></button>):marks.map((mark,i)=><button key={mark.id} className="gate" hidden ref={el=>{labels.current[i]=el}}
+    <span><small>{props.options.form==='Engineer'?(i+1).toString(2).padStart(3,'0'):'0'+(i+1)}</small>{studio.name}{props.zone?.finished[i]?' ✓':''}</span></>}</button>):props.expedition?marks.map((m,i)=><button key={m.id} hidden data-scout={i} className="world-title" ref={el=>{labels.current[i]=el}} onClick={()=>props.controls.current?.go(i)}>{m.name} ↗<small>{i?"Development":"Design"} Universe</small></button>):marks.map((mark,i)=><button key={mark.id} className="gate" hidden ref={el=>{labels.current[i]=el}}
     aria-label={'Visit '+mark.name} onClick={()=>props.controls.current?.go(i)}>
     <svg aria-hidden="true" width="42" height="42" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
       {i?<path d="M13 12l-9 8 9 8m14-16 9 8-9 8M24 6l-8 28"/>:<g transform="rotate(-45 20 20)"><path d="M20 3L9 21l5 9h12l5-9L20 3v14M13 30v5h14v-5"/><circle cx="20" cy="20" r="3"/></g>}

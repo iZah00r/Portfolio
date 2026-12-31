@@ -40,6 +40,7 @@ function architecture(trip:Expedition,low:boolean){
    ctx.fillText('／',0,63);ctx.fillStyle='#21182a'
    ctx.fillText(['UI','Identity','Gallery','Motion','Game Design','Parametric','Creative Core','STROKE'][i],49,62)
    const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
+   map.userData.night=false
    const label=new T.Mesh(new T.PlaneGeometry(11,1.375),new T.MeshBasicMaterial({toneMapped:false,transparent:true,map,depthWrite:false}))
    const w=[18,10,10,18,23,23,12,12][i]
    label.scale.setScalar(w/11)
@@ -134,6 +135,13 @@ function architecture(trip:Expedition,low:boolean){
      if(s.phase>=1){s.phase=1;s.playing=false}
    }
    signs.forEach((label,i)=>{
+     const map=label.material.map!,night=trip.eclipse.mix>.45
+     if(map.userData.night!==night){
+       const canvas=map.image as HTMLCanvasElement,ctx=canvas.getContext('2d')!
+       ctx.clearRect(46,0,canvas.width-46,canvas.height);ctx.fillStyle=night?'#e5daf7':'#21182a'
+       ctx.fillText(['UI','Identity','Gallery','Motion','Game Design','Parametric','Creative Core','STROKE'][i],49,62)
+       map.needsUpdate=true;map.userData.night=night
+     }
      label.visible=t>=12&&(i<6&&trip.active!==i||i===trip.active&&s.tool==='Typography')
      if(i>=6)label.position.set(sites[i].x,levels[i]+4,sites[i].y-2)
    })
@@ -196,6 +204,10 @@ function architecture(trip:Expedition,low:boolean){
      if(tint)rim.material.color.set(s.color)
      pigment.color.set('#ede9ff').lerp(rim.material.color,transport)
      if(!tint)pigment.color.set('#e6d8ef').lerp(rim.material.color.set('#8546bf'),fill)
+     if(!tint){
+       pigment.color.lerp(trip.eclipse.tint.setHex(0x6941ad),trip.eclipse.mix*.53)
+       rim.material.color.lerp(trip.eclipse.tint.setHex(0xae7bfa),trip.eclipse.mix)
+     }
      mesh.material=pigment
      if((u>0&&u<1)||reveal<1||draw<1||fill>0&&fill<1){
        const tip=trip.tips[(i+j*6)%12]

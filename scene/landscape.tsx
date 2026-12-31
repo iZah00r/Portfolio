@@ -33,11 +33,11 @@ function create(trip:Expedition,low:boolean){
    if(!map){
     const sheet=document.createElement('canvas'),ctx=sheet.getContext('2d')!
     sheet.width=Math.min(2048,Math.max(100,text.length*52));sheet.height=112
-    ctx.fillStyle=color;ctx.font='700 76px Arial';ctx.textBaseline='middle';ctx.textAlign='center'
+    ctx.fillStyle=color===ink?'white':color;ctx.font='700 76px Arial';ctx.textBaseline='middle';ctx.textAlign='center'
     ctx.fillText(text,sheet.width/2,56,sheet.width)
-    map=new T.CanvasTexture(sheet);map.colorSpace=T.SRGBColorSpace;fonts.set(key,map);textures.add(map)
+    map=new T.CanvasTexture(sheet);map.colorSpace=T.SRGBColorSpace;map.userData.lettering=color===ink;fonts.set(key,map);textures.add(map)
    }
-   const sprite=new T.Sprite(new T.SpriteMaterial({map,depthWrite:false,toneMapped:false}))
+   const sprite=new T.Sprite(new T.SpriteMaterial({map,color:color===ink?ink:0xffffff,depthWrite:false,toneMapped:false}))
    sprite.scale.set(size*map.image.width/112,size,1);sprite.position.set(x,y,z);owner.add(sprite)
    return sprite
  }
@@ -121,7 +121,7 @@ function create(trip:Expedition,low:boolean){
    function sign(s:string,x:number,y:number,z:number,size:number){
      // Keep lettering coplanar with its wall even during oblique flybys.
      const sprite=label(hall,s,x,y,z,size)
-     const lettering=new T.Mesh(plane,new T.MeshBasicMaterial({map:sprite.material.map,transparent:true,depthWrite:false,toneMapped:false,side:T.DoubleSide}))
+     const lettering=new T.Mesh(plane,new T.MeshBasicMaterial({map:sprite.material.map,color:sprite.material.color,transparent:true,depthWrite:false,toneMapped:false,side:T.DoubleSide}))
      lettering.position.copy(sprite.position);lettering.scale.copy(sprite.scale)
      hall.remove(sprite);sprite.material.dispose();hall.add(lettering)
    }

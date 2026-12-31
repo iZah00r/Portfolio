@@ -1,4 +1,5 @@
 'use client'
+import {sonic} from './sound'
 import {useEffect} from 'react'
 import {usePathname} from 'next/navigation'
 import {useSettings} from './settings'
@@ -261,7 +262,7 @@ function install(){
       ctx.scale(dpr,dpr)
     }
     ctx.clearRect(0,0,innerWidth,innerHeight)
-    ctx.strokeStyle=ctx.fillStyle=document.querySelector('.engineering')?'#22b4cf':document.querySelector('.design-world')?'#6548f5':getComputedStyle(document.body).color
+    ctx.strokeStyle=ctx.fillStyle=document.querySelector('.engineering')?'#22b4cf':document.querySelector('.design-world')?document.documentElement.dataset.eclipse==='umbra'?'#c095ff':'#6548f5':getComputedStyle(document.body).color
     ctx.lineWidth=1.35
     for(const s of slots){
       const tool=s.tool
@@ -299,7 +300,10 @@ function install(){
       if(time<160){
         const f=smooth(time/160)
         s.tip={x:s.from.x+(r.left-s.from.x)*f,y:s.from.y+(r.top-s.from.y)*f}
-      }else if(time<=task.duration+160)s.tip=task.paint(ctx,smooth((time-160)/task.duration))
+      }else if(time<=task.duration+160){
+        s.tip=task.paint(ctx,smooth((time-160)/task.duration))
+        if(!s.hover)sonic.core?.draw(task.el.matches('p,h1,h2,h3,h4,span,li'))
+      }
       else{
         task.finish()
         const f=smooth((time-task.duration-255)/180)

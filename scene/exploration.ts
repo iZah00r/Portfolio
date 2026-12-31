@@ -45,6 +45,7 @@ export class Exploration{
  guideIndex=0
  safeEdge=false
  idle=0
+ private variation=0
  trick=0
  detail=false
  acknowledge(i:number,first:boolean){
@@ -152,7 +153,7 @@ export class Exploration{
    const quiet=!busy&&!this.panel&&!this.selected&&interactions&&!reduced&&!this.detail&&!m.action&&!t.tips.some(a=>a.weight>0)
    this.idle=quiet?this.idle+dt:0
    if(!quiet)this.trick=0
-   if(this.idle>8&&!this.trick&&!this.scan)this.trick=this.safeEdge?4:this.available?1+Math.floor(Math.random()*3):2
+   if(this.idle>8&&!this.trick&&!this.scan)this.trick=this.safeEdge?4:this.available?1+(this.variation++%3):2
    if(this.idle>10.7){this.trick=0;this.idle=0}
  }
  private scout(t:Expedition,m:Motion,dt:number,enabled:boolean){

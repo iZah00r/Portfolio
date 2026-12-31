@@ -30,6 +30,7 @@ uniform float dark;
 uniform float paper;
 uniform float terrain;
 uniform float presenting;
+uniform float eclipse;
 float blob(vec2 v){return exp(-dot(v,v));}
 float leg(vec2 v){return blob(v*vec2(10.,7.));}
 void main(){
@@ -73,6 +74,9 @@ void main(){
    c=vec3(.73,.74,.78)-shade-.043*seam-.11*length(local/extent)+.037*sin(pos.x*2.);
    c-=.25*blob(vec2((d.x+.77)*.91,(d.y-.33+.37*d.x)*4.));
  }
+ vec3 deck=mix(mix(vec3(.141,.161,.196),vec3(.153,.137,.184),paper),vec3(.094,.137,.176),dark);
+ vec3 night=deck+.32*(c-(dark>.5?vec3(.65):vec3(.87)))+.045*blob(d*.25);
+ c=mix(c,max(vec3(.036),night),eclipse);
  if(travel>.001){
    vec2 path=target-root;
    float along=clamp(dot(d,path)/max(.0001,dot(path,path)),0.,1.);
@@ -89,11 +93,12 @@ export function Floor({presenting,trip,rig,motion,follow,dark,paper=false}:{pres
   const shader=useRef<T.ShaderMaterial>(null)
   const p=useMemo(()=>new T.Vector3(),[])
   const uniforms=useMemo(()=>({
-    island:{value:new T.Vector2()},extent:{value:new T.Vector2(500,500)},build:{value:100},trace:{value:1},terrain:{value:trip?.creative?2:Number(!dark&&!paper)},focus:{value:follow.focus},root:{value:new T.Vector2()},presenting:{value:0},
+    eclipse:{value:0},island:{value:new T.Vector2()},extent:{value:new T.Vector2(500,500)},build:{value:100},trace:{value:1},terrain:{value:trip?.creative?2:Number(!dark&&!paper)},focus:{value:follow.focus},root:{value:new T.Vector2()},presenting:{value:0},
     leftFoot:{value:new T.Vector2()},rightFoot:{value:new T.Vector2()},
     target:{value:new T.Vector2()},travel:{value:0},paper:{value:Number(paper)},dark:{value:0}
   }),[follow,motion,paper])
   useFrame(()=>{
+    shader.current!.uniforms.eclipse.value=trip?.eclipse.mix??0
     uniforms.presenting.value=trip?.show.mix??0
     uniforms.root.value.set(rig.root.position.x,rig.root.position.z)
     if(trip){

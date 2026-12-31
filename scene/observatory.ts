@@ -38,7 +38,7 @@ export function observatory(trip:Expedition,label:Label){
  box(desk,0,.34,1.86,6,.68,1.22)
  box(desk,0,.8,1.86,5.98,.09,1.2,ink).rotation.x=.29
  const title=label(desk,'A T L A S   N E X U S',0,.33,2.49,.29)
- const plate=new T.Mesh(new T.PlaneGeometry(title.scale.x,title.scale.y),new T.MeshBasicMaterial({map:title.material.map,transparent:true}))
+ const plate=new T.Mesh(new T.PlaneGeometry(title.scale.x,title.scale.y),new T.MeshBasicMaterial({map:title.material.map,color:title.material.color,transparent:true}))
  plate.position.copy(title.position);desk.remove(title);title.material.dispose();desk.add(plate)
  for(const side of [-1,1])box(desk,side*1.95,.34,2.49,.52,.024,.03,side<0?violet:cyan)
  const controls=worlds.map((name,j)=>{
@@ -74,7 +74,7 @@ export function observatory(trip:Expedition,label:Label){
    for(const p of pads){model.remove(p.group);p.tag.material.dispose()}
    for(const l of links){model.remove(l.line);l.line.geometry.dispose()}
    pads.length=links.length=0;pickables.length=count
-   world=w;last=''
+   trip.eclipse.revision++;world=w;last=''
    const map=charts[w],color=[ivory,'#ecdafa','#485663'][w]
    scaleX=[.074,.078,.143][w];scaleZ=w===2?.046:.023;depth=w===2?26:54;vertical=[.117,.127,.32][w]
    pathMat.color.set([silver,violet,cyan][w])

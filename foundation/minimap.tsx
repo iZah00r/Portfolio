@@ -142,7 +142,7 @@ export function Minimap({trip:t,selected,select,expand,direct,travel}:Props){
  {[0,1,2].map(i=><path key={i} className="mm-scout" transform="translate(-50 -50)" d="M-4 -6L6 1L1 2L-2 6Z"/>)}
  <path className="mm-z" d="M0 -12L10 9L0 5L-10 9Z"/>
  </svg>
- {pads.map((p,i)=><button key={i} className="mm-hit" style={{left:p.x/3.2+'%',top:p.y/1.8+'%'}}
+ {pads.map((p,i)=><button key={i} data-scout={i} className="mm-hit" style={{left:p.x/3.2+'%',top:p.y/1.8+'%'}}
  title={names[i]} aria-label={'Inspect '+names[i]} aria-pressed={selected===i} onClick={()=>select(i)}/>)}
  </div>
  <div className="mm-foot"><span className="mm-label" aria-live="polite"/>
