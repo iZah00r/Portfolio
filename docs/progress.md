@@ -62,3 +62,41 @@ Phase 09.2 · 18 focused tests, type checking, production build and Chrome tests
 - 10.3 · [Production screenshots](evidence/10.3/) at 390, 768 and 1440 px with reduced motion. Typecheck, build, 26 tests, 44 axe scans, label bounds, keyboard, zoom, WebGL recovery, Fusion and Lab passed. Largest measured cold transfer 560963 B. Physical phone and owner review pending. No deployment.
 
 - 10.4 · [Release report](release-readiness.md). 38 unit tests passed, 21 existing browser scripts passed and 13 legacy scripts failed. New integration checks passed on Chrome and Edge. No application changes or deployment. Owner review pending.
+- Cursor Genesis · 23 focused unit tests, typecheck, build and Chrome genesis, vision, fusion, unfold and payload checks passed. Desktop and mobile viewport review complete. Physical FPS and owner visual acceptance pending.
+- Construction enhancement · Production build, typecheck, lint, 26 focused unit tests and Chrome construction, genesis, vision, fusion and lab scripts passed. Desktop and mobile viewport captures reviewed. Owner visual acceptance pending.
+- Cursor refinement · Production build, lint, typecheck, 21 unit tests and Chrome pointer, construction and genesis checks passed at desktop and simulated mobile sizes. Physical touch and performance remain unverified.
+- Infinite Canvas · 23 focused tests, lint, typecheck, production build and Chrome canvas and travel scripts passed. Evidence in docs/evidence/canvas. Physical devices and performance budgets unverified.
+- Origin islands · Production build, typecheck, 21 focused tests and Chrome canvas and travel checks passed. Reviewed eleven platform views, Atlas and flight. Physical mobile testing pending.
+- Floating Universe · 24 focused tests, typecheck, lint and production build passed. Chrome mobility rerun passed after fixing Lower focus loss. Touch emulation reached Hover after takeover. Earlier touch errors not reproduced. Physical phone pending. See docs/evidence/mobility.
+- Living Animator · 35 focused tests, TypeScript, lint, production build, Chrome animator and reduced-motion Atlas checks passed. Evidence in docs/evidence/animator. Review surf contrast and labels during flight. Physical device and frame budgets unverified.
+- POINT ZERO: GENESIS · Production build, typecheck, 20 focused tests and Chrome opening, replay, skip, reduced motion and WebGL fallback checks passed. Evidence in docs/evidence/zero. Physical mobile pending.
+- WORLD FORGE · TypeScript, lint, 22 focused tests, production build and Chrome replay, mobile skip, Atlas, returning visitor and reduced-motion checks passed. Evidence in docs/evidence/forge. Physical mobile and performance budgets unverified.
+- Living Reality exploration · 37 focused tests, TypeScript, production build and Chrome checks passed for manipulation, guide, reduced motion, touch emulation, zoom, ascent, hover, flight, return and walking. Screens in docs/evidence/exploration. Physical phone and complete visual sign-off pending.
+- Presentation Mode · 33 focused tests, type check, lint and production build passed. Chrome captured all 11 presentations, with both portals, Quick Access, touch emulation, ascent, zoom, flight and walking checked. Evidence in docs/evidence/presenter. Physical mobile, performance budgets and owner visual approval pending.
+- Infinite Atelier · 39 tests, TypeScript, lint and one production build passed. Chrome checked playback/skip, movement, orbit, all six transitions and 11 presentations. Post-build mobile dock overlap fixed in CSS and retested on dev at 320/390px, including Atlas, portals and Quick Access. Evidence in docs/evidence/atelier. Physical performance, memory profiling and final visual approval pending.
+
+STROKE / Infinite Imaginarium · Visual review pending. 13 focused tests, typecheck, lint and production build passed. Production Chrome checked Genesis and skip, Core flight, seven demos in six studios, Vision, pigment, touch/undo, scrub, lab entry, Core activation/close, SYNTAX navigation and Origin mount. Desktop and resized viewport evidence in docs/evidence/imaginarium. Physical device, budgets and exhaustive cursor/camera behavior unverified.
+
+STROKE reference pass · 9 focused tests, lint and production build passed. Chrome verified seven demos across six studios, Core, Atlas, Vision, Walk menu, pigment controls, settings and skip. See docs/evidence/imaginarium/reference for 1672×941 captures and a resized portrait view. Physical device and exhaustive motion checks pending.
+
+Self Creation · 4 focused tests, TypeScript, lint and production build passed. Chrome normal playback reached exploration. Verified return, replay, skip, reduced motion and WebGL fallback. docs/evidence/self-creation contains controlled-clock production captures and a throttled loader. Visual approval pending.
+
+### Infinite Framework · owner review
+
+SYNTAX now uses three elevations, seven project destinations, a separate Core and the shared movement, cursor and presentation systems. Type check, lint, production build and 23 focused tests passed. Headless Chrome with SwiftShader opened all seven demos and verified the sample API, Genesis, Cascade skip, free flight, Atlas, zoom controls and a 390×844 record selection. Origin and STROKE received route smoke checks. Initial desktop transfer was 636,950 bytes including the document in a reduced-motion run. Hardware FPS and physical Pixel checks remain open. [Overview](evidence/framework/overview.jpg) · [Mobile](evidence/framework/mobile.jpg) · [Inspector](evidence/framework/execution.jpg).
+
+### Compass · visual review
+
+Type check, lint, production build and 12 focused navigation tests passed. Chrome verified the three maps, selection, Atlas handoff, elevation inspection, guide, walking, cancellation, flight, ascent, direct access, collapse across worlds and exhibition recovery. Expanded HUD bounds checked at 1280×720, 820×760, 390×844, 844×390 and 320×568. [Screenshots](evidence/compass/) use desktop Chrome with reduced motion. Physical phone testing remains open.
+
+### Origin Nexus · owner visual review
+
+Updated Origin layout, installations, Forge shots and dock. 29 focused tests, type check, lint and production build passed. Headless Chrome with SwiftShader reached eleven destinations, opened nine presentations, completed World Forge and transferred to STROKE. STROKE and SYNTAX route smoke checks passed. [Desktop](evidence/nexus/desktop.jpg) and [mobile viewport](evidence/nexus/mobile.jpg) use reduced motion. Physical mobile, reference GPU performance, detailed collision and full accessibility verification remain open.
+
+Atlas Nexus · 13 focused tests, lint, types and production build passed. Chrome SwiftShader verified Walk, Fly, Guide persistence, About direct access, model picking, six model switches, rapid switching and onward travel to Logic Engine. [Desktop](evidence/nexus/atlas.jpg) · [mobile viewport](evidence/nexus/atlas-mobile.jpg). Physical touch, GPU retention and complete Forge choreography remain unverified.
+
+SENTIENCE · 51 focused tests, lint, types and production build passed. Headless Chrome with SwiftShader observed Reach and walking in three worlds, pointer dwell, flight and reduced-motion mobile viewport checks. Physical devices, GPU retention and full choreography review pending.
+
+ECLIPSE · 37 focused tests, lint, type check and production build passed. Headless Chrome verified theme changes during walking, flight, intro and presentation, Atlas access, Vision, Origin to STROKE, and five HTML routes. [UMBRA captures](evidence/eclipse/). Device FPS and full contrast review pending.
+
+RESONANCE • 34 local MP3s. Typecheck, lint, production build and 12 focused tests passed. Chrome verified world playback, presets, mute, theme continuity, silent entry and simulated visibility changes. Listening, detailed event sync and device checks pending.

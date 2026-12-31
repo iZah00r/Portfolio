@@ -1,0 +1,82 @@
+body:has(.origin.engineering) .mast{display:contents}
+body:has(.origin.engineering) .mast>:not(dialog){display:none}
+.origin.engineering{--ice:#42edff;color:#f5fafc;background:#0c1923}
+.engineering .location,.engineering .dock>:is(button:nth-child(2),.hint),.engineering .dock>button:first-child svg,.engineering .dock a span,.engineering .lens-controls>[aria-label="Reset zoom"],.engineering:not(:has(.compass[data-create])) :is(.commands,.power-tools,.lens-controls details){display:none}
+.engineering .sys-top,.origin.engineering .dock{position:absolute;inset:0 0 auto;display:flex;align-items:center;height:50px;background:#07131de8;border-bottom:1px solid #ffffff3b;padding:0 82px 0 2%;gap:12px;transform:none;pointer-events:none}
+.origin.engineering .dock{inset:auto 0 0;height:58px;border-top:1px solid #ffffff44;padding:0 2%;border-radius:0}
+.engineering .sys-top b{margin-right:auto;font:600 21px Space;letter-spacing:.34em}
+.engineering .sys-top small{border-left:1px solid #77909f;padding-left:18px;letter-spacing:.23em;font-size:11px;text-transform:uppercase}
+.origin.engineering :is(.sys-top,.dock,.compass) :is(button,a),.origin.engineering .atlas-access{background:none;color:inherit;border:none;text-transform:uppercase;font:600 11px Space;letter-spacing:.085em;pointer-events:auto;width:auto;padding:0 10px;min-height:42px}
+.origin.engineering .dock button:first-child{position:fixed;right:12px;top:3px}
+.origin.engineering .compass{position:absolute;bottom:7px;left:44%;background:none;border:none;box-shadow:none;padding:0;z-index:4;max-width:47vw;flex-wrap:nowrap;overflow:auto}
+.origin.engineering .compass button{white-space:nowrap}
+.origin.engineering .atlas-access,.origin.engineering .dock .vision-toggle{position:fixed;top:auto;bottom:7px;left:66%;right:auto;display:flex;align-items:center;gap:6px;z-index:3;transform:none}
+.origin.engineering .dock .vision-toggle{left:57%}
+.origin.engineering .dock .vision-toggle span{display:inline}
+.engineering :is(.vision-toggle,.atlas-access) svg{width:18px}
+.origin.engineering .atelier-location{top:auto;bottom:21px;border-left:3px solid var(--ice);padding-left:12px;z-index:3}
+.origin.engineering .lens-controls{position:absolute;left:2%;right:auto;top:50%;transform:translateY(-50%);bottom:auto;display:grid;gap:0}
+.origin.engineering .lens-controls :is(button,summary,section){background:#0c1c29;color:white;border:1px solid #7893a4}
+.origin.engineering .lens-controls section{left:48px;right:auto}
+.origin.engineering :is(button:hover,button[aria-expanded=true],button[aria-pressed=true],a:hover){color:var(--ice);background:#092233}
+.engineering .commands,.engineering .sys-core,.engineering .sys-debug,.origin.engineering .studio-heading:not([hidden]){position:absolute;top:64px;left:50%;transform:translateX(-50%);background:#0c1825ed;padding:12px;border:1px solid #536573;border-radius:6px;font-size:13px}
+.engineering .sys-debug{top:auto;bottom:70px;pointer-events:none;color:var(--ice)}
+.engineering .commands{z-index:6;top:auto;bottom:70px;display:grid;gap:8px;width:min(320px,94vw);max-height:55dvh;overflow:auto}
+.engineering .commands div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.engineering .commands button{padding:9px;background:#233746;border-radius:4px}
+.origin.engineering .power-tools{top:65px;right:2%;left:auto}
+.origin.engineering .studio-heading h1{font-size:22px}
+.origin.engineering .studio-heading p{color:#d8e6f0}
+.origin.engineering .studio-tools{position:absolute;bottom:105px;top:auto}
+.origin.engineering:has(.exit-post) :is(.sys-top,.dock,.sys-debug,.sys-core,.studio-heading,.studio-tools){display:none}
+@media(max-width:1000px){
+ .engineering .sys-top small,.origin.engineering .atelier-location,.origin.engineering .dock .vision-toggle svg,.origin.engineering .atlas-access svg{display:none}
+ .origin.engineering .compass{left:0;transform:none;max-width:43vw;justify-content:flex-start}
+ .origin.engineering .dock .vision-toggle{left:44%}
+ .origin.engineering .atlas-access{left:59%}
+ .origin.engineering :is(.sys-top,.dock,.compass) :is(button,a),.origin.engineering .atlas-access{font-size:10px;padding:0 5px;letter-spacing:.02em}
+ .engineering .sys-top b{font-size:14px}
+ .engineering .sys-top{padding-right:52px;gap:4px}
+}
+@media(max-width:480px){
+ .origin.engineering .dock{height:92px;align-items:flex-end}
+ .origin.engineering .compass{bottom:46px;max-width:100%}
+ .origin.engineering .dock .vision-toggle{left:3%;bottom:1px}
+ .origin.engineering .atlas-access{left:34%;bottom:1px}
+ .engineering .commands,.engineering .sys-debug{bottom:98px}
+ .origin.engineering .studio-tools{bottom:138px}
+}
+.origin.engineering{background:radial-gradient(ellipse at 52% 52%,#223948 0,#132430 45%,#08131c 92%)}
+.origin.engineering:not(:has(.compass[data-create])) .mind{display:none}
+.origin.engineering .mind summary{background:#0c1923;color:white}
+.engineering .atlas-panel,.engineering .world-menu,.engineering .power-tools details>div{background:#0d1b26;color:white}
+.engineering .atlas-panel button,.engineering .world-menu button{color:inherit}
+.engineering .commands div:first-of-type{border:1px solid #49c8da88;padding:10px}
+.engineering .commands div:first-of-type:before{content:'➤';color:var(--ice);position:absolute;left:47%;top:-10px}
+.engineering .commands div:first-of-type button{transition:color .15s,background .15s}
+@media(prefers-reduced-motion:no-preference){
+ .engineering:not([data-still]) .commands div:first-of-type:before{offset-path:ellipse(50% 50% at 50% 50%);left:0;top:0;animation:trace-commands .48s ease-out both}
+ .engineering:not([data-still]) .world-menu[open]{animation:framework-open .3s ease-out}
+}
+@keyframes trace-commands{to{offset-distance:100%}}
+@media(prefers-reduced-motion:no-preference){.engineering:not([data-still]):has(.compass[data-create]) .commands{animation:framework-open .42s ease-out}}
+@keyframes framework-open{from{clip-path:circle(0%)}to{clip-path:circle(75%)}}
+.engineering .unfold .flow{background:#07121dea;padding:9px 0}
+.engineering .execution{margin-block:16px;border-block:1px solid #445868;padding-block:12px}
+.engineering .execution summary{cursor:pointer}
+.engineering .execution :is(button,input){padding:8px;border:1px solid #4c6572;margin:4px}
+.engineering .execution input{max-width:90%}
+.engineering .commands button:disabled{opacity:.42}
+.engineering .commands div:first-of-type{display:block;position:relative;height:172px;width:244px;border-radius:50%;margin:auto}
+.engineering .commands div:first-of-type button{position:absolute;transform:translate(-50%,-50%);left:50%;top:10%}
+.engineering .commands div:first-of-type :nth-child(2){left:85%;top:30%}
+.engineering .commands div:first-of-type :nth-child(3){left:85%;top:70%}
+.engineering .commands div:first-of-type :nth-child(4){top:90%}
+.engineering .commands div:first-of-type :nth-child(5){left:15%;top:70%}
+.engineering .commands div:first-of-type :nth-child(6){left:15%;top:30%}
+.engineering .commands div:first-of-type:after{content:'>_';position:absolute;left:46%;top:43%;font:20px Jet;color:var(--ice)}
+.engineering .commands input{min-width:0}
+.engineering .sys-top b{font-weight:600}
+@media(prefers-reduced-motion:no-preference){
+ .origin.engineering .unfold-copy[data-first]{animation:framework-open .92s ease-out}
+}

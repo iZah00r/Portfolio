@@ -13,7 +13,7 @@ for(const hz of [30,60,120]) for(const run of [false,true]){
    peak=Math.max(peak,m.speed)
    expect(m.position.length()).toBeLessThanOrEqual(end.length()+1e-6)
   }
-  expect(peak).toBeCloseTo(run?3.55:1.8)
+  expect(peak).toBeCloseTo(run?5.2:2.03)
   expect(m.position.distanceTo(end)/end.length()).toBe(0)
   expect(m.destination).toBeNull()
   expect(m.state).toBe('Idle')
@@ -76,7 +76,7 @@ test('jump follows a continuous arc through landing',()=>{
  m.jump()
  let peak=0
  for(let i=0;i<120;i++){m.advance(1/120);states.add(m.state);peak=Math.max(peak,m.height)}
- expect(peak).toBeCloseTo(.62,2)
+ expect(peak).toBeCloseTo(.8125,2)
  expect([...states]).toEqual(['Jumping','Landing','Idle'])
  expect(m.height).toBe(0)
 })

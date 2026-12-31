@@ -1,0 +1,62 @@
+.mast .eclipse-toggle{display:grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;pointer-events:auto;flex:none}
+body:has(.origin) .mast button.eclipse-toggle{display:grid;position:fixed;z-index:9;right:58px;top:12px;background:var(--bg);color:var(--fg);border:var(--border)}
+body:has(.origin:not(.design-world)) .dock button:first-child{right:108px}
+body .origin .nexus-bar{right:204px}
+body:has(.imaginarium) .mast button.eclipse-toggle{right:calc(3vw + 100px);top:2.3dvh}
+body:has(.engineering) .mast button.eclipse-toggle{top:5px;right:85px;color:#eee;background:#172431}
+body .origin.engineering .sys-top{padding-right:130px}
+.mast .eclipse-toggle:hover{box-shadow:0 0 0 2px var(--violet)}
+body:has(.origin:is([data-genesis],[data-shift],:has(.exit-post))) .mast .eclipse-toggle{visibility:hidden}
+@media(max-width:900px){
+ body:has(.origin:not(.design-world)) .mast button.eclipse-toggle{top:58px;right:14px}
+ body:has(.origin:not(.design-world)) .dock button:first-child{right:62px}
+ body .origin .nexus-bar{right:123px}
+ body:has(.design-world) .mast button.eclipse-toggle{right:12px;top:56px}
+ body .origin.engineering .sys-top{padding-right:80px}
+ .mast{gap:6px}
+ dialog label:has(select) select{max-width:58%}
+}
+html[data-eclipse=umbra]{color-scheme:dark;--bg:#11151c;--fg:#f0f1f5;--line:#646f80;--graphite:#bbc4d3;--charcoal:#c4cad6;--ink:#f0f1f5;--paper:#27232f;--origin:#11151c;--violet:#bd99ff;--blue:#74dcff;--panel:#202631f5;--selected:#563981;--sky:#11151c;--haze:#293140}
+html[data-eclipse=umbra] .origin.imaginarium{--sky:#14111e;--haze:#392849;--panel:#251e32f5;--fg:#e5daf7}
+html[data-eclipse=umbra] .origin.engineering{--sky:#0c141d;--haze:#193242;--panel:#142331f5;--fg:#e4edf4;--selected:#13566a}
+html[data-eclipse=umbra] :is(.origin,.origin-pending,.zero-loader){color:var(--fg)!important;background:radial-gradient(ellipse at 50% 74%,var(--haze),var(--sky) 84%)!important}
+html[data-eclipse=umbra] :is(.zero-loader [data-point],.zero-loader text,.zero-loader [data-nib] path){fill:#e7ebf2;stroke:none}
+html[data-eclipse=umbra] .zero-loader [data-glyph]{stroke:#eeeaff!important}
+html[data-eclipse=umbra] .origin .minimap{--wash:var(--panel);--ink:#f0f1f5;--tile:#323947;--edge:#9da7bd;--mark:#d0acff}
+html[data-eclipse=umbra] .engineering .minimap{--mark:#66e8f6}
+html[data-eclipse=umbra] :is(.origin .compass,.atelier-location,.origin .lens-controls,.origin .vision-toggle,.origin .hint,.origin .world-title,.origin .guide-stop,.origin .mind section,.power-tools details>div,.power-tools summary,.lens-controls section,.bypass,.observatory :is(section,nav,header,.atlas-instruments),dialog:not(.observatory,.presenter,.unfold),.presenter section,.unfold aside,.unfold article,.mm-actions,.pilot,.commands,.study>div,.pigments>div){background:var(--panel)!important;color:var(--fg)!important;border-color:var(--line)!important}
+html[data-eclipse=umbra] :is(.art-brand,.nexus-bar,.atlas-access,.imaginarium .dock button,.origin .compass button,.lens-controls button,.observatory,.presenter,.unfold,.origin .mind summary,.origin .pilot button){color:var(--fg)!important}
+html[data-eclipse=umbra] :is(.origin .compass button,.lens-controls button,.origin .pilot button,.observatory button,.origin .mind summary,.mm-actions button){background:transparent!important;border-color:#777986!important}
+html[data-eclipse=umbra] :is(.origin button[aria-pressed=true],.origin .compass button:hover,.observatory button:hover,.origin .compass:not([data-create]) button:first-child){background:var(--selected)!important;color:white!important}
+html[data-eclipse=umbra] :is(input,select,textarea,.observatory select){background:#171d28!important;color:#f0f1f5!important;border-color:#838b9b!important}
+html[data-eclipse=umbra] :focus-visible{outline:3px solid #83e3ff!important;outline-offset:2px}
+html[data-eclipse=umbra] dialog.observatory{background:transparent!important}
+
+html[data-eclipse=umbra] :is(dialog.presenter,.unfold-copy){background:var(--panel)!important;color:var(--fg)!important}
+html[data-eclipse=umbra] body:has(.origin){--origin:#11151c;--bg:#11151c;--ink:#f0f1f5;--fg:#f0f1f5;--line:#657084;color-scheme:dark}
+html body:has(.origin.engineering) .mast>.eclipse-toggle{display:grid}
+html[data-eclipse=umbra] .origin :is(.lens-controls summary,.exit-post,.power-tools details button,.study summary,.pigments summary,.commands summary,.dock .hint,.mind summary){background:var(--panel)!important;color:var(--fg)!important}
+html[data-eclipse=umbra] .origin .minimap :is(button,small,.mm-label){color:var(--ink)}
+html[data-eclipse=umbra] .origin.engineering .compass{background:none!important}
+html[data-eclipse=umbra] .origin.engineering .dock .vision-toggle{background:transparent!important}
+html[data-eclipse=umbra] .origin.engineering .compass button:first-child{background:transparent!important;color:var(--cyan)!important}
+html[data-eclipse=umbra] .origin.imaginarium .dock>button:first-child{background:transparent!important}
+html[data-eclipse=umbra] dialog :is(.pick button,.unfold-copy button){color:var(--fg)}
+html[data-eclipse=umbra] .origin.imaginarium .minimap{--mark:#d0acff;--tile:#393046}
+@media(prefers-reduced-motion:no-preference){
+ html[data-motion=Standard] body,html:not([data-motion=Reduced]) .origin{transition:background-color .45s,color .25s}
+}
+html[data-eclipse=umbra] .origin .presenter :is(a,small,[aria-current=step]){color:#cfbaff}
+html[data-eclipse=umbra] .origin:not(.engineering) dialog.unfold{--accent:#cfadff}
+html[data-eclipse=umbra] .origin .minimap .mm-z{color:#fff}
+.origin.sky-shift::before{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--previous-sky);pointer-events:none;opacity:0;animation:sky-shift 1.22s ease-in-out}
+@keyframes sky-shift{0%,16%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.origin.sky-shift::before{animation:none}}
+@media(max-width:900px){body:has(.imaginarium) .mast button.eclipse-toggle{top:61px}}
+body:has(.origin) .mast button.speaker{translate:0 48px}
+body:has(.origin:not(.design-world)) .mast button.speaker{right:12px}
+.resonance{position:fixed;z-index:10000;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:8px;padding:5px 12px;color:var(--fg);background:var(--bg);border:var(--border);border-radius:24px;white-space:nowrap;font-size:11px;letter-spacing:.08em;pointer-events:auto}
+.resonance button,.mix button{background:transparent;color:inherit;border:var(--border);padding:5px 10px;border-radius:24px;min-height:40px;font-size:12px}
+.mix{margin-block:12px}.mix summary{cursor:pointer;padding-block:10px}.mix input[type=range]{width:min(38vw,155px)}
+@media(max-width:900px){body:has(.origin:not(.design-world)) .mast button.speaker{right:14px}.resonance{top:15%;flex-wrap:wrap;width:min(92vw,380px)}}
+.mast dialog:has(.mix){pointer-events:auto;max-height:85dvh;overflow:auto}

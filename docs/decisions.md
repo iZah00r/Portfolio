@@ -61,3 +61,40 @@ D25 · Owner approved Phase 09.1 and authorized Living Universe. Binary transfor
 - D30 · Owner approved 10.2 and authorized visual polish only. Retain existing palettes, Z and navigation. Cap portrait tablet sculpture scale to keep neighboring zone labels clear.
 
 - D31 · Owner technically accepted 10.3 and authorized final regression only. Keep publication blocked until content, host and manual acceptance gates receive approval.
+- D32 · Cursor Genesis uses six procedural world-space tools in the existing frame loop. Keep the first-visit opening skippable and bypass construction for reduced motion.
+- D33 · Share six instrument slots between spatial geometry and HTML construction. Keep the original document interactive and bypass the layer in reduced motion and lightweight mode.
+- D34 · Pace construction at 55% speed after Z awakens. Give active construction priority over decorative pointer inspection and limit simultaneous followers to three.
+- D35 · Origin uses a shared fixed navigation graph, continuous elevation, explicit portal entry and a bounded procedural backdrop. Credentials stays unavailable pending approval.
+- D36 · Supersede continuous Origin terrain with eleven separate walkable islands. Six cursors assist direct flight. Reduced motion uses immediate arrival.
+- D37 · Origin links the eleven islands with walking routes and six-cursor travel. Atlas offers walking, flight and direct access. Camera distance controls spatial zoom.
+- D38 · Living Animator. Twelve permanent cursors and eight pooled children, nine optional powers and a paired Origin portal view. Preserve the construction clock.
+- D39 · POINT ZERO: GENESIS uses an indeterminate loader and a 9.5-second creation sequence before the existing Origin construction clock. Replay via /?intro=full.
+- D40 · WORLD FORGE follows the approved 9.5-second birth with 15.5 seconds of skippable creation. Use the existing rig, swarm, geography and bridge graph.
+- D41 · Living Reality uses the existing Origin swarm, reversible wireframe targets and an opt-in Atlas guide along the existing bridge graph. The guide leaves steering to the visitor.
+- D42 · Origin presentations require explicit activation. Reuse the Genesis pens and existing profile, demo art and process records. Keep the original Atlas and independent HTML routes. No CV release.
+- D43 · Infinite Atelier replaces circular Origin floors with rectangular decks and a shared three-elevation travel graph. Keep the existing presentations, opening, portfolio records and world interiors. Explicit travel uses a shared skippable corridor.
+
+D44 · STROKE uses the shared Expedition, Atlas and cursor controllers with its own eight-stop ribbon graph. Creative studies remain illustrative. Visual approval pending.
+
+D45 · Owner's Imaginarium arrival image governs STROKE architecture, signage, camera and edge controls. Seven physical links connect eight stops through the Core and arrival.
+
+D46 · POINT ZERO Self Creation uses the first Power Leap and impact of World Forge. Loader shows scene readiness without estimating byte progress.
+
+### SYNTAX — Infinite Framework
+
+Use the owner's two reference sheets for composition. The three-level bus and seven exhibits share the expedition graph. Spatial names leave content IDs intact. Data Vault retains Neural and labels the record exercise as a separate simulation. No new dependencies or external services.
+
+### Compass
+
+One SVG minimap uses each Expedition graph and the existing scene frame. Atlas owns selection and travel. Settings stores the shared visibility preference. The marker pins to the edge beyond the mapped platforms.
+
+### Origin Nexus
+Retain eleven canonical destinations and shared expedition routing. Three main terraces have local height offsets for the identity galleries and featured work. The Nexus uses a rectangular plaza. Atlas and Compass derive their positions from the same sites and spans. Use approved experience dates and demo artwork only.
+
+Atlas Nexus retains Origin destination 5. The single physical model uses the three canonical charts and groups height offsets into three inspection layers. Selection previews are independent of committed travel.
+
+SENTIENCE uses local behavior and the existing 12 + 8 cursor pool. H on the focused canvas requests a handshake. Existing interaction and motion preferences govern optional gestures.
+
+ECLIPSE uses the existing appearance preference for LUMEN, UMBRA and System. The scene interpolates architectural finishes in place and preserves project media.
+
+RESONANCE uses opt-in local Web Audio with one shared context. Sound generated signal, origin, stroke, syntax and fusion. Original procedural synthesis supplies cinematic modules, movement layers, atmospheres and effects. Media retains native controls.

@@ -78,7 +78,7 @@ export function Display({fusion,dark,reduced,index,step,technical,progress,visio
     const width=fusion?Math.min(aspect*(compact?.43:.246),compact?.37:.66):compact?Math.min(aspect*.53,.37):Math.min(.337*aspect,.72)
     view.scale.setScalar(height*width*k/(2*zoom))
   })
-  return <group ref={group}>
+  return <group name="presentation" ref={group}>
     {fusion?<Track technical={technical} dark={dark} reduced={reduced} vision={vision} step={step}/>:technical?<Diagram index={index} step={step} vision={vision}/>:<Artwork step={step} vision={vision}/>}
   </group>
 }

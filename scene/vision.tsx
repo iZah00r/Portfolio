@@ -21,12 +21,12 @@ export function Markers({points,size,color}:{points:T.Vector3[],size:[number,num
 }
 
 export function PathGuide({curve,color,handles=false}:{
-  curve:T.CubicBezierCurve3,color:string,handles?:boolean
+  curve:T.CubicBezierCurve3|T.CatmullRomCurve3,color:string,handles?:boolean
 }){
   const lines=useMemo(()=>{
     const pairs:T.Vector3[]=[]
-    if(handles)pairs.push(curve.v0,curve.v1,curve.v2,curve.v3)
-    else pairs.push(curve.v3,curve.v3.clone().setY(1.28))
+    if(handles&&curve instanceof T.CubicBezierCurve3)pairs.push(curve.v0,curve.v1,curve.v2,curve.v3)
+    else pairs.push(curve.getPoint(1),curve.getPoint(1).setY(1.28))
     for(let i=1;i<9;i++){
       const t=i/10
       const point=curve.getPoint(t)
@@ -41,7 +41,7 @@ export function PathGuide({curve,color,handles=false}:{
     return new T.BufferGeometry().setFromPoints(pairs)
   },[curve,handles])
   useOwnedGeometry(lines)
-  const anchors=handles?[curve.v1,curve.v2,curve.v3]:[curve.v3]
+  const anchors=handles&&curve instanceof T.CubicBezierCurve3?[curve.v1,curve.v2,curve.v3]:[curve.getPoint(1)]
   return <group position-y={.014}>
     <lineSegments geometry={lines}><lineBasicMaterial color={color}/></lineSegments>
     <Markers points={anchors} size={[.08,.035,.08]} color={color}/>

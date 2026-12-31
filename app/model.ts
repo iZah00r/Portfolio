@@ -7,14 +7,17 @@ export type Presentation={lab?:boolean;step:number;closing:boolean;fusion:boolea
 export type Form = typeof forms[number]
 export type Gesture = 'Wave' | 'Adjust' | 'Sit' | 'Point' | 'Reach' | 'Trace'
 export type Controls = {
+  power?(name:import('../scene/powers').Power):string
   jump():void
   go(index:number):void
   cancel():void
   reset():void
   gesture(name:Gesture):void
 }
-export type Options = {vision?:boolean, interactions?:boolean, form?:Form, run:boolean, reduced:boolean, paused:boolean, quality?:string, manual?:boolean}
+export type Options = {steady?:boolean,vision?:boolean, interactions?:boolean, form?:Form, run:boolean, reduced:boolean, paused:boolean, quality?:string, manual?:boolean}
 export type SceneProps = {
+  corridor?:import('../scene/corridor').Corridor
+  expedition?:import('../scene/geography').Expedition
   controls: React.RefObject<Controls|null>
   zone?:{openProjects?:()=>void,active:number,finished:boolean[]}
   display?:Presentation

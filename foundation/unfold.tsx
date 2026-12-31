@@ -7,7 +7,10 @@ import {palettes,processes} from './process'
 import {systems} from './systems'
 import './unfold.css'
 
-export function Unfold({experiment,perspective,switchView,visionButton,project,step,change,close,browse,closing,reduced}:{
+export function Unfold({firstRun,inspector,skip,experiment,perspective,switchView,visionButton,project,step,change,close,browse,closing,reduced}:{
+  firstRun?:boolean
+  inspector?:React.ReactNode
+  skip?:()=>void
   experiment?:()=>void
   perspective?:boolean
   switchView?:(technical:boolean)=>void
@@ -33,7 +36,7 @@ export function Unfold({experiment,perspective,switchView,visionButton,project,s
   return <ExhibitionFrame closing={closing} reduced={reduced} close={close}>
     <header>
       <small>{technical?'SYNTAX':'STROKE'}　/　{zone}</small>
-      <nav>{visionButton} <button onClick={browse}>Zones</button> <button onClick={close}>Close projects ×</button></nav>
+      <nav>{skip&&!reduced&&<button onClick={skip}>Skip transition</button>}{visionButton} <button onClick={browse}>Zones</button> <button onClick={close}>Close projects ×</button></nav>
     </header>
     <div className="unfold-view">
       <div className="source-art" hidden><DemoArt project={project}/></div>
@@ -45,7 +48,7 @@ export function Unfold({experiment,perspective,switchView,visionButton,project,s
         {colors.map(color=><span key={color}><i style={{backgroundColor:color}}/>{color}</span>)}
       </div>}
     </div>
-    <article className="unfold-copy">
+    <article className="unfold-copy" data-first={firstRun&&!reduced||undefined}>
       <small>Demonstration · {project.category}</small>
       <h2>{project.title}</h2>
       {perspective!==undefined?<div className="fusion-switch" role="group" aria-label="Fusion · From Form to Function">
@@ -53,6 +56,7 @@ export function Unfold({experiment,perspective,switchView,visionButton,project,s
         {['Creative','Technical'].map((name,i)=><button key={name} aria-current={perspective===!!i}
           onClick={()=>switchView?.(!!i)}>{name}</button>)}
       </div>:<p>{project.description}</p>}
+      {inspector}
       <h3>{technical?'Processing stages':'Design process'}</h3>
       <div className="timeline" role="group" aria-label="Project process">
         {labels.map((label,i)=><button key={label} aria-pressed={step===i} onClick={()=>change(i)}>{label}</button>)}

@@ -13,18 +13,29 @@ export function makeRig(){
   root.add(head)
   const segment=parts.segments(root,9)
   const spine=segment(.038)
+  const end=new V()
+  function draw(segment:(a:V,b:V)=>void,a:V,b:V,u:number){
+    if(u<=0)segment(end.set(0,-1000,0),end)
+    else segment(a,u>=1?b:end.lerpVectors(a,b,u))
+  }
   const pelvis=new V(0,1.01,0), neck=new V(0,1.88,0)
   const limbs=[-1,1].map(side=>{
     const shoulder=new V(0,1.66,0), elbow=new V(side*.29,1.39,-.035), hand=new V(side*.37,1.08,.035)
     const knee=new V(side*.15,.53,.025),foot=new V(side*.25,.04,0)
     const upper=segment(),lower=segment(),thigh=segment(.036),shin=segment(.036)
-    return {side,shoulder,elbow,hand,knee,foot,update(){
-      upper(shoulder,elbow);lower(elbow,hand);thigh(pelvis,knee);shin(knee,foot)
+    return {side,shoulder,elbow,hand,knee,foot,update(t=10){
+      if(t>=5){upper(shoulder,elbow);lower(elbow,hand);thigh(pelvis,knee);shin(knee,foot);return}
+      const delay=side===1?.07:0
+      draw(upper,shoulder,elbow,(t-3.04-delay)/.26)
+      draw(lower,elbow,hand,side>0?(t-4.17)/.24:(t-3.3)/.28)
+      draw(thigh,pelvis,knee,(t-3.17-delay)/.24)
+      draw(shin,knee,foot,(t-3.41-delay)/.25)
     }}
   })
-  function update(){
-    spine(pelvis,neck)
-    limbs.forEach(l=>l.update())
+  function update(t=10){
+    if(t<5)draw(spine,neck,pelvis,(t-2.84)/.37)
+    else spine(pelvis,neck)
+    limbs.forEach(l=>l.update(t))
     head.position.copy(neck)
     head.position.y+=.279
   }

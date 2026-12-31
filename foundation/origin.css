@@ -37,10 +37,10 @@ span.hint{padding:5px 9px;background:color-mix(in srgb,var(--origin) 88%,transpa
 .origin dialog nav{display:flex;justify-content:space-between;margin:20px 0;text-decoration:underline}
 .seed{background:black;top:50%;animation:draw 2.7s both}
 .bypass{bottom:14%;z-index:1}
-.opening .identity{animation:arrive .84s 6s both}
-.opening .identity h1{animation:assemble .84s 6s both}
+.opening .identity{animation:arrive .84s 6.5s both}
+.opening .identity h1{animation:assemble .84s 6.5s both}
 @keyframes assemble{from{letter-spacing:.06em}to{letter-spacing:-.058em}}
-.opening .gate{animation:appear .7s 7s both}
+.opening .gate{animation:appear .48s 7s both}
 @keyframes arrive{from{opacity:0;transform:translate(-50%,18px);letter-spacing:.2em}to{opacity:1}}
 @keyframes appear{from{opacity:0}to{opacity:1}}
 @keyframes draw{0%,36%{width:10px;height:10px}60%{width:24vw;height:3px;transform:translate(-50%) rotate(-12deg)}76%{width:1px;height:30vh}100%{height:0;opacity:0}}
@@ -99,3 +99,18 @@ span.hint{padding:5px 9px;background:color-mix(in srgb,var(--origin) 88%,transpa
  .identity h1{font-weight:600}
  .origin .gate:not(.zone) small{letter-spacing:.08em;font-size:10px}
 }
+
+.zero-loader{position:fixed;inset:0;z-index:4;pointer-events:none;background:var(--origin,#f8f7f4);color:#242329;--dial:min(75vw,54dvh,340px);opacity:1}
+.zero-loader>*{position:absolute;left:50%;transform:translate(-50%,-50%)}
+.zero-loader svg{width:min(92vw,178dvh);top:50%;overflow:visible}
+.zero-loader [data-nib]{filter:drop-shadow(1px 5px 5px #26212a38)}
+.zero-loader{background:#f3f2ef}
+body:has(.zero-loader:not([style*="hidden"])) .mast{visibility:hidden}
+.origin[data-genesis] .bypass{z-index:6;bottom:4%}
+.origin:not(.design-world)[data-genesis] .bypass{left:auto;right:3vw;transform:none;background:#f3f2efcc}
+.origin[data-genesis] :is(.identity,.location,.dock,.compass,.lens-controls,.hint),body:has(.origin[data-genesis]) .mast{animation:genesis-hud .6s 24.35s backwards!important}
+.opening .world-title{animation:forge-title .74s ease-out both}
+@keyframes forge-title{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes genesis-hud{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+@media(scripting:none){.zero-loader{display:none}}
+@media(prefers-reduced-motion:reduce){.zero-loader [data-nib]{visibility:hidden}}

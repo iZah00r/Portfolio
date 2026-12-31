@@ -68,3 +68,6 @@ body:has(.origin){--border:1px solid var(--line)}
 }
 @media(prefers-reduced-motion:reduce){.rows a:is(:hover,:focus-visible) span{transform:none}}
 [data-motion=Reduced] .rows a span{transform:none}
+
+/* Cursor passes own these reveals while motion is enabled. */
+body:has([data-ink-layer]) :is(.opening .identity,.opening .identity h1,.opening .gate,.expanding .studio-heading,.expanding .zone,.unfold[data-closing=false] .unfold-copy){animation:none}

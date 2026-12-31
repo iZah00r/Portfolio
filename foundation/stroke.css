@@ -32,3 +32,93 @@ body:has(.design-world){--origin:#f8f7f4}
  .zone span{top:95%;font-size:12px}
  .design-world .zone[aria-label^="Open "] span{top:50%;transform:translate(-50%,-50%)}
 }
+body:has(.origin.imaginarium){--origin:#f8f6fc;--ink:#24212b}
+.origin.imaginarium{background:#f8f6fc}
+.imaginarium :is(.pigments,.study,.imprint){position:absolute;left:var(--gap);top:50%;background:white;border:1px solid #24212b22;border-radius:6px;font:500 13px Inter;z-index:3}
+.imaginarium .study{top:calc(50% + 54px)}
+.imaginarium .imprint{left:50%;transform:translateX(-50%);top:auto;bottom:18%}
+.imaginarium :is(.study,.pigments) summary{padding:13px;cursor:pointer}
+.imaginarium :is(.study,.pigments) section{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:14px;background:#fff;box-shadow:0 8px 42px #24212b20;width:min(320px,88vw);max-height:70dvh;overflow:auto}
+.imaginarium :is(.study,.pigments) section :is(input,small,div){grid-column:1/-1}
+.imaginarium .pigments section div{display:flex;gap:5px}
+.imaginarium .pigments section div button{flex:1;height:42px;border-radius:50%}
+.imaginarium .pigments [aria-pressed=true]{background:#55409a;color:white}
+.imaginarium:is(:has(.exit-post),[data-genesis]) :is(.studio-heading,.studio-tools,.pigments,.study,.imprint){visibility:hidden}
+.imaginarium .studio-heading{top:12%;width:75%}
+.imaginarium .studio-heading h1{font-size:clamp(22px,4vw,64px)}
+.imaginarium .studio-tools{bottom:12%}
+.imaginarium .dock button.hint{display:none}
+@media(max-width:760px){
+.imaginarium .studio-heading{top:14%;width:90%}
+.imaginarium .studio-tools{bottom:188px;max-height:82px;overflow:auto}
+.imaginarium .imprint{bottom:186px}
+
+.imaginarium :is(.study,.pigments) summary{padding:10px 6px;font-size:11px;max-width:92px}
+.imaginarium .study{top:calc(50% + 44px)}
+}
+.origin.imaginarium .pigments{left:auto;right:var(--gap);top:calc(50% + 131px)}
+.origin.imaginarium .pigments summary{display:grid;place-content:center;padding:0;font-size:22px;width:42px;height:42px}
+.imaginarium .studio-heading,.imaginarium .atelier-location{text-shadow:0 1px 5px #f8f6fc,0 0 12px #fff}
+.imaginarium .lens-controls section{max-height:46dvh;overflow:auto}
+@media(min-width:761px) and (min-height:600px){
+.imaginarium .pigments section{width:396px;height:396px;border-radius:50%;place-items:center;grid-template-columns:1fr}
+.imaginarium .pigments section>button{position:absolute;width:98px;transform:rotate(var(--angle)) translateY(-139px) rotate(calc(-1 * var(--angle)))}
+.imaginarium .pigments section div{width:142px;flex-wrap:wrap;justify-content:center}
+.imaginarium .pigments section div button{flex:none;width:40px;padding:0}
+}
+@media(max-width:760px){
+.origin.imaginarium .pigments{top:196px}
+.imaginarium:has(.studio-tools) .studio-heading p{display:none}
+.imaginarium .studio-heading p{max-width:72vw;white-space:normal}
+.imaginarium .studio-tools button{padding:7px 8px}
+.imaginarium .studio-tools{bottom:185px}
+.imaginarium .studio-heading{width:68%}
+.imaginarium .dock button:first-child{padding-inline:6px;font-size:11px}
+}
+@media(max-height:540px){
+.origin.imaginarium .pigments{top:12%;right:26%}
+.origin.imaginarium .studio-tools,.imaginarium .imprint{bottom:62px;max-width:48vw;overflow:auto;max-height:46px}
+.imaginarium .studio-heading{top:15%;width:57%}
+.imaginarium .studio-heading p{display:none}
+}
+body:has(.imaginarium) .mast{display:contents}
+body:has(.imaginarium) .mast :is(.brand,.tools,nav){display:none}
+.origin.imaginarium{--rim:clamp(16px,2.75vw,54px);--base:3.3dvh;background:linear-gradient(#f0e5fa,#f6ecfa 42%,#e1d3ea 80%,#f5e9fa);color:#18131f}
+.imaginarium .art-brand{position:absolute;left:var(--rim);top:3dvh;text-decoration:none;color:#110e16;font:700 clamp(18px,1.72vw,32px)/1 Space,sans-serif;letter-spacing:.32em}
+.art-brand em{font-style:italic;color:#8921f5}
+.art-brand small{display:block;font:400 .44em Inter;letter-spacing:.45em;margin-top:1em}
+.imaginarium:is([data-genesis],:has(.exit-post)) .art-brand,.imaginarium .atelier-location,.origin.imaginarium .dock a,.imaginarium .dock>button:first-child svg:first-child{display:none}
+.origin.imaginarium .dock>button:first-child{top:2.3dvh;right:var(--rim);width:auto;min-width:94px;padding:0;border:0;background:transparent;font:400 clamp(16px,1.25vw,22px) Inter}
+.origin.imaginarium .dock>button:first-child svg:last-child{display:inline-block;flex:none;width:23px;vertical-align:middle;margin-left:16px}
+.origin.imaginarium .atlas-access{display:flex;gap:10px;align-items:center;left:var(--rim);bottom:var(--base);padding:0;background:none;border:0;font:500 18px Inter}
+.origin.imaginarium :is(.compass,.lens-controls,.dock .vision-toggle){display:flex;align-items:center;border-radius:40px;border:1px solid #43335566;bottom:var(--base);background:#fffbff40;box-shadow:none;gap:0;top:auto;min-height:40px;padding:3px;backdrop-filter:blur(9px)}
+.origin.imaginarium .compass{width:max-content;overflow:visible}
+.origin.imaginarium .compass button,.origin.imaginarium .lens-controls button{background:none;color:#191320;min-height:32px;min-width:0;padding:5px 29px;font:500 16px Inter;border:0;border-radius:30px}
+.origin.imaginarium .compass:not([data-create]) button:first-child,.origin.imaginarium .compass[data-create] button:nth-child(3),.origin.imaginarium .compass button:hover{background:linear-gradient(115deg,#8540de,#a354e2);color:white}
+.origin.imaginarium .compass button:nth-child(2){margin:0 10px}
+.origin.imaginarium .lens-controls{transform:none;right:calc(var(--rim) + 116px)}
+.origin.imaginarium .lens-controls>button{font-size:20px;padding:2px 11px}
+.origin.imaginarium .lens-controls>button:nth-child(2){order:3}
+.origin.imaginarium .lens-controls>button:nth-child(3){order:2;font-size:14px}
+.origin.imaginarium .lens-controls>button:last-child{order:1}
+.origin.imaginarium .dock .vision-toggle{right:var(--rim);width:68px;justify-content:center}
+.origin.imaginarium .dock .vision-toggle:before{content:"";position:absolute;left:-25px;height:22px;border-left:1px solid #33253f}
+.origin.imaginarium .dock .vision-toggle[aria-pressed=true]{background:#7237b4;color:white}
+.origin.imaginarium .lens-controls details{position:fixed;bottom:52px;right:0}
+.origin.imaginarium .lens-controls section{right:0;top:auto;bottom:50px;background:white}
+.origin.imaginarium:not(:has(.compass[data-create])) :is(.power-tools,.mind,.pigments,.lens-controls details){display:none}
+.origin.imaginarium .mind{bottom:110px}
+.origin.imaginarium .studio-heading h1{font-size:clamp(18px,2.4vw,36px)}
+.origin.imaginarium:has(.exit-post) .studio-heading{display:none}
+@media(max-width:850px){
+.origin.imaginarium .compass{bottom:14px;max-width:96vw;overflow:auto;justify-content:flex-start}
+.origin.imaginarium .compass button{padding:5px 14px;font-size:14px}
+.origin.imaginarium :is(.lens-controls,.dock .vision-toggle,.atlas-access){bottom:70px}
+.origin.imaginarium .lens-controls{right:calc(var(--rim) + 68px)}
+.origin.imaginarium .dock .vision-toggle{width:54px}
+.origin.imaginarium .dock .vision-toggle:before{display:none}
+.origin.imaginarium .atlas-access{font-size:14px}
+.origin.imaginarium .lens-controls>button{padding:3px 7px}
+.origin.imaginarium .mind{bottom:122px}
+.art-brand small{letter-spacing:.28em}
+}

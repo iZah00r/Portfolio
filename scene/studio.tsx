@@ -47,7 +47,7 @@ export function Poster({color}:{color:string}){
     <mesh position={[.42,-.55,.11]}><circleGeometry args={[.18,36]}/><meshBasicMaterial color={yellow}/></mesh>
   </group>
 }
-function Sculpture({index,color}:{index:number,color:string}){
+export function Sculpture({index,color}:{index:number,color:string}){
   switch(index){
     case 0:return <group rotation={[.02,.39,.08]}>
       <Block at={[-.13,.1,-.27]} size={[1.82,1.25,.06]} color={purple}/>
@@ -134,13 +134,13 @@ export function Studio({universe,vision,point,index,scale,motion,finished,active
   const accent=colors[index]
   return <>
     {vision&&<PathGuide curve={path.curve} color={purple} handles/>}
-    <mesh geometry={path.geometry}><meshBasicMaterial color={finished?accent:'#9782ed'}/></mesh>
-    <mesh ref={pulse}><sphereGeometry args={[.046,10,8]}/><meshBasicMaterial color={purple}/></mesh>
-    <group position={[point.x,0,point.y]} scale={scale} visible={active<0||active===index}>
+    <mesh name={"route"+index} userData={{curve:path.curve}} geometry={path.geometry}><meshBasicMaterial color={finished?accent:'#9782ed'}/></mesh>
+    <mesh name={"marker"+index} ref={pulse}><sphereGeometry args={[.046,10,8]}/><meshBasicMaterial color={purple}/></mesh>
+    <group name={"base"+index} position={[point.x,0,point.y]} scale={scale} visible={active<0||active===index}>
       <mesh rotation-x={-Math.PI/2} position-y={.01}>
         <circleGeometry args={[.78,56]}/><meshBasicMaterial color={ink} transparent opacity={.06}/>
       </mesh>
-      <group ref={art} rotation-x={-.29}>
+      <group name={"station"+index} ref={art} rotation-x={-.29}>
         {vision&&<Registration/>}
         <group ref={pigment}><Sculpture index={index} color="#bcb9c4"/></group>
         <mesh ref={outline} position-z={-.41}>

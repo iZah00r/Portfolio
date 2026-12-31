@@ -1,0 +1,55 @@
+import {chromium} from '@playwright/test'
+import assert from 'node:assert/strict'
+import {mkdirSync} from 'node:fs'
+const url=process.env.URL||'http://127.0.0.1:3061'
+const b=await chromium.launch({channel:'chrome'})
+const errors=[]
+mkdirSync('docs/evidence/animator',{recursive:true})
+try{
+ const p=await b.newPage({viewport:{width:1180,height:760},hasTouch:true})
+ p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack?.slice(0,320))})
+ p.setDefaultTimeout(25000)
+ const pause=t=>p.waitForTimeout(t)
+ const snap=name=>p.screenshot({path:'docs/evidence/animator/'+name+'.jpg',quality:90})
+ const press=name=>p.getByRole('button',{name,exact:true}).click()
+ const use=async(n,touch=false)=>{
+   const open=p.locator('.power-tools summary')
+   const choice=p.locator('.power-tools button').nth(n-1)
+   if(touch){await open.tap();await choice.tap()}else{await open.click();await choice.click()}
+   const result=await p.locator('.power-tools output').innerText()
+   console.log(n,result)
+   assert.equal(await p.locator('.power-tools details[open]').count(),0)
+ }
+ await p.goto(url)
+ await p.locator('.world-title').first().waitFor()
+ await p.locator('.origin:not(.opening)').waitFor()
+ await pause(950)
+ assert.equal(await p.locator('.world-title:visible').count(),2)
+ await snap('portals')
+ await use(5);await pause(710);await snap('pulse');await pause(2700)
+ await use(4);await pause(540);await snap('leap');await pause(2300)
+ await use(9);await pause(950);await snap('break');await pause(2600)
+ await p.reload();await p.locator('.world-title').first().waitFor()
+ await use(8);await pause(790);await snap('swing');await pause(2800)
+ await use(1);await pause(1500)
+ await use(3);await p.keyboard.down('d');await pause(470);await p.keyboard.up('d');await p.keyboard.press('Escape')
+ await use(6);await pause(2400);await snap('surf')
+ await use(2);await pause(950)
+ await press('Return')
+ await p.getByRole('button',{name:'Run',exact:true}).waitFor()
+ await press('Run')
+ await use(7)
+ await p.getByRole('button',{name:'Pause',exact:true}).waitFor()
+ await pause(900);await snap('ascent')
+ await p.setViewportSize({width:390,height:844})
+ await p.reload()
+ await p.locator('.world-title').first().waitFor()
+ await pause(1200);await snap('mobile')
+ await use(6,true)
+ await p.getByRole('button',{name:'Lower',exact:true}).waitFor()
+ await pause(1600)
+ await p.getByRole('button',{name:'Return',exact:true}).tap()
+ await p.getByRole('button',{name:'Run',exact:true}).waitFor()
+ assert.deepEqual(errors,[])
+ console.log('Powers, touch and return passed')
+}finally{await b.close()}
